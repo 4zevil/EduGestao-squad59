@@ -1,69 +1,102 @@
 
-import { StatusBar } from 'expo-status-bar'; // Controla a aparência da barra de status do celular.
-import { StyleSheet, Text, View, Pressable } from 'react-native'; // Importa os componentes usados na interface.
+import { StatusBar } from 'expo-status-bar'; // Controla a aparência da barra de status.
+import { StyleSheet, Text, View, Pressable } from 'react-native'; // Importa os componentes visuais.
 
-export default function App() {
+import { NavigationContainer } from '@react-navigation/native'; // Gerencia a navegação do aplicativo.
+import { createNativeStackNavigator } from '@react-navigation/native-stack'; // Cria uma pilha de telas.
+
+import LoginProfessor from './LoginProfessor'; // Importa a tela de login do professor.
+import LoginAdm from './LoginAdm'; // Importa a tela de login dos admnistradores
+
+// Cria o navegador que organizará as telas do aplicativo.
+const Stack = createNativeStackNavigator();
+
+// Define a tela inicial com as opções de acesso.
+function TelaInicial({ navigation }) {
   return (
     <View style={styles.container}>
-      {/* Exibe a mensagem principal de boas-vindas. */}
+      {/* Mensagem principal de boas-vindas. */}
       <Text style={styles.title}>Bem-vindo à sua rede de ensino</Text>
 
-      {/* Explica ao usuário o que ele deve fazer. */}
+      {/* Pergunta ao usuário como deseja entrar. */}
       <Text style={styles.subtitle}>Como gostaria de entrar?</Text>
 
-      {/* Botão de acesso à área do professor. */}
-      <Pressable style={styles.button}>
+      {/* Abre a tela de login do professor. */}
+      <Pressable
+        style={styles.button}
+        onPress={() => navigation.navigate('LoginProfessor')}
+      >
         <Text style={styles.buttonText}>Entrar como professor</Text>
       </Pressable>
 
-      {/* Botão de acesso à área administrativa. */}
-      <Pressable style={styles.button}>
+      {/* O acesso do administrador será conectado depois. */}
+      <Pressable style={styles.button} 
+       onPress={() => navigation.navigate('LoginAdm')}>
         <Text style={styles.buttonText}>Entrar como administrador</Text>
       </Pressable>
 
-      {/* Mantém a barra de status com aparência automática. */}
       <StatusBar style="auto" />
     </View>
   );
 }
 
+// Define a estrutura principal do aplicativo.
+export default function App() {
+  return (
+    <NavigationContainer>
+      {/* Registra as telas que o aplicativo pode abrir. */}
+      <Stack.Navigator initialRouteName="Inicio">
+        <Stack.Screen
+          name="Inicio"
+          component={TelaInicial}
+          options={{ title: 'EduGestao' }}
+        />
+
+        <Stack.Screen
+          name="LoginProfessor"
+          component={LoginProfessor}
+          options={{ title: 'Login do Professor' }}
+        />
+
+        <Stack.Screen
+          name="LoginAdm"
+          component={LoginAdm}
+          options={{ title: 'Login do Admnistrador' }}
+        />
+      </Stack.Navigator>
+    </NavigationContainer>
+  );
+}
+
+// Reúne os estilos usados na tela inicial.
 const styles = StyleSheet.create({
-  // Organiza os elementos no centro da tela.
   container: {
-    flex: 1, // Ocupa todo o espaço disponível.
+    flex: 1, // Ocupa a tela inteira.
     backgroundColor: '#fff', // Define o fundo branco.
     alignItems: 'center', // Centraliza os elementos horizontalmente.
     justifyContent: 'center', // Centraliza os elementos verticalmente.
-    padding: 24, // Cria espaço entre o conteúdo e as bordas.
+    padding: 24, // Mantém o conteúdo afastado das bordas.
   },
-
-  // Estilo do título de boas-vindas.
   title: {
-    fontSize: 26, // Define o tamanho do texto.
-    fontWeight: 'bold', // Deixa o título em negrito.
+    fontSize: 26, // Define o tamanho do título.
+    fontWeight: 'bold', // Destaca o título.
     textAlign: 'center', // Centraliza o texto.
     marginBottom: 12, // Cria espaço abaixo do título.
   },
-
-  // Estilo da instrução abaixo do título.
   subtitle: {
     fontSize: 17, // Define o tamanho do subtítulo.
+    textAlign: 'center', // Centraliza o texto.
     marginBottom: 32, // Afasta os botões do texto.
-    textAlign: 'center', // Centraliza o subtítulo.
   },
-
-  // Estilo compartilhado pelos dois botões.
   button: {
-    backgroundColor: '#2457C5', // Define o fundo azul.
-    paddingVertical: 16, // Adiciona espaço vertical dentro do botão.
-    paddingHorizontal: 20, // Adiciona espaço horizontal dentro do botão.
+    backgroundColor: '#2457C5', // Define o fundo azul dos botões.
+    paddingVertical: 16, // Adiciona espaço vertical interno.
+    paddingHorizontal: 20, // Adiciona espaço horizontal interno.
     borderRadius: 10, // Arredonda os cantos.
-    width: '100%', // Faz o botão ocupar a largura disponível.
+    width: '100%', // Ocupa a largura disponível.
     alignItems: 'center', // Centraliza o texto do botão.
-    marginBottom: 16, // Separa um botão do outro.
+    marginBottom: 16, // Separa os botões.
   },
-
-  // Estilo do texto dos botões.
   buttonText: {
     color: '#fff', // Define o texto branco.
     fontSize: 16, // Define o tamanho da fonte.

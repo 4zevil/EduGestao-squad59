@@ -1,6 +1,6 @@
 # Login administrativo — EduGestao
 
-Implementação provisória do acesso de administradores nas áreas **D.I** e **G.U.E**, baseada na branch `feature/tela-inicial`.
+Implementação provisória do acesso de administradores nas áreas **D.I** e **G.U.E**, baseada na branch [feature/tela-inicial](https://github.com/4zevil/EduGestao-squad59/tree/feature/tela-inicial).
 
 ## Executar
 

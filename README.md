@@ -2,6 +2,8 @@
 
 Login do professor adaptado de [vanzsanz/login](https://github.com/vanzsanz/login) para a estrutura Expo da branch `feature/login-prof`.
 
+O aplicativo utiliza Expo SDK 57, na mesma versão da branch de login administrativo.
+
 O fluxo mantém a interface escura do projeto de referência: CPF, código de acesso, botão Entrar e tela de boas-vindas com o nome do professor e botão Sair.
 
 ## Backend
@@ -11,6 +13,8 @@ cd backend
 npm ci
 npm start
 ```
+
+Se o Expo Go continuar exibindo uma versão anterior em cache, encerre o servidor e execute `npx expo start --clear`. O Expo Go instalado deve oferecer suporte ao SDK 57.
 
 O servidor escuta na porta 3000 por padrão, configurável por `PORT`. As credenciais de demonstração ficam em `backend/professores.json` e são verificadas no servidor.
 

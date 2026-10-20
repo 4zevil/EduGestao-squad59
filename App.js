@@ -7,6 +7,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack'; // 
 
 import LoginProfessor from './LoginProfessor'; // Importa a tela de login do professor.
 import LoginAdm from './LoginAdm'; // Importa a tela de login dos admnistradores
+import TelaAdministrativa from './TelaAdministrativa';
 
 // Cria o navegador que organizará as telas do aplicativo.
 const Stack = createNativeStackNavigator();
@@ -61,7 +62,17 @@ export default function App() {
         <Stack.Screen
           name="LoginAdm"
           component={LoginAdm}
-          options={{ title: 'Login do Admnistrador' }}
+          options={{ title: 'Login do Administrador' }}
+        />
+        <Stack.Screen
+          name="DI"
+          component={TelaAdministrativa}
+          options={{ title: 'D.I' }}
+        />
+        <Stack.Screen
+          name="GUE"
+          component={TelaAdministrativa}
+          options={{ title: 'G.U.E' }}
         />
       </Stack.Navigator>
     </NavigationContainer>

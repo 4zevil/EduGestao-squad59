@@ -1,6 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-// Tela provisória compartilhada pelas áreas D.I e G.U.E.
 export default function TelaAdministrativa({ route }) {
   const nome = route.params?.nome ?? 'Administrador';
 

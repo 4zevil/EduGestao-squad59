@@ -3,6 +3,9 @@
 # dependencies
 node_modules/
 
+.claude/
+AGENTS.md
+
 # Expo
 .expo/
 dist/

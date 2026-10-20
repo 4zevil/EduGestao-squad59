@@ -1,47 +1,43 @@
 # EduGestao — Login do Professor
 
-Login do professor adaptado de [vanzsanz/login](https://github.com/vanzsanz/login) para a estrutura Expo da branch `feature/login-prof`.
+Tela de login do professor no mesmo padrão visual e de funcionamento do login administrativo do EduGestao, adaptada a partir do projeto [vanzsanz/login](https://github.com/vanzsanz/login).
 
-O aplicativo utiliza Expo SDK 57, na mesma versão da branch de login administrativo.
+## Organização
 
-O fluxo mantém a interface escura do projeto de referência: CPF, código de acesso, botão Entrar e tela de boas-vindas com o nome do professor e botão Sair.
-
-## Backend
-
-```bash
-cd backend
-npm ci
-npm start
+```text
+EduGestao/
+├── App.js
+├── LoginProfessor.js
+├── TelaProfessor.js
+├── assets/
+├── data/
+│   └── professores.json
+├── utils/
+│   └── autenticacaoProf.js
+└── tests/
+    └── autenticacaoProf.test.mjs
 ```
 
-Se o Expo Go continuar exibindo uma versão anterior em cache, encerre o servidor e execute `npx expo start --clear`. O Expo Go instalado deve oferecer suporte ao SDK 57.
-
-O servidor escuta na porta 3000 por padrão, configurável por `PORT`. As credenciais de demonstração ficam em `backend/professores.json` e são verificadas no servidor.
-
-## Aplicativo
-
-Em outro terminal, na raiz do projeto:
+## Executar
 
 ```bash
 npm ci
-npm start
+npx expo start --clear
 ```
 
-No emulador Android, o endereço padrão da API é `http://10.0.2.2:3000`. No navegador ou simulador iOS, é `http://localhost:3000`.
+No Expo Go, informe o código e o CPF cadastrados em `data/professores.json`. Ambos devem corresponder ao mesmo professor.
 
-Para usar um celular físico, crie um arquivo `.env.local` com:
+| Professor | Código de teste | CPF de teste |
+| --- | --- | --- |
+| Carlos Silva | `PROF123` | `12345678901` |
+| Ana Maria | `PROF456` | `98765432100` |
 
-```dotenv
-EXPO_PUBLIC_API_URL=http://IP_DO_SEU_PC:3000
-```
-
-Use o endereço IP local do computador na mesma rede do celular. Reinicie o Expo após alterar a variável; libere a porta do servidor no firewall, se necessário.
+O login de demonstração consulta o JSON localmente, como a tela administrativa. Por isso, não precisa de backend separado, configuração de IP ou conexão com o servidor. Depois da validação, abre a tela branca com o nome do professor. O botão **Sair** retorna ao login.
 
 ## Testes
 
 ```bash
-cd backend
 npm test
 ```
 
-**Observação:** os CPFs e códigos do JSON são fictícios, apenas para demonstração. Este protótipo não implementa autenticação de produção, sessões ou proteção de acesso às telas.
+**Atenção:** os dados são fictícios e estão incluídos no aplicativo. A validação local é adequada somente para protótipos. Uma versão de produção precisará validar credenciais e controlar permissões em um servidor seguro, sem expor códigos ou CPFs reais no aplicativo.

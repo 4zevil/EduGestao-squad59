@@ -1,0 +1,16 @@
+{
+  "administradores": [
+    {
+      "nome": "Administrador de Teste D.I",
+      "codigo": "ADM-DI-001",
+      "cpf": "11144477735",
+      "setor": "DI"
+    },
+    {
+      "nome": "Administrador de Teste G.U.E",
+      "codigo": "ADM-GUE-001",
+      "cpf": "52998224725",
+      "setor": "GUE"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+
+[
+  {
+    "cpf": "12345678901",
+    "codigo": "PROF123",
+    "nome": "Carlos Silva",
+    "email": "carlos.silva@escola.com",
+    "escolaId": "ESC001"
+  },
+  {
+    "cpf": "98765432100",
+    "codigo": "PROF456",
+    "nome": "Ana Maria",
+    "email": "ana.maria@escola.com",
+    "escolaId": "ESC001"
+  }
+]

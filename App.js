@@ -1,3 +1,5 @@
+
+import { useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, Text, View, Pressable } from 'react-native';
 
@@ -5,30 +7,41 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import LoginProfessor from './LoginProfessor';
+import TelaProfessor from './TelaProfessor';
 import LoginAdm from './LoginAdm';
 import TelaAdministrativa from './TelaAdministrativa';
 
+// Cria o navegador que gerencia as telas do aplicativo.
 const Stack = createNativeStackNavigator();
 
+// Tela inicial com as opções de acesso.
 function TelaInicial({ navigation }) {
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Bem-vindo à sua rede de ensino</Text>
+      <Text style={styles.title}>
+        Bem-vindo à sua rede de ensino
+      </Text>
 
-      <Text style={styles.subtitle}>Como gostaria de entrar?</Text>
+      <Text style={styles.subtitle}>
+        Como gostaria de entrar?
+      </Text>
 
       <Pressable
         style={styles.button}
         onPress={() => navigation.navigate('LoginProfessor')}
       >
-        <Text style={styles.buttonText}>Entrar como professor</Text>
+        <Text style={styles.buttonText}>
+          Entrar como professor
+        </Text>
       </Pressable>
 
       <Pressable
         style={styles.button}
         onPress={() => navigation.navigate('LoginAdm')}
       >
-        <Text style={styles.buttonText}>Entrar como administrador</Text>
+        <Text style={styles.buttonText}>
+          Entrar como administrador
+        </Text>
       </Pressable>
 
       <StatusBar style="auto" />
@@ -37,6 +50,34 @@ function TelaInicial({ navigation }) {
 }
 
 export default function App() {
+  // Armazena o nome do professor autenticado.
+  const [nomeProfessor, setNomeProfessor] = useState(null);
+
+  // Conecta o login do professor à tela de professor.
+  function LoginProfessorScreen({ navigation }) {
+    return (
+      <LoginProfessor
+        onEntrar={(nome) => {
+          setNomeProfessor(nome);
+          navigation.replace('TelaProfessor');
+        }}
+      />
+    );
+  }
+
+  // Permite ao professor sair e retornar ao login.
+  function TelaProfessorScreen({ navigation }) {
+    return (
+      <TelaProfessor
+        nome={nomeProfessor}
+        onSair={() => {
+          setNomeProfessor(null);
+          navigation.replace('LoginProfessor');
+        }}
+      />
+    );
+  }
+
   return (
     <NavigationContainer>
       <Stack.Navigator initialRouteName="Inicio">
@@ -48,8 +89,14 @@ export default function App() {
 
         <Stack.Screen
           name="LoginProfessor"
-          component={LoginProfessor}
+          component={LoginProfessorScreen}
           options={{ title: 'Login do Professor' }}
+        />
+
+        <Stack.Screen
+          name="TelaProfessor"
+          component={TelaProfessorScreen}
+          options={{ title: 'Área do Professor' }}
         />
 
         <Stack.Screen
@@ -57,11 +104,13 @@ export default function App() {
           component={LoginAdm}
           options={{ title: 'Login do Administrador' }}
         />
+
         <Stack.Screen
           name="DI"
           component={TelaAdministrativa}
           options={{ title: 'D.I' }}
         />
+
         <Stack.Screen
           name="GUE"
           component={TelaAdministrativa}
@@ -72,6 +121,7 @@ export default function App() {
   );
 }
 
+// Estilos da tela inicial.
 const styles = StyleSheet.create({
   container: {
     flex: 1,

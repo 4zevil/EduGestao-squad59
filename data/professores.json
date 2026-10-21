@@ -1,0 +1,12 @@
+[
+  {
+    "cpf": "12345678901",
+    "codigo": "PROF123",
+    "nome": "Carlos Silva"
+  },
+  {
+    "cpf": "98765432100",
+    "codigo": "PROF456",
+    "nome": "Ana Maria"
+  }
+]

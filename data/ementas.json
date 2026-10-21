@@ -1,0 +1,35 @@
+
+[
+  {
+    "id": "EME001",
+    "turmaId": "TUR001",
+    "professorId": "PROF123",
+    "disciplinaId": "DIS001",
+    "titulo": "Fundamentos de Álgebra",
+    "conteudo": "Expressões algébricas, equações de primeiro grau e resolução de problemas."
+  },
+  {
+    "id": "EME002",
+    "turmaId": "TUR002",
+    "professorId": "PROF123",
+    "disciplinaId": "DIS001",
+    "titulo": "Funções Matemáticas",
+    "conteudo": "Funções afins, funções quadráticas, gráficos e aplicações."
+  },
+  {
+    "id": "EME003",
+    "turmaId": "TUR001",
+    "professorId": "PROF456",
+    "disciplinaId": "DIS002",
+    "titulo": "História do Brasil",
+    "conteudo": "Brasil colonial, independência e formação do Estado brasileiro."
+  },
+  {
+    "id": "EME004",
+    "turmaId": "TUR003",
+    "professorId": "PROF456",
+    "disciplinaId": "DIS003",
+    "titulo": "Geografia e Meio Ambiente",
+    "conteudo": "Clima, vegetação, recursos naturais e impactos ambientais."
+  }
+]

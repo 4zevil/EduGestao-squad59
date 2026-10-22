@@ -1,7 +1,7 @@
 [
   {
     "id": 1,
-    "nome": "8º Ano A",
+    "turma": "8º A",
     "disciplina": "Matemática",
     "alunos": 32,
     "dias": "Segunda e Quarta",
@@ -9,7 +9,7 @@
   },
   {
     "id": 2,
-    "nome": "8º Ano B",
+    "turma": "8º B",
     "disciplina": "Português",
     "alunos": 28,
     "dias": "Terça e Quinta",
@@ -17,7 +17,7 @@
   },
   {
     "id": 3,
-    "nome": "9º Ano A",
+    "turma": "9º A",
     "disciplina": "História",
     "alunos": 30,
     "dias": "Sexta-feira",
@@ -25,7 +25,7 @@
   },
   {
     "id": 4,
-    "nome": "7º Ano C",
+    "turma": "7º C",
     "disciplina": "Ciências",
     "alunos": 25,
     "dias": "Segunda e Quinta",

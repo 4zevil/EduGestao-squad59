@@ -1,24 +1,34 @@
-
 [
   {
-    "id": "TUR001",
-    "nome": "1º Ano A",
-    "escolaId": "ESC001",
-    "turno": "Matutino",
-    "sala": "101"
+    "id": 1,
+    "nome": "8º Ano A",
+    "disciplina": "Matemática",
+    "alunos": 32,
+    "dias": "Segunda e Quarta",
+    "sala": "Sala 12"
   },
   {
-    "id": "TUR002",
-    "nome": "2º Ano B",
-    "escolaId": "ESC001",
-    "turno": "Matutino",
-    "sala": "102"
+    "id": 2,
+    "nome": "8º Ano B",
+    "disciplina": "Português",
+    "alunos": 28,
+    "dias": "Terça e Quinta",
+    "sala": "Sala 14"
   },
   {
-    "id": "TUR003",
-    "nome": "3º Ano A",
-    "escolaId": "ESC001",
-    "turno": "Vespertino",
-    "sala": "201"
+    "id": 3,
+    "nome": "9º Ano A",
+    "disciplina": "História",
+    "alunos": 30,
+    "dias": "Sexta-feira",
+    "sala": "Sala 08"
+  },
+  {
+    "id": 4,
+    "nome": "7º Ano C",
+    "disciplina": "Ciências",
+    "alunos": 25,
+    "dias": "Segunda e Quinta",
+    "sala": "Laboratório 02"
   }
 ]

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Minhas Turmas - EduGestao</title>
+  <style>
+    /* Estilos Globais e Layout */
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f6f9;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    /* Topo / Título */
+    h1 {
+      color: #2c3e50;
+      text-transform: lowercase;
+      margin-bottom: 20px;
+    }
+
+    /* Barra de Pesquisa */
+    .search-bar {
+      width: 100%;
+      padding: 12px 16px;
+      font-size: 16px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      margin-bottom: 30px;
+      box-sizing: border-box;
+    }
+
+    /* Grid de Cards */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    /* Card de Turma */
+    .card {
+      background-color: #ffffff;
+      border: 1px solid #e0e0e0;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+    }
+
+    .card h2 {
+      margin: 0 0 10px 0;
+      font-size: 1.25rem;
+      color: #1e293b;
+    }
+
+    .card-info {
+      font-size: 0.95rem;
+      color: #64748b;
+      line-height: 1.6;
+    }
+
+    .card-info strong {
+      color: #334155;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- Texto no topo -->
+    <h1>minhas turmas</h1>
+
+    <!-- Barra de pesquisa -->
+    <input 
+      type="text" 
+      id="input-busca" 
+      class="search-bar" 
+      placeholder="pesquisar por turma ou disciplina..."
+    >
+
+    <!-- Grid onde os cards serão injetados -->
+    <div id="grid-turmas" class="cards-grid"></div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

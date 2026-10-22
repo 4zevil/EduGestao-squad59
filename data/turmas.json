@@ -1,6 +1,6 @@
 [
   {
-    "id": 1,
+    "id": "1",
     "turma": "8º A",
     "disciplina": "Matemática",
     "alunos": 32,
@@ -8,7 +8,7 @@
     "sala": "Sala 12"
   },
   {
-    "id": 2,
+    "id": "2",
     "turma": "8º B",
     "disciplina": "Português",
     "alunos": 28,
@@ -16,19 +16,11 @@
     "sala": "Sala 14"
   },
   {
-    "id": 3,
+    "id": "3",
     "turma": "9º A",
     "disciplina": "História",
     "alunos": 30,
     "dias": "Sexta-feira",
     "sala": "Sala 08"
-  },
-  {
-    "id": 4,
-    "turma": "7º C",
-    "disciplina": "Ciências",
-    "alunos": 25,
-    "dias": "Segunda e Quinta",
-    "sala": "Laboratório 02"
   }
 ]

@@ -5,7 +5,7 @@
     "professorId": "PROF123",
     "turmaId": "TUR001",
     "disciplinaId": "DIS001",
-    "data": "2026-10-21",
+    "data": "2026-10-25",
     "horario": "07:30",
     "sala": "101",
     "status": "agendada"
@@ -15,7 +15,7 @@
     "professorId": "PROF123",
     "turmaId": "TUR002",
     "disciplinaId": "DIS001",
-    "data": "2026-10-21",
+    "data": "2026-10-26",
     "horario": "09:30",
     "sala": "102",
     "status": "agendada"

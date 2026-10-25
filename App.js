@@ -50,18 +50,21 @@ function TelaInicial({ navigation }) {
 }
 
 export default function App() {
-  // Armazena o nome do professor autenticado.
-  const [nomeProfessor, setNomeProfessor] = useState(null);
+// Armazena os dados do professor autenticado.
+  const [professorAutenticado, setProfessorAutenticado] = useState(null);
 
   // Conecta o login do professor à tela de professor.
   function LoginProfessorScreen({ navigation }) {
     return (
-      <LoginProfessor
-        onEntrar={(nome) => {
-          setNomeProfessor(nome);
-          navigation.replace('TelaProfessor');
-        }}
-      />
+      
+  <LoginProfessor
+    onEntrar={(professor) => {
+      // Guarda o objeto completo do professor autenticado.
+      setProfessorAutenticado(professor);
+      navigation.replace('TelaProfessor');
+    }}
+  />
+
     );
   }
 
@@ -69,9 +72,10 @@ export default function App() {
   function TelaProfessorScreen({ navigation }) {
     return (
       <TelaProfessor
-        nome={nomeProfessor}
+        nome={professorAutenticado?.nome}
+        codigoProfessor={professorAutenticado?.codigo}
         onSair={() => {
-          setNomeProfessor(null);
+          setProfessorAutenticado(null);
           navigation.replace('LoginProfessor');
         }}
       />

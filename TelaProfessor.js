@@ -1,12 +1,23 @@
+
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import CalendarioProfessor from './CalendarioProfessor';
 
 export default function TelaProfessor({ nome, onSair }) {
   return (
     <View style={styles.container}>
-      <Text style={styles.message}>Bem-vindo(a), {nome}</Text>
-      <Pressable accessibilityRole="button" style={styles.button} onPress={onSair}>
+      <Text style={styles.message}>
+        Bem-vindo(a), {nome}
+      </Text>
+
+      <Pressable
+        accessibilityRole="button"
+        style={styles.button}
+        onPress={onSair}
+      >
         <Text style={styles.buttonText}>Sair</Text>
       </Pressable>
+
+      <CalendarioProfessor professorId="PROF123" />
     </View>
   );
 }
@@ -14,22 +25,21 @@ export default function TelaProfessor({ nome, onSair }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
     backgroundColor: '#fff',
-    padding: 24,
+    padding: 16,
   },
   message: {
-    fontSize: 26,
+    fontSize: 22,
     textAlign: 'center',
+    marginVertical: 12,
   },
   button: {
+    alignSelf: 'center',
     backgroundColor: '#2457C5',
-    paddingVertical: 16,
+    paddingVertical: 12,
     paddingHorizontal: 32,
     borderRadius: 10,
-    marginTop: 28,
-    alignItems: 'center',
+    marginBottom: 16,
   },
   buttonText: {
     color: '#fff',

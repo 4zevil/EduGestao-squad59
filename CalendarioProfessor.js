@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import aulas from './data/aulas.json';
+import { aulasAgendadasDoProfessor } from './utils/calendarioProf';
 import turmas from './data/turmas.json';
 import disciplinas from './data/disciplinas.json';
 
@@ -18,7 +19,7 @@ const DIAS_SEMANA = [
 ];
 
 export default function CalendarioProfessor({
-    professorId = 'PROF123',
+    professorId,
     onAbrirAula,
   }) {
   const hoje = new Date();
@@ -32,9 +33,7 @@ export default function CalendarioProfessor({
   const primeiroDia = new Date(ano, mes, 1).getDay();
   const quantidadeDias = new Date(ano, mes + 1, 0).getDate();
 
-  const aulasDoProfessor = aulas.filter(
-    (aula) => aula.professorId === professorId && aula.status === 'agendada'
-  );
+  const aulasDoProfessor = aulasAgendadasDoProfessor(aulas, professorId);
 
   const aulasDaData = aulasDoProfessor.filter(
     (aula) => aula.data === dataSelecionada

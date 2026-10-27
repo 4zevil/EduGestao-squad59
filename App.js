@@ -8,6 +8,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import LoginProfessor from './LoginProfessor';
 import TelaProfessor from './TelaProfessor';
+import TelaAula from './TelaAula';
 import LoginAdm from './LoginAdm';
 import TelaAdministrativa from './TelaAdministrativa';
 
@@ -50,33 +51,8 @@ function TelaInicial({ navigation }) {
 }
 
 export default function App() {
-  // Armazena o nome do professor autenticado.
-  const [nomeProfessor, setNomeProfessor] = useState(null);
-
-  // Conecta o login do professor à tela de professor.
-  function LoginProfessorScreen({ navigation }) {
-    return (
-      <LoginProfessor
-        onEntrar={(nome) => {
-          setNomeProfessor(nome);
-          navigation.replace('TelaProfessor');
-        }}
-      />
-    );
-  }
-
-  // Permite ao professor sair e retornar ao login.
-  function TelaProfessorScreen({ navigation }) {
-    return (
-      <TelaProfessor
-        nome={nomeProfessor}
-        onSair={() => {
-          setNomeProfessor(null);
-          navigation.replace('LoginProfessor');
-        }}
-      />
-    );
-  }
+  // Mantém apenas o código e o nome do professor durante a sessão.
+  const [professor, setProfessor] = useState(null);
 
   return (
     <NavigationContainer>
@@ -89,15 +65,42 @@ export default function App() {
 
         <Stack.Screen
           name="LoginProfessor"
-          component={LoginProfessorScreen}
           options={{ title: 'Login do Professor' }}
-        />
+        >
+          {({ navigation }) => (
+            <LoginProfessor onEntrar={(dadosProfessor) => {
+              setProfessor(dadosProfessor);
+              navigation.replace('TelaProfessor');
+            }} />
+          )}
+        </Stack.Screen>
 
         <Stack.Screen
           name="TelaProfessor"
-          component={TelaProfessorScreen}
           options={{ title: 'Área do Professor' }}
-        />
+        >
+          {({ navigation }) => (
+            <TelaProfessor
+              nome={professor?.nome}
+              professorId={professor?.codigo}
+              onAbrirAula={(aula) => navigation.navigate('TelaAula', { aulaId: aula.id })}
+              onSair={() => {
+                setProfessor(null);
+                navigation.replace('LoginProfessor');
+              }}
+            />
+          )}
+        </Stack.Screen>
+
+        <Stack.Screen name="TelaAula" options={{ title: 'Aula' }}>
+          {({ route, navigation }) => (
+            <TelaAula
+              aulaId={route.params?.aulaId}
+              professorId={professor?.codigo}
+              onVoltar={() => navigation.goBack()}
+            />
+          )}
+        </Stack.Screen>
 
         <Stack.Screen
           name="LoginAdm"

@@ -2,7 +2,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import CalendarioProfessor from './CalendarioProfessor';
 
-export default function TelaProfessor({ nome, onSair }) {
+export default function TelaProfessor({ nome, professorId, onSair, onAbrirAula }) {
   return (
     <View style={styles.container}>
       <Text style={styles.message}>
@@ -17,7 +17,7 @@ export default function TelaProfessor({ nome, onSair }) {
         <Text style={styles.buttonText}>Sair</Text>
       </Pressable>
 
-      <CalendarioProfessor professorId="PROF123" />
+      <CalendarioProfessor professorId={professorId} onAbrirAula={onAbrirAula} />
     </View>
   );
 }

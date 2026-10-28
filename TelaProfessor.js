@@ -9,12 +9,12 @@ import professores from './data/professores.json'; // Relaciona o professor ao s
 import diarios from './data/diarios.json'; // Relaciona o professor ao seu código.
 
 // Importação das telas de placeholder (Acesso Rápido)
-import TelaCalendario from './telas/TelaCalendario';
-import TelaTurmas from './telas/TelaTurmas';
-import TelaEmentas from './telas/TelaEmentas';
-import TelaDiario from './telas/TelaDiario';
-import TelaSolicitacoes from './telas/TelaSolicitacoes';
-import TelaAvisos from './telas/TelaAvisos';
+import TelaCalendario from './TelaCalendario';
+import TelaTurmas from './TelaTurmas';
+import TelaEmentas from './TelaEmentas';
+import TelaDiario from './TelaDiario';
+import TelaSolicitacoes from './TelaSolicitacoes';
+import TelaAvisos from './TelaAvisos';
 
 
 

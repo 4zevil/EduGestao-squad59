@@ -1,94 +1,159 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  StyleSheet, 
-  Text, 
-  View, 
-  TextInput, 
-  FlatList, 
-  TouchableOpacity, 
-  SafeAreaView 
+import {
+  StyleSheet,
+  Text,
+  View,
+  TextInput,
+  FlatList,
+  TouchableOpacity,
+  SafeAreaView,
 } from 'react-native';
 
-// Importa os dados diretamente do ficheiro JSON
+// Importa os dados das turmas, professores, disciplinas e associações.
 import turmasData from './data/turmas.json';
+import professorTurmasData from './data/professorTurmas.json';
+import disciplinasData from './data/disciplinas.json';
 
-export default function MinhasTurmas({ navigation }) {
+// Recebe o professor autenticado pelo App.js.
+export default function MinhasTurmas({ professor, navigation, onVoltar }) {
+  // Armazena o texto digitado na pesquisa.
   const [busca, setBusca] = useState('');
+
+  // Armazena as turmas pertencentes ao professor.
+  const [turmasDoProfessor, setTurmasDoProfessor] = useState([]);
+
+  // Armazena as turmas que correspondem à pesquisa.
   const [turmasFiltradas, setTurmasFiltradas] = useState([]);
 
+  // Carrega somente as turmas associadas ao professor autenticado.
   useEffect(() => {
-    setTurmasFiltradas(turmasData);
-  }, []);
+    // Se não houver professor autenticado, não exibe turmas.
+    if (!professor || !professor.codigo) {
+      setTurmasDoProfessor([]);
+      setTurmasFiltradas([]);
+      return;
+    }
 
-  // Função para filtrar as turmas conforme o texto digitado
-  const handleBusca = (texto) => {
-    setBusca(texto);
-    const termo = texto.toLowerCase();
-    
-    const filtradas = turmasData.filter((item) => 
-      item.turma.toLowerCase().includes(termo) || 
-      item.disciplina.toLowerCase().includes(termo)
+    // Busca as associações que pertencem ao professor conectado.
+    const associacoes = professorTurmasData.filter(
+      (item) => item.professorId === professor.codigo
     );
-    
+
+    // Monta os cards combinando os dados das turmas e disciplinas.
+    const turmasEncontradas = associacoes
+      .map((associacao) => {
+        // Localiza os dados da turma associada.
+        const turma = turmasData.find(
+          (item) => item.id === associacao.turmaId
+        );
+
+        // Localiza a disciplina associada.
+        const disciplina = disciplinasData.find(
+          (item) => item.id === associacao.disciplinaId
+        );
+
+        // Ignora associações com referências inexistentes.
+        if (!turma || !disciplina) {
+          return null;
+        }
+
+        // Retorna os dados que serão exibidos no card.
+        return {
+          ...turma,
+          disciplina: disciplina.nome,
+          dias: associacao.diasSemana.join(', '),
+          associacaoId: associacao.id,
+        };
+      })
+      .filter((item) => item !== null);
+
+    // Atualiza a lista original e a lista exibida.
+    setTurmasDoProfessor(turmasEncontradas);
+    setTurmasFiltradas(turmasEncontradas);
+  }, [professor]);
+
+  // Filtra somente as turmas que já pertencem ao professor.
+  function handleBusca(texto) {
+    setBusca(texto);
+
+    const termo = texto.toLowerCase().trim();
+
+    const filtradas = turmasDoProfessor.filter(
+      (item) =>
+        item.turma.toLowerCase().includes(termo) ||
+        item.disciplina.toLowerCase().includes(termo)
+    );
+
     setTurmasFiltradas(filtradas);
-  };
+  }
 
-  // Renderização de cada card individual
-  const renderCard = ({ item }) => (
-    <TouchableOpacity 
-      style={styles.card}
-      activeOpacity={0.7}
-      // Se usares React Navigation, navega para a tela Placeholder
-      onPress={() => navigation?.navigate('TurmaPlaceholder', { turmaId: item.id })}
-    >
-      <Text style={styles.cardTitulo}>{item.turma} - {item.disciplina}</Text>
-      
-      <View style={styles.infoRow}>
-        <Text style={styles.label}>Alunos:</Text>
-        <Text style={styles.valor}>{item.alunos} alunos</Text>
-      </View>
+  // Renderiza cada card de turma.
+  function renderCard({ item }) {
+    return (
+      <TouchableOpacity
+        style={styles.card}
+        activeOpacity={0.7}
+        onPress={() =>
+          navigation?.navigate('TurmaPlaceholder', {
+            turmaId: item.id,
+            disciplina: item.disciplina,
+          })
+        }
+      >
+        <Text style={styles.cardTitulo}>
+          {item.turma} - {item.disciplina}
+        </Text>
 
-      <View style={styles.infoRow}>
-        <Text style={styles.label}>Dias de aula:</Text>
-        <Text style={styles.valor}>{item.dias}</Text>
-      </View>
+        <View style={styles.infoRow}>
+          <Text style={styles.label}>Alunos:</Text>
+          <Text style={styles.valor}>{item.alunos} alunos</Text>
+        </View>
 
-      <View style={styles.infoRow}>
-        <Text style={styles.label}>Sala:</Text>
-        <Text style={styles.valor}>{item.sala}</Text>
-      </View>
-    </TouchableOpacity>
-  );
+        <View style={styles.infoRow}>
+          <Text style={styles.label}>Dias de aula:</Text>
+          <Text style={styles.valor}>{item.dias}</Text>
+        </View>
+
+        <View style={styles.infoRow}>
+          <Text style={styles.label}>Sala:</Text>
+          <Text style={styles.valor}>{item.sala}</Text>
+        </View>
+      </TouchableOpacity>
+    );
+  }
 
   return (
     <SafeAreaView style={styles.container}>
-      {/* Texto no topo */}
-      <Text style={styles.titulo}>minhas turmas</Text>
+      <Text style={styles.titulo}>Minhas turmas</Text>
 
-      {/* Barra de pesquisa */}
+      <Text style={styles.subtitulo}>
+        Professor: {professor?.nome ?? 'Não identificado'}
+      </Text>
+
       <TextInput
         style={styles.inputBusca}
-        placeholder="pesquisar por turma ou disciplina..."
+        placeholder="Pesquisar por turma ou disciplina..."
         placeholderTextColor="#8e8e93"
         value={busca}
         onChangeText={handleBusca}
       />
 
-      {/* Lista de Cards */}
       <FlatList
         data={turmasFiltradas}
-        keyExtractor={(item) => item.id.toString()}
+        keyExtractor={(item) => item.associacaoId}
         renderItem={renderCard}
         contentContainerStyle={styles.listaContainer}
         ListEmptyComponent={
-          <Text style={styles.emptyText}>Nenhuma turma encontrada.</Text>
+          <Text style={styles.emptyText}>
+            Nenhuma turma encontrada para este professor.
+          </Text>
         }
       />
     </SafeAreaView>
   );
 }
 
-// Estilos Nativos
+// Estilos da tela.
 const styles = StyleSheet.create({
   container: {
     flex: 1,
@@ -100,6 +165,11 @@ const styles = StyleSheet.create({
     fontSize: 28,
     fontWeight: 'bold',
     color: '#2c3e50',
+    marginBottom: 8,
+  },
+  subtitulo: {
+    fontSize: 15,
+    color: '#64748b',
     marginBottom: 16,
   },
   inputBusca: {
@@ -115,6 +185,7 @@ const styles = StyleSheet.create({
   },
   listaContainer: {
     paddingBottom: 20,
+    flexGrow: 1,
   },
   card: {
     backgroundColor: '#ffffff',
@@ -123,12 +194,10 @@ const styles = StyleSheet.create({
     marginBottom: 16,
     borderWidth: 1,
     borderColor: '#e5e7eb',
-    // Sombra no iOS
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.05,
     shadowRadius: 4,
-    // Sombra no Android
     elevation: 2,
   },
   cardTitulo: {

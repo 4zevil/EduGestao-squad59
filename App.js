@@ -3,27 +3,34 @@ import LoginProfessor from './LoginProfessor';
 import MinhasTurmas from './MinhasTurmas';
 
 export default function App() {
+  // Controla se o professor já realizou o login.
   const [logado, setLogado] = useState(false);
-  const [nomeProfessor, setNomeProfessor] = useState('');
 
-  // Função chamada pelo LoginProfessor quando a autenticação dá certo
-  const handleEntrar = (nome) => {
-    setNomeProfessor(nome);
-    setLogado(true); // Muda o estado para mostrar as turmas
+  // Armazena todos os dados do professor autenticado.
+  const [professorLogado, setProfessorLogado] = useState(null);
+
+  // Função chamada quando o login é realizado com sucesso.
+  const handleEntrar = (professor) => {
+    setProfessorLogado(professor);
+    setLogado(true);
   };
 
-  // Se estiver logado, mostra o ecrã de turmas
+  // Se estiver autenticado, mostra a tela de turmas.
   if (logado) {
     return (
-      <MinhasTurmas 
-        nomeProfessor={nomeProfessor} 
-        onVoltar={() => setLogado(false)} // Permite voltar ao login se necessário
+      <MinhasTurmas
+        professor={professorLogado}
+        onVoltar={() => {
+          // Retorna à tela de login.
+          setLogado(false);
+
+          // Limpa os dados do professor ao sair.
+          setProfessorLogado(null);
+        }}
       />
     );
   }
 
-  // Caso contrário, mostra o ecrã de login que já criaste
-  return (
-    <LoginProfessor onEntrar={handleEntrar} />
-  );
+  // Caso contrário, mostra a tela de login.
+  return <LoginProfessor onEntrar={handleEntrar} />;
 }

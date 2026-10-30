@@ -1,0 +1,21 @@
+
+[
+  {
+    "id": "DIA001",
+    "aulaId": "AUL001",
+    "professorId": "PROF123",
+    "status": "pendente"
+  },
+  {
+    "id": "DIA002",
+    "aulaId": "AUL002",
+    "professorId": "PROF123",
+    "status": "pendente"
+  },
+  {
+    "id": "DIA003",
+    "aulaId": "AUL003",
+    "professorId": "PROF456",
+    "status": "concluido"
+  }
+]

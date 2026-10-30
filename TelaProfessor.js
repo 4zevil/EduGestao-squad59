@@ -1,4 +1,5 @@
-// Importa os componentes e recursos necessários do React Native.
+
+// Importa os recursos necessários do React e React Native.
 import React, { useState } from 'react';
 import {
   Pressable,
@@ -17,21 +18,17 @@ import turmas from './data/turmas.json';
 import disciplinas from './data/disciplinas.json';
 import diarios from './data/diarios.json';
 
-// Importa o calendário do professor.
-import CalendarioProfessor from './CalendarioProfessor';
-
 // Procura a próxima aula agendada para o professor.
 function obterProximaAula(codigoProfessor) {
   const agora = new Date();
 
+  // Filtra somente as aulas futuras e agendadas do professor autenticado.
   const aulasFuturas = aulas
     .filter((aula) => {
-      // Considera somente as aulas do professor autenticado.
       if (aula.professorId !== codigoProfessor) {
         return false;
       }
 
-      // Considera somente aulas agendadas.
       if (aula.status !== 'agendada') {
         return false;
       }
@@ -53,7 +50,7 @@ function obterProximaAula(codigoProfessor) {
   return aulasFuturas[0] || null;
 }
 
-// Complementa os dados de uma aula com as informações de turma e disciplina.
+// Complementa os dados de uma aula com informações da turma e disciplina.
 function obterDadosAula(aula) {
   const agora = new Date();
   const dataAula = new Date(`${aula.data}T${aula.horario}`);
@@ -129,10 +126,12 @@ export default function TelaProfessor({
     : null;
 
   // Obtém a data atual no formato usado nos arquivos JSON.
+  const agora = new Date();
+
   const hoje = [
-    new Date().getFullYear(),
-    String(new Date().getMonth() + 1).padStart(2, '0'),
-    String(new Date().getDate()).padStart(2, '0'),
+    agora.getFullYear(),
+    String(agora.getMonth() + 1).padStart(2, '0'),
+    String(agora.getDate()).padStart(2, '0'),
   ].join('-');
 
   // Filtra as aulas agendadas para hoje.
@@ -148,7 +147,6 @@ export default function TelaProfessor({
   const quantidadeAulasHoje = aulasDeHoje.length;
 
   // Conta os diários pendentes do professor.
-  // Este filtro pressupõe que cada diário tenha professorId e status.
   const quantidadeDiariosPendentes = diarios.filter((diario) => {
     return (
       diario.professorId === codigoProfessor &&
@@ -156,9 +154,9 @@ export default function TelaProfessor({
     );
   }).length;
 
-  // Define os atalhos apresentados no dashboard.
+  // Define os atalhos e suas respectivas rotas.
   const atalhosNavegacao = [
-    { titulo: 'Calendário', rota: 'EmConstrucao' },
+    { titulo: 'Calendário', rota: 'Calendario' },
     { titulo: 'Turmas', rota: 'Turmas' },
     { titulo: 'Ementas', rota: 'EmConstrucao' },
     { titulo: 'Diário', rota: 'Diario' },
@@ -192,12 +190,13 @@ export default function TelaProfessor({
   }
 
   // Renderiza o dashboard principal do professor.
+  // O calendário não é mais exibido diretamente nesta tela.
   return (
     <ScrollView
       style={styles.container}
       contentContainerStyle={styles.conteudo}
     >
-      {/* Cabeçalho com o nome do professor, a data e as notificações. */}
+      {/* Cabeçalho com o nome, a data e as notificações. */}
       <View style={styles.cabecalho}>
         <View style={styles.informacoesProfessor}>
           <Text style={styles.message}>
@@ -357,10 +356,7 @@ export default function TelaProfessor({
         )}
       </View>
 
-      {/* Mantém o calendário associado ao professor autenticado. */}
-      <CalendarioProfessor professorId={codigoProfessor} />
-
-      {/* Permite sair da conta do professor. */}
+      {/* Botão para encerrar a sessão do professor. */}
       <Pressable
         accessibilityRole="button"
         style={styles.button}

@@ -140,7 +140,11 @@ export default function CalendarioProfessor({
             .slice()
             .sort((a, b) => a.horario.localeCompare(b.horario))
             .map((aula) => {
-              const turma = turmas.find((item) => item.id === aula.turmaId);
+              const turma = turmas.find(
+  (item) =>
+    item.id === aula.turmaId ||
+    item.codigo === aula.turmaId
+);
               const disciplina = disciplinas.find(
                 (item) => item.id === aula.disciplinaId
               );
@@ -159,9 +163,10 @@ export default function CalendarioProfessor({
                     <Text style={styles.disciplina}>
                       {disciplina?.nome ?? 'Disciplina'}
                     </Text>
-                    <Text style={styles.turma}>
-                      {turma?.nome ?? 'Turma não encontrada'}
-                    </Text>
+                   {/* Exibe o nome da turma conforme a estrutura do JSON. */}
+<Text style={styles.turma}>
+  {turma?.turma ?? turma?.nome ?? turma?.nomeTurma ?? 'Turma não encontrada'}
+</Text>
                     <Text style={styles.sala}>Sala {aula.sala}</Text>
                   </View>
 

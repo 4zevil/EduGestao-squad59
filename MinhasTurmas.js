@@ -93,12 +93,15 @@ export default function MinhasTurmas({ professor, navigation, onVoltar }) {
       <TouchableOpacity
         style={styles.card}
         activeOpacity={0.7}
-        onPress={() =>
-          navigation?.navigate('TurmaPlaceholder', {
-            turmaId: item.id,
-            disciplina: item.disciplina,
-          })
-        }
+       
+// Abre os detalhes da turma selecionada e envia os identificadores necessários.
+onPress={() =>
+  navigation.navigate('TurmaEspecifica', {
+    turmaId: item.id,
+    professorId: professor.codigo,
+  })
+}
+
       >
         <Text style={styles.cardTitulo}>
           {item.turma} - {item.disciplina}

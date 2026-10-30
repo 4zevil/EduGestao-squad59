@@ -1,14 +1,21 @@
-
 import 'react-native-gesture-handler';
+
 import React, { useState } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
+// Importa a tela que exibe os detalhes de uma turma.
+// Importa a lista de alunos da turma selecionada.
+import ListaAlunos from './ListaAlunos';
 
+// Importa os detalhes do aluno selecionado.
+import TelaAluno from './TelaAluno';
+import TurmaEspecifica from './TurmaEspecifica';
 import LoginProfessor from './LoginProfessor';
 import TelaProfessor from './TelaProfessor';
+import CalendarioProfessor from './CalendarioProfessor';
+import MinhasTurmas from './MinhasTurmas';
 import Placeholder from './src/screens/Placeholder';
 
-// Cria o navegador de telas do aplicativo.
 const Stack = createStackNavigator();
 
 export default function App() {
@@ -18,7 +25,7 @@ export default function App() {
   // Guarda os dados do professor autenticado.
   const [professorLogado, setProfessorLogado] = useState(null);
 
-  // Executa após um login bem-sucedido.
+  // Salva os dados recebidos após o login.
   const handleEntrar = (professor) => {
     setProfessorLogado(professor);
     setLogado(true);
@@ -33,11 +40,12 @@ export default function App() {
   return (
     <NavigationContainer>
       {!logado ? (
-        // Antes do login, apresenta a tela de autenticação.
+        // Exibe o login enquanto não houver professor autenticado.
         <LoginProfessor onEntrar={handleEntrar} />
       ) : (
-        // Depois do login, apresenta a navegação do professor.
         <Stack.Navigator initialRouteName="TelaPrincipal">
+
+          {/* Tela inicial do professor. */}
           <Stack.Screen
             name="TelaPrincipal"
             options={{ headerShown: false }}
@@ -52,24 +60,70 @@ export default function App() {
             )}
           </Stack.Screen>
 
-          {/* Telas provisórias para funcionalidades ainda não implementadas. */}
+          {/* Tela independente do calendário. */}
+          <Stack.Screen
+            name="Calendario"
+            options={{ title: 'Calendário' }}
+          >
+            {(props) => (
+              <CalendarioProfessor
+                {...props}
+                professorId={professorLogado.codigo}
+              />
+            )}
+          </Stack.Screen>
+
+          {/* Tela de turmas vinculadas ao professor autenticado. */}
+          <Stack.Screen
+            name="Turmas"
+            options={{ title: 'Minhas Turmas' }}
+          >
+            {(props) => (
+              <MinhasTurmas
+                {...props}
+                professor={professorLogado}
+              />
+            )}
+          </Stack.Screen>
+
+          {/* Tela provisória para funcionalidades futuras. */}
           <Stack.Screen
             name="EmConstrucao"
             component={Placeholder}
             options={{ title: 'Em Breve' }}
           />
 
-          <Stack.Screen
-            name="Turmas"
-            component={Placeholder}
-            options={{ title: 'Minhas Turmas' }}
-          />
-
+          {/* Tela provisória do diário de classe. */}
           <Stack.Screen
             name="Diario"
             component={Placeholder}
             options={{ title: 'Diário de Classe' }}
           />
+
+          
+{/* Tela com os detalhes da turma selecionada pelo professor. */}
+<Stack.Screen
+  name="TurmaEspecifica"
+  component={TurmaEspecifica}
+  options={{ title: 'Detalhes da Turma' }}
+/>
+
+{/* Exibe os alunos da turma selecionada. */}
+<Stack.Screen
+  name="ListaAlunos"
+  component={ListaAlunos}
+  options={{ title: 'Alunos da Turma' }}
+/>
+
+{/* Exibe os detalhes do aluno selecionado. */}
+<Stack.Screen
+  name="TelaAluno"
+  component={TelaAluno}
+  options={{ title: 'Detalhes do Aluno' }}
+/>
+
+
+
         </Stack.Navigator>
       )}
     </NavigationContainer>

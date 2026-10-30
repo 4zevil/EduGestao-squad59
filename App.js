@@ -1,36 +1,77 @@
+
+import 'react-native-gesture-handler';
 import React, { useState } from 'react';
+import { NavigationContainer } from '@react-navigation/native';
+import { createStackNavigator } from '@react-navigation/stack';
+
 import LoginProfessor from './LoginProfessor';
-import MinhasTurmas from './MinhasTurmas';
+import TelaProfessor from './TelaProfessor';
+import Placeholder from './src/screens/Placeholder';
+
+// Cria o navegador de telas do aplicativo.
+const Stack = createStackNavigator();
 
 export default function App() {
-  // Controla se o professor já realizou o login.
+  // Controla se o professor está autenticado.
   const [logado, setLogado] = useState(false);
 
-  // Armazena todos os dados do professor autenticado.
+  // Guarda os dados do professor autenticado.
   const [professorLogado, setProfessorLogado] = useState(null);
 
-  // Função chamada quando o login é realizado com sucesso.
+  // Executa após um login bem-sucedido.
   const handleEntrar = (professor) => {
     setProfessorLogado(professor);
     setLogado(true);
   };
 
-  // Se estiver autenticado, mostra a tela de turmas.
-  if (logado) {
-    return (
-      <MinhasTurmas
-        professor={professorLogado}
-        onVoltar={() => {
-          // Retorna à tela de login.
-          setLogado(false);
+  // Encerra a sessão e limpa os dados do professor.
+  const handleSair = () => {
+    setLogado(false);
+    setProfessorLogado(null);
+  };
 
-          // Limpa os dados do professor ao sair.
-          setProfessorLogado(null);
-        }}
-      />
-    );
-  }
+  return (
+    <NavigationContainer>
+      {!logado ? (
+        // Antes do login, apresenta a tela de autenticação.
+        <LoginProfessor onEntrar={handleEntrar} />
+      ) : (
+        // Depois do login, apresenta a navegação do professor.
+        <Stack.Navigator initialRouteName="TelaPrincipal">
+          <Stack.Screen
+            name="TelaPrincipal"
+            options={{ headerShown: false }}
+          >
+            {(props) => (
+              <TelaProfessor
+                {...props}
+                nome={professorLogado.nome}
+                codigoProfessor={professorLogado.codigo}
+                onSair={handleSair}
+              />
+            )}
+          </Stack.Screen>
 
-  // Caso contrário, mostra a tela de login.
-  return <LoginProfessor onEntrar={handleEntrar} />;
+          {/* Telas provisórias para funcionalidades ainda não implementadas. */}
+          <Stack.Screen
+            name="EmConstrucao"
+            component={Placeholder}
+            options={{ title: 'Em Breve' }}
+          />
+
+          <Stack.Screen
+            name="Turmas"
+            component={Placeholder}
+            options={{ title: 'Minhas Turmas' }}
+          />
+
+          <Stack.Screen
+            name="Diario"
+            component={Placeholder}
+            options={{ title: 'Diário de Classe' }}
+          />
+        </Stack.Navigator>
+      )}
+    </NavigationContainer>
+  );
 }

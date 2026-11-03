@@ -15,6 +15,8 @@ import TelaProfessor from './TelaProfessor';
 import CalendarioProfessor from './CalendarioProfessor';
 import MinhasTurmas from './MinhasTurmas';
 import Placeholder from './src/screens/Placeholder';
+import DiariosEletronicos from './DiariosEletronicos';
+import PlaceholderNovoDiario from './PlaceholderNovoDiario';
 
 const Stack = createStackNavigator();
 
@@ -93,11 +95,24 @@ export default function App() {
             options={{ title: 'Em Breve' }}
           />
 
-          {/* Tela provisória do diário de classe. */}
+          {/* Tela de diários eletrônicos do professor autenticado. */}
           <Stack.Screen
             name="Diario"
-            component={Placeholder}
-            options={{ title: 'Diário de Classe' }}
+            options={{ title: 'Diários' }}
+          >
+            {(props) => (
+              <DiariosEletronicos
+                {...props}
+                professor={professorLogado}
+              />
+            )}
+          </Stack.Screen>
+
+          {/* Tela placeholder para criação de um novo diário. */}
+          <Stack.Screen
+            name="NovoDiario"
+            component={PlaceholderNovoDiario}
+            options={{ title: 'Novo diário' }}
           />
 
           

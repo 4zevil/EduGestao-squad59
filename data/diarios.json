@@ -1,21 +1,117 @@
-
 [
   {
     "id": "DIA001",
-    "aulaId": "AUL001",
     "professorId": "PROF123",
+    "professor": "Carlos Silva",
+    "aulaId": "AUL001",
+    "aula": "Matemática",
+    "turmaId": "TUR001",
+    "turma": "8º A",
+    "dataAula": "2026-10-25",
+    "horarioAula": "07:30",
+    "dataConclusao": null,
+    "horarioConclusao": null,
+    "conteudoMinistrado": "",
+    "porcentagemFrequencia": null,
+    "alunosPresentes": [],
+    "alunosAusentes": [],
     "status": "pendente"
   },
   {
     "id": "DIA002",
-    "aulaId": "AUL002",
     "professorId": "PROF123",
+    "professor": "Carlos Silva",
+    "aulaId": "AUL002",
+    "aula": "Matemática",
+    "turmaId": "TUR002",
+    "turma": "8º B",
+    "dataAula": "2026-10-26",
+    "horarioAula": "09:30",
+    "dataConclusao": null,
+    "horarioConclusao": null,
+    "conteudoMinistrado": "",
+    "porcentagemFrequencia": null,
+    "alunosPresentes": [],
+    "alunosAusentes": [],
     "status": "pendente"
   },
   {
     "id": "DIA003",
-    "aulaId": "AUL003",
     "professorId": "PROF456",
+    "professor": "Ana Maria",
+    "aulaId": "AUL003",
+    "aula": "História",
+    "turmaId": "TUR001",
+    "turma": "8º A",
+    "dataAula": "2026-10-22",
+    "horarioAula": "08:20",
+    "dataConclusao": "2026-10-22",
+    "horarioConclusao": "09:15",
+    "conteudoMinistrado": "Independência do Brasil e o processo de formação do Estado nacional.",
+    "porcentagemFrequencia": 50,
+    "alunosPresentes": [
+      {
+        "id": "ALU001",
+        "nome": "Mariana Oliveira"
+      }
+    ],
+    "alunosAusentes": [
+      {
+        "id": "ALU002",
+        "nome": "Pedro Santos"
+      }
+    ],
+    "status": "concluido"
+  },
+  {
+    "id": "DIA004",
+    "professorId": "PROF123",
+    "professor": "Carlos Silva",
+    "aulaId": "AUL006",
+    "aula": "Matemática",
+    "turmaId": "TUR001",
+    "turma": "8º A",
+    "dataAula": "2026-10-20",
+    "horarioAula": "07:30",
+    "dataConclusao": "2026-10-20",
+    "horarioConclusao": "08:40",
+    "conteudoMinistrado": "Equações do 1º grau e resolução de problemas contextualizados.",
+    "porcentagemFrequencia": 50,
+    "alunosPresentes": [
+      {
+        "id": "ALU001",
+        "nome": "Mariana Oliveira"
+      }
+    ],
+    "alunosAusentes": [
+      {
+        "id": "ALU002",
+        "nome": "Pedro Santos"
+      }
+    ],
+    "status": "concluido"
+  },
+  {
+    "id": "DIA005",
+    "professorId": "PROF123",
+    "professor": "Carlos Silva",
+    "aulaId": "AUL007",
+    "aula": "Matemática",
+    "turmaId": "TUR002",
+    "turma": "8º B",
+    "dataAula": "2026-10-21",
+    "horarioAula": "09:30",
+    "dataConclusao": "2026-10-21",
+    "horarioConclusao": "10:35",
+    "conteudoMinistrado": "Revisão de frações equivalentes e operações com números racionais.",
+    "porcentagemFrequencia": 100,
+    "alunosPresentes": [
+      {
+        "id": "ALU003",
+        "nome": "Julia Costa"
+      }
+    ],
+    "alunosAusentes": [],
     "status": "concluido"
   }
 ]

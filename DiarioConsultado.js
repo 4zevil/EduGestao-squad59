@@ -4,6 +4,7 @@ import {
   SafeAreaView,
   StyleSheet,
   Text,
+  TouchableOpacity,
   View,
 } from 'react-native';
 
@@ -34,7 +35,7 @@ function formatarAlunos(alunos) {
   return alunos.map((aluno) => aluno.nome).join(', ');
 }
 
-export default function DiarioConsultado({ professor }) {
+export default function DiarioConsultado({ professor, navigation }) {
   // Só considera diários concluídos que pertencem ao professor autenticado.
   const diariosConcluidos = useMemo(() => {
     if (!professor?.codigo) return [];
@@ -54,7 +55,14 @@ export default function DiarioConsultado({ professor }) {
         : `${item.porcentagemFrequencia}%`;
 
     return (
-      <View style={styles.card}>
+      // Ao tocar no card, abre o diário concluído completo.
+      <TouchableOpacity
+        style={styles.card}
+        activeOpacity={0.8}
+        onPress={() =>
+          navigation.navigate('DetalheDiarioConsultado', { diario: item })
+        }
+      >
         <View style={styles.cabecalho}>
           <Text style={styles.cardTitulo}>{item.aula} - {item.turma}</Text>
           <View style={styles.status}>
@@ -95,7 +103,9 @@ export default function DiarioConsultado({ professor }) {
           <Text style={styles.rotulo}>Alunos ausentes:</Text>
           <Text style={styles.valor}>{formatarAlunos(item.alunosAusentes)}</Text>
         </View>
-      </View>
+
+        <Text style={styles.verDiario}>Ver diário completo ›</Text>
+      </TouchableOpacity>
     );
   }
 
@@ -195,6 +205,13 @@ const styles = StyleSheet.create({
     fontSize: 14,
     flexShrink: 1,
     marginTop: 2,
+  },
+  verDiario: {
+    color: '#2457C5',
+    fontSize: 14,
+    fontWeight: 'bold',
+    textAlign: 'right',
+    marginTop: 4,
   },
   vazio: {
     color: '#64748b',

@@ -17,6 +17,7 @@ import MinhasTurmas from './MinhasTurmas';
 import Placeholder from './src/screens/Placeholder';
 import DiariosEletronicos from './DiariosEletronicos';
 import DiarioConsultado from './DiarioConsultado';
+import DetalheDiarioConsultado from './DetalheDiarioConsultado';
 import PlaceholderNovoDiario from './PlaceholderNovoDiario';
 
 const Stack = createStackNavigator();
@@ -129,7 +130,14 @@ export default function App() {
             )}
           </Stack.Screen>
 
-          
+          {/* Tela que mostra um diário concluído completo. */}
+          <Stack.Screen
+            name="DetalheDiarioConsultado"
+            component={DetalheDiarioConsultado}
+            options={{ title: 'Diário consultado' }}
+          />
+
+
 {/* Tela com os detalhes da turma selecionada pelo professor. */}
 <Stack.Screen
   name="TurmaEspecifica"

@@ -10,6 +10,7 @@ import LoginProfessor from './LoginProfessor';
 import TelaProfessor from './TelaProfessor';
 import LoginAdm from './LoginAdm';
 import TelaAdministrativa from './TelaAdministrativa';
+import TelaEmentas from './TelaEmentas';
 
 // Cria o navegador que gerencia as telas do aplicativo.
 const Stack = createNativeStackNavigator();
@@ -70,6 +71,9 @@ export default function App() {
     return (
       <TelaProfessor
         nome={nomeProfessor}
+        onAbrirEmentas={() => navigation.navigate('Ementas', {
+        nomeProfessor: nomeProfessor
+        })}
         onSair={() => {
           setNomeProfessor(null);
           navigation.replace('LoginProfessor');
@@ -116,6 +120,13 @@ export default function App() {
           component={TelaAdministrativa}
           options={{ title: 'G.U.E' }}
         />
+
+        <Stack.Screen
+          name="Ementas"
+          component={TelaEmentas}
+          options={{ title: 'Minhas Ementas' }}
+        />
+
       </Stack.Navigator>
     </NavigationContainer>
   );

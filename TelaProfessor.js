@@ -1,9 +1,12 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-export default function TelaProfessor({ nome, onSair }) {
+export default function TelaProfessor({ nome, onSair, onAbrirEmentas }) {
   return (
     <View style={styles.container}>
       <Text style={styles.message}>Bem-vindo(a), {nome}</Text>
+      <Pressable style={styles.button} onPress={onAbrirEmentas}>
+        <Text style={styles.buttonText}>Minhas Ementas</Text>
+      </Pressable>
       <Pressable accessibilityRole="button" style={styles.button} onPress={onSair}>
         <Text style={styles.buttonText}>Sair</Text>
       </Pressable>

@@ -16,6 +16,11 @@ import CalendarioProfessor from './CalendarioProfessor';
 import MinhasTurmas from './MinhasTurmas';
 import Placeholder from './src/screens/Placeholder';
 
+import ListaEmentas from './ListaEmentas';
+
+// Importa a tela de detalhes da ementa.
+import TelaEmentaEspecifica from './TelaEmentaEspecifica';
+
 const Stack = createStackNavigator();
 
 export default function App() {
@@ -59,6 +64,20 @@ export default function App() {
               />
             )}
           </Stack.Screen>
+
+          {/* Rota temporária para testar a tela de ementa. */}
+<Stack.Screen
+  name="TelaEmentaEspecifica"
+  component={TelaEmentaEspecifica}
+  options={{ title: 'Ementa Específica' }}
+/>
+
+{/* Tela que lista as ementas cadastradas. */}
+<Stack.Screen
+  name="ListaEmentas"
+  component={ListaEmentas}
+  options={{ title: 'Ementas' }}
+/>
 
           {/* Tela independente do calendário. */}
           <Stack.Screen

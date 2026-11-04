@@ -1,4 +1,3 @@
-
 // Importa os recursos necessários do React e React Native.
 import React, { useState } from 'react';
 import {
@@ -154,20 +153,18 @@ export default function TelaProfessor({
     );
   }).length;
 
-  
-// Define os atalhos e suas respectivas rotas.
-const atalhosNavegacao = [
-  { titulo: 'Calendário', rota: 'Calendario' },
-  { titulo: 'Turmas', rota: 'Turmas' },
+  // Define os atalhos e suas respectivas rotas.
+  const atalhosNavegacao = [
+    { titulo: 'Calendário', rota: 'Calendario' },
+    { titulo: 'Turmas', rota: 'Turmas' },
 
-  // Acesso temporário para visualizar a ementa específica.
-  { titulo: 'Ementas', rota: 'ListaEmentas' },
+    // Acesso temporário para visualizar a ementa específica.
+    { titulo: 'Ementas', rota: 'ListaEmentas' },
 
-  { titulo: 'Diário', rota: 'Diario' },
-  { titulo: 'Solicitações', rota: 'EmConstrucao' },
-  { titulo: 'Avisos', rota: 'EmConstrucao' },
-];
-
+    { titulo: 'Diário', rota: 'Diario' },
+    { titulo: 'Solicitações', rota: 'EmConstrucao' },
+    { titulo: 'Avisos', rota: 'EmConstrucao' },
+  ];
 
   // Exibe uma tela provisória quando o professor abre as notificações.
   if (mostrarNotificacoes) {

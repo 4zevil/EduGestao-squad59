@@ -176,6 +176,14 @@ export default function DiariosEletronicos({ professor, navigation }) {
         <Text style={styles.botaoNovoTexto}>Novo diário</Text>
       </TouchableOpacity>
 
+      <TouchableOpacity
+        style={styles.botaoConsultados}
+        activeOpacity={0.8}
+        onPress={() => navigation.navigate('DiarioConsultado')}
+      >
+        <Text style={styles.botaoConsultadosTexto}>Ver diários consultados</Text>
+      </TouchableOpacity>
+
       <TextInput
         style={styles.inputBusca}
         placeholder="Pesquisar diários..."
@@ -228,6 +236,19 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     marginRight: 10,
     lineHeight: 30,
+  },
+
+  botaoConsultados: {
+    backgroundColor: '#e8eefb',
+    borderRadius: 10,
+    paddingVertical: 13,
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  botaoConsultadosTexto: {
+    color: '#2457C5',
+    fontSize: 15,
+    fontWeight: 'bold',
   },
   botaoNovoTexto: {
     color: '#fff',

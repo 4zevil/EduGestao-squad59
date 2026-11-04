@@ -47,7 +47,7 @@ export default function MinhasEmentas({ navigation, route }) {
     return {
       ...ementa,
 
-      nomeTurma: turma ? turma.nome : 'Turma não encontrada',
+      nomeTurma: turma ? turma.turma : 'Turma não encontrada',
       sala: turma ? turma.sala : 'Não informada',
       nomeMateria: disciplina ? disciplina.nome : 'Matéria não encontrada',
       nomeProfessor: professor ? professor.nome : 'Professor não encontrado'
@@ -178,7 +178,7 @@ export default function MinhasEmentas({ navigation, route }) {
               style={styles.card}
               onPress={() =>
                 // TelaEmentaEspecifica lê os campos "disciplina" e "turma"
-                navigation.navigate('TelaEmentaEspecifica', {
+                navigation.navigate('EmentaEspecifica', {
                   ementa: {
                     ...item,
                     disciplina: item.nomeMateria,

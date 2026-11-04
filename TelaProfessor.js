@@ -308,7 +308,18 @@ export default function TelaProfessor({
             <Pressable
               key={item.titulo}
               style={styles.botaoAtalho}
-              onPress={() => navigation.navigate(item.rota)}
+              onPress={() => {
+  if (item.rota === 'ListaEmentas') {
+    // Envia o nome e o código do professor para a tela de ementas.
+    navigation.navigate('ListaEmentas', {
+      nomeProfessor: nome,
+      codigoProfessor: codigoProfessor,
+    });
+  } else {
+    // Mantém a navegação normal dos outros atalhos.
+    navigation.navigate(item.rota);
+  }
+}}
             >
               <Text style={styles.textoAtalho}>
                 {item.titulo}

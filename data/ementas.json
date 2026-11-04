@@ -136,5 +136,54 @@
     "totalAulas": 80,
     "conteudoMinistrado": "Cartografia e orientação",
     "proximoConteudo": "População e urbanização"
+  },
+   {
+    "id": "EME004",
+    "disciplinaId": "DIS001",
+    "nome": "Matemática",
+    "turmaId": "TUR002",
+    "anoLetivo": 2026,
+    "status": "aprovada",
+    "descricao": "Estudo de números reais, operações, expressões algébricas, equações, proporcionalidade, geometria plana, estatística e probabilidade.",
+    "cargaHoraria": 200,
+    "aulasSemanais": 5,
+    "objetivos": [
+      "Resolver problemas envolvendo números reais e porcentagens.",
+      "Compreender expressões algébricas e equações do primeiro grau.",
+      "Aplicar conceitos de proporcionalidade em situações cotidianas.",
+      "Interpretar tabelas, gráficos e dados estatísticos."
+    ],
+    "unidades": [
+      {
+        "numero": "01",
+        "titulo": "Números e operações",
+        "descricao": "Números inteiros, racionais e reais, potências, raízes e notação científica."
+      },
+      {
+        "numero": "02",
+        "titulo": "Álgebra e equações",
+        "descricao": "Expressões algébricas, equações do primeiro grau e resolução de problemas."
+      },
+      {
+        "numero": "03",
+        "titulo": "Razão e proporcionalidade",
+        "descricao": "Razões, proporções, regra de três e porcentagens."
+      },
+      {
+        "numero": "04",
+        "titulo": "Geometria plana",
+        "descricao": "Ângulos, polígonos, perímetro, área e propriedades das figuras geométricas."
+      },
+      {
+        "numero": "05",
+        "titulo": "Estatística e probabilidade",
+        "descricao": "Leitura de gráficos, tabelas, média aritmética e noções de probabilidade."
+      }
+    ],
+    "progresso": 62,
+    "aulasMinistradas": 78,
+    "totalAulas": 126,
+    "conteudoMinistrado": "Equações do primeiro grau",
+    "proximoConteudo": "Sistemas de equações"
   }
 ]

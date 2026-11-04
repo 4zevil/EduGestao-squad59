@@ -19,7 +19,7 @@ import ListaAlunos from './ListaAlunos';
 import TelaAluno from './TelaAluno';
 
 // Telas de ementas.
-import ListaEmentas from './ListaEmentas';
+import ListaEmentas from './TelaEmentas';
 import TelaEmentaEspecifica from './TelaEmentaEspecifica';
 import TelaEmentas from './TelaEmentas';
 

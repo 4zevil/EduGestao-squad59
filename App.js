@@ -1,4 +1,3 @@
-
 import 'react-native-gesture-handler';
 
 import React, { useState } from 'react';
@@ -27,6 +26,10 @@ import TelaEmentas from './TelaEmentas';
 // Outras telas.
 import CalendarioProfessor from './CalendarioProfessor';
 import Placeholder from './src/screens/Placeholder';
+import DiariosEletronicos from './DiariosEletronicos';
+import DiarioConsultado from './DiarioConsultado';
+import DetalheDiarioConsultado from './DetalheDiarioConsultado';
+import PlaceholderNovoDiario from './PlaceholderNovoDiario';
 
 const Stack = createStackNavigator();
 
@@ -167,10 +170,44 @@ export default function App() {
             options={{ title: 'Em Breve' }}
           />
 
+          {/* Tela de diários eletrônicos do professor autenticado. */}
           <Stack.Screen
             name="Diario"
-            component={Placeholder}
-            options={{ title: 'Diário de Classe' }}
+            options={{ title: 'Diários' }}
+          >
+            {(props) => (
+              <DiariosEletronicos
+                {...props}
+                professor={professorLogado}
+              />
+            )}
+          </Stack.Screen>
+
+          {/* Tela placeholder para criação de um novo diário. */}
+          <Stack.Screen
+            name="NovoDiario"
+            component={PlaceholderNovoDiario}
+            options={{ title: 'Novo diário' }}
+          />
+
+          {/* Lista apenas os diários concluídos pelo professor logado. */}
+          <Stack.Screen
+            name="DiarioConsultado"
+            options={{ title: 'Diários consultados' }}
+          >
+            {(props) => (
+              <DiarioConsultado
+                {...props}
+                professor={professorLogado}
+              />
+            )}
+          </Stack.Screen>
+
+          {/* Mostra um diário concluído completo. */}
+          <Stack.Screen
+            name="DetalheDiarioConsultado"
+            component={DetalheDiarioConsultado}
+            options={{ title: 'Diário consultado' }}
           />
 
         </Stack.Navigator>

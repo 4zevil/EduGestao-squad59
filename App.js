@@ -3,17 +3,28 @@ import 'react-native-gesture-handler';
 import React, { useState } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
-// Importa a tela que exibe os detalhes de uma turma.
-// Importa a lista de alunos da turma selecionada.
-import ListaAlunos from './ListaAlunos';
 
-// Importa os detalhes do aluno selecionado.
-import TelaAluno from './TelaAluno';
-import TurmaEspecifica from './TurmaEspecifica';
+// Telas de autenticação.
 import LoginProfessor from './LoginProfessor';
+import LoginAdm from './LoginAdm';
+
+// Telas principais.
 import TelaProfessor from './TelaProfessor';
-import CalendarioProfessor from './CalendarioProfessor';
+import TelaAdministrativa from './TelaAdministrativa';
+
+// Telas de turmas e alunos.
 import MinhasTurmas from './MinhasTurmas';
+import TurmaEspecifica from './TurmaEspecifica';
+import ListaAlunos from './ListaAlunos';
+import TelaAluno from './TelaAluno';
+
+// Telas de ementas.
+import ListaEmentas from './ListaEmentas';
+import TelaEmentaEspecifica from './TelaEmentaEspecifica';
+import TelaEmentas from './TelaEmentas';
+
+// Outras telas.
+import CalendarioProfessor from './CalendarioProfessor';
 import Placeholder from './src/screens/Placeholder';
 import DiariosEletronicos from './DiariosEletronicos';
 import DiarioConsultado from './DiarioConsultado';
@@ -26,16 +37,16 @@ export default function App() {
   // Controla se o professor está autenticado.
   const [logado, setLogado] = useState(false);
 
-  // Guarda os dados do professor autenticado.
+  // Armazena os dados do professor autenticado.
   const [professorLogado, setProfessorLogado] = useState(null);
 
-  // Salva os dados recebidos após o login.
+  // Guarda os dados recebidos após o login.
   const handleEntrar = (professor) => {
     setProfessorLogado(professor);
     setLogado(true);
   };
 
-  // Encerra a sessão e limpa os dados do professor.
+  // Encerra a sessão do professor.
   const handleSair = () => {
     setLogado(false);
     setProfessorLogado(null);
@@ -64,7 +75,28 @@ export default function App() {
             )}
           </Stack.Screen>
 
-          {/* Tela independente do calendário. */}
+          {/* Tela que lista as ementas cadastradas. */}
+          <Stack.Screen
+            name="ListaEmentas"
+            component={ListaEmentas}
+            options={{ title: 'Ementas' }}
+          />
+
+          {/* Detalhes da ementa selecionada. */}
+          <Stack.Screen
+            name="EmentaEspecifica"
+            component={TelaEmentaEspecifica}
+            options={{ title: 'Ementa Específica' }}
+          />
+
+          {/* Tela de ementas da funcionalidade administrativa. */}
+          <Stack.Screen
+            name="Ementas"
+            component={TelaEmentas}
+            options={{ title: 'Minhas Ementas' }}
+          />
+
+          {/* Calendário do professor. */}
           <Stack.Screen
             name="Calendario"
             options={{ title: 'Calendário' }}
@@ -77,7 +109,7 @@ export default function App() {
             )}
           </Stack.Screen>
 
-          {/* Tela de turmas vinculadas ao professor autenticado. */}
+          {/* Turmas vinculadas ao professor. */}
           <Stack.Screen
             name="Turmas"
             options={{ title: 'Minhas Turmas' }}
@@ -90,7 +122,48 @@ export default function App() {
             )}
           </Stack.Screen>
 
-          {/* Tela provisória para funcionalidades futuras. */}
+          {/* Detalhes da turma selecionada. */}
+          <Stack.Screen
+            name="TurmaEspecifica"
+            component={TurmaEspecifica}
+            options={{ title: 'Detalhes da Turma' }}
+          />
+
+          {/* Alunos da turma selecionada. */}
+          <Stack.Screen
+            name="ListaAlunos"
+            component={ListaAlunos}
+            options={{ title: 'Alunos da Turma' }}
+          />
+
+          {/* Detalhes do aluno selecionado. */}
+          <Stack.Screen
+            name="TelaAluno"
+            component={TelaAluno}
+            options={{ title: 'Detalhes do Aluno' }}
+          />
+
+          {/* Login administrativo. */}
+          <Stack.Screen
+            name="LoginAdm"
+            component={LoginAdm}
+            options={{ title: 'Login do Administrador' }}
+          />
+
+          {/* Telas administrativas. */}
+          <Stack.Screen
+            name="DI"
+            component={TelaAdministrativa}
+            options={{ title: 'D.I' }}
+          />
+
+          <Stack.Screen
+            name="GUE"
+            component={TelaAdministrativa}
+            options={{ title: 'G.U.E' }}
+          />
+
+          {/* Funcionalidades ainda em construção. */}
           <Stack.Screen
             name="EmConstrucao"
             component={Placeholder}
@@ -117,7 +190,7 @@ export default function App() {
             options={{ title: 'Novo diário' }}
           />
 
-          {/* Tela que lista apenas os diários concluídos pelo professor logado. */}
+          {/* Lista apenas os diários concluídos pelo professor logado. */}
           <Stack.Screen
             name="DiarioConsultado"
             options={{ title: 'Diários consultados' }}
@@ -130,36 +203,12 @@ export default function App() {
             )}
           </Stack.Screen>
 
-          {/* Tela que mostra um diário concluído completo. */}
+          {/* Mostra um diário concluído completo. */}
           <Stack.Screen
             name="DetalheDiarioConsultado"
             component={DetalheDiarioConsultado}
             options={{ title: 'Diário consultado' }}
           />
-
-
-{/* Tela com os detalhes da turma selecionada pelo professor. */}
-<Stack.Screen
-  name="TurmaEspecifica"
-  component={TurmaEspecifica}
-  options={{ title: 'Detalhes da Turma' }}
-/>
-
-{/* Exibe os alunos da turma selecionada. */}
-<Stack.Screen
-  name="ListaAlunos"
-  component={ListaAlunos}
-  options={{ title: 'Alunos da Turma' }}
-/>
-
-{/* Exibe os detalhes do aluno selecionado. */}
-<Stack.Screen
-  name="TelaAluno"
-  component={TelaAluno}
-  options={{ title: 'Detalhes do Aluno' }}
-/>
-
-
 
         </Stack.Navigator>
       )}

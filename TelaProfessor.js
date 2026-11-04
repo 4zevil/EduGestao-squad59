@@ -1,4 +1,3 @@
-
 // Importa os recursos necessários do React e React Native.
 import React, { useState } from 'react';
 import {
@@ -158,7 +157,10 @@ export default function TelaProfessor({
   const atalhosNavegacao = [
     { titulo: 'Calendário', rota: 'Calendario' },
     { titulo: 'Turmas', rota: 'Turmas' },
-    { titulo: 'Ementas', rota: 'EmConstrucao' },
+
+    // Acesso temporário para visualizar a ementa específica.
+    { titulo: 'Ementas', rota: 'ListaEmentas' },
+
     { titulo: 'Diário', rota: 'Diario' },
     { titulo: 'Solicitações', rota: 'EmConstrucao' },
     { titulo: 'Avisos', rota: 'EmConstrucao' },

@@ -1,32 +1,86 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readFileSync } from 'node:fs';
 import { autenticarProfessor } from '../utils/autenticacaoProf.js';
 import { aulasAgendadasDoProfessor } from '../utils/calendarioProf.js';
-const ler = (nome) => JSON.parse(readFileSync(new URL(`../data/${nome}.json`, import.meta.url), 'utf8'));
-const aulas = ler('aulas');
-const professores = ler('professores');
+
+// Dados exclusivos dos testes, independentes da agenda do aplicativo.
+const professores = [
+  { codigo: 'PROF123', nome: 'Carlos', cpf: '12345678901' },
+  { codigo: 'PROF456', nome: 'Ana', cpf: '98765432100' },
+];
+
+const aulas = [
+  {
+    id: 'AULA1',
+    professorId: 'PROF123',
+    data: '2026-10-21',
+    status: 'agendada',
+  },
+  {
+    id: 'AULA2',
+    professorId: 'PROF123',
+    data: '2026-10-21',
+    status: 'agendada',
+  },
+  {
+    id: 'AULA3',
+    professorId: 'PROF456',
+    data: '2026-10-21',
+    status: 'agendada',
+  },
+];
 
 test('cada login recebe apenas suas aulas, inclusive no mesmo dia', () => {
+  const esperadas = {
+    PROF123: ['AULA1', 'AULA2'],
+    PROF456: ['AULA3'],
+  };
+
   for (const cadastro of professores) {
     const professor = autenticarProfessor(cadastro, professores);
-    const resultado = aulasAgendadasDoProfessor(aulas, professor.codigo);
-    assert.equal(resultado.length, 2);
-    assert.ok(resultado.every((aula) => aula.professorId === professor.codigo));
-    assert.equal(resultado.filter((aula) => aula.data === '2026-10-21').length,
-      professor.codigo === 'PROF123' ? 2 : 1);
+    assert.ok(professor);
+
+    const resultado = aulasAgendadasDoProfessor(
+      aulas,
+      professor.codigo
+    );
+
+    assert.deepEqual(
+      resultado.map((aula) => aula.id),
+      esperadas[professor.codigo]
+    );
   }
 });
 
 test('sem sessão ou com código desconhecido não retorna aulas', () => {
   for (const codigo of [undefined, null, '', 'INEXISTENTE']) {
-    assert.deepEqual(aulasAgendadasDoProfessor(aulas, codigo), []);
+    assert.deepEqual(
+      aulasAgendadasDoProfessor(aulas, codigo),
+      []
+    );
   }
 });
 
-test('não inclui aulas canceladas nem permite localizar aula de outro professor', () => {
-  const dados = [...aulas, { ...aulas[0], id: 'CANCELADA', status: 'cancelada' }];
-  const resultado = aulasAgendadasDoProfessor(dados, 'PROF456');
-  assert.equal(resultado.find((aula) => aula.id === 'AUL001'), undefined);
-  assert.equal(aulasAgendadasDoProfessor(dados, 'PROF123').length, 2);
+test('exclui aulas canceladas e aulas de outro professor', () => {
+  const dados = [
+    ...aulas,
+    {
+      id: 'CANCELADA',
+      professorId: 'PROF123',
+      data: '2026-10-21',
+      status: 'cancelada',
+    },
+  ];
+
+  assert.deepEqual(
+    aulasAgendadasDoProfessor(dados, 'PROF123')
+      .map((aula) => aula.id),
+    ['AULA1', 'AULA2']
+  );
+
+  assert.deepEqual(
+    aulasAgendadasDoProfessor(dados, 'PROF456')
+      .map((aula) => aula.id),
+    ['AULA3']
+  );
 });

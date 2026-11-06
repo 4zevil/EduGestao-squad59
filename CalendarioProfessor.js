@@ -159,7 +159,7 @@ export default function CalendarioProfessor({
                       {disciplina?.nome ?? 'Disciplina'}
                     </Text>
                     <Text style={styles.turma}>
-                      {turma?.nome ?? 'Turma não encontrada'}
+                      {turma?.turma ?? turma?.nome ?? 'Turma não encontrada'}
                     </Text>
                     <Text style={styles.sala}>Sala {aula.sala}</Text>
                   </View>

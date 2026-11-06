@@ -19,7 +19,7 @@ export default function TelaAula({ aulaId, professorId, onVoltar }) {
           <Text style={styles.disciplina}>{disciplina?.nome ?? 'Disciplina'}</Text>
           <Text style={styles.detalhe}>Data: {aula.data.split('-').reverse().join('/')}</Text>
           <Text style={styles.detalhe}>Horário: {aula.horario}</Text>
-          <Text style={styles.detalhe}>Turma: {turma?.nome ?? 'Turma não encontrada'}</Text>
+          <Text style={styles.detalhe}>Turma: {turma?.turma ?? turma?.nome ?? 'Turma não encontrada'}</Text>
           <Text style={styles.detalhe}>Sala: {aula.sala}</Text>
           <Text style={styles.aviso}>Tela em desenvolvimento. Os detalhes completos da aula serão adicionados posteriormente.</Text>
         </View>

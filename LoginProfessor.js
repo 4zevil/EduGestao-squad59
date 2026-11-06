@@ -38,7 +38,7 @@ export default function LoginProfessor({ onEntrar }) {
     }
 
     // Informa ao App.js que o professor foi autenticado.
-    onEntrar({ codigo: professor.codigo, nome: professor.nome });
+    onEntrar(professor);
   }
 
   return (

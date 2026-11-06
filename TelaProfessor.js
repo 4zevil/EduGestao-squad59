@@ -1,49 +1,570 @@
+// Importa os componentes e recursos necessários do React Native.
+import React, { useState } from 'react';
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+// Permite acessar as rotas de navegação do aplicativo.
+import { useNavigation } from '@react-navigation/native';
+
+// Importa os dados utilizados no dashboard.
+import aulas from './data/aulas.json';
+import turmas from './data/turmas.json';
+import disciplinas from './data/disciplinas.json';
+import diarios from './data/diarios.json';
+
+// Importa o calendário do professor.
 import CalendarioProfessor from './CalendarioProfessor';
 
-export default function TelaProfessor({ nome, professorId, onSair, onAbrirAula }) {
-  return (
-    <View style={styles.container}>
-      <Text style={styles.message}>
-        Bem-vindo(a), {nome}
-      </Text>
+// Procura a próxima aula agendada para o professor.
+function obterProximaAula(codigoProfessor) {
+  const agora = new Date();
 
+  const aulasFuturas = aulas
+    .filter((aula) => {
+      // Considera somente as aulas do professor autenticado.
+      if (aula.professorId !== codigoProfessor) {
+        return false;
+      }
+
+      // Considera somente aulas agendadas.
+      if (aula.status !== 'agendada') {
+        return false;
+      }
+
+      // Combina a data e o horário para comparar com o momento atual.
+      const dataAula = new Date(`${aula.data}T${aula.horario}`);
+
+      return !Number.isNaN(dataAula.getTime()) && dataAula > agora;
+    })
+    .sort((a, b) => {
+      // Ordena as aulas da mais próxima para a mais distante.
+      const dataA = new Date(`${a.data}T${a.horario}`);
+      const dataB = new Date(`${b.data}T${b.horario}`);
+
+      return dataA - dataB;
+    });
+
+  // Retorna a próxima aula ou null se não houver aulas futuras.
+  return aulasFuturas[0] || null;
+}
+
+// Complementa os dados de uma aula com as informações de turma e disciplina.
+function obterDadosAula(aula) {
+  const agora = new Date();
+  const dataAula = new Date(`${aula.data}T${aula.horario}`);
+
+  // Calcula quantos minutos faltam para a aula.
+  const minutosRestantes = Math.max(
+    0,
+    Math.floor((dataAula.getTime() - agora.getTime()) / 60000)
+  );
+
+  // Procura a disciplina correspondente ao código presente na aula.
+  const disciplina = disciplinas.find(
+    (item) =>
+      item.id === aula.disciplinaId ||
+      item.codigo === aula.disciplinaId
+  );
+
+  // Procura a turma correspondente ao código presente na aula.
+  const turma = turmas.find(
+    (item) =>
+      item.id === aula.turmaId ||
+      item.codigo === aula.turmaId
+  );
+
+  // Retorna os dados originais e os nomes para exibição.
+  return {
+    ...aula,
+    minutosRestantes,
+    nomeDisciplina:
+      disciplina?.nome ||
+      disciplina?.nomeDisciplina ||
+      aula.disciplinaId ||
+      'Disciplina não identificada',
+    nomeTurma:
+      turma?.nome ||
+      turma?.nomeTurma ||
+      aula.turmaId ||
+      'Turma não identificada',
+  };
+}
+
+// Formata a data atual em português brasileiro.
+function obterDataAtual() {
+  const agora = new Date();
+
+  const data = agora.toLocaleDateString('pt-BR', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  });
+
+  // Deixa a primeira letra da data em maiúscula.
+  return data.charAt(0).toUpperCase() + data.slice(1);
+}
+
+// Tela principal do professor.
+export default function TelaProfessor({
+  nome,
+  codigoProfessor,
+  onSair,
+  onAbrirAula,
+}) {
+  const navigation = useNavigation();
+
+  // Controla a exibição da tela provisória de notificações.
+  const [mostrarNotificacoes, setMostrarNotificacoes] = useState(false);
+
+  // Obtém a próxima aula do professor.
+  const proximaAula = obterProximaAula(codigoProfessor);
+
+  // Complementa os dados da próxima aula, quando existir.
+  const dadosProximaAula = proximaAula
+    ? obterDadosAula(proximaAula)
+    : null;
+
+  // Obtém a data atual no formato usado nos arquivos JSON.
+  const hoje = [
+    new Date().getFullYear(),
+    String(new Date().getMonth() + 1).padStart(2, '0'),
+    String(new Date().getDate()).padStart(2, '0'),
+  ].join('-');
+
+  // Filtra as aulas agendadas para hoje.
+  const aulasDeHoje = aulas.filter((aula) => {
+    return (
+      aula.professorId === codigoProfessor &&
+      aula.data === hoje &&
+      aula.status === 'agendada'
+    );
+  });
+
+  // Calcula a quantidade de aulas previstas para hoje.
+  const quantidadeAulasHoje = aulasDeHoje.length;
+
+  // Conta os diários pendentes do professor.
+  // Este filtro pressupõe que cada diário tenha professorId e status.
+  const quantidadeDiariosPendentes = diarios.filter((diario) => {
+    return (
+      diario.professorId === codigoProfessor &&
+      diario.status === 'pendente'
+    );
+  }).length;
+
+  // Define os atalhos apresentados no dashboard.
+  const atalhosNavegacao = [
+    { titulo: 'Calendário', rota: 'EmConstrucao' },
+    { titulo: 'Turmas', rota: 'Turmas' },
+    { titulo: 'Ementas', rota: 'EmConstrucao' },
+    { titulo: 'Diário', rota: 'Diario' },
+    { titulo: 'Solicitações', rota: 'EmConstrucao' },
+    { titulo: 'Avisos', rota: 'EmConstrucao' },
+  ];
+
+  // Exibe uma tela provisória quando o professor abre as notificações.
+  if (mostrarNotificacoes) {
+    return (
+      <View style={styles.telaNotificacoes}>
+        <Text style={styles.tituloNotificacoes}>
+          Notificações
+        </Text>
+
+        <Text style={styles.textoNotificacoes}>
+          A área de notificações estará disponível em breve.
+        </Text>
+
+        <Pressable
+          accessibilityRole="button"
+          style={styles.button}
+          onPress={() => setMostrarNotificacoes(false)}
+        >
+          <Text style={styles.buttonText}>
+            Voltar ao início
+          </Text>
+        </Pressable>
+      </View>
+    );
+  }
+
+  // Renderiza o dashboard principal do professor.
+  return (
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.conteudo}
+    >
+      {/* Cabeçalho com o nome do professor, a data e as notificações. */}
+      <View style={styles.cabecalho}>
+        <View style={styles.informacoesProfessor}>
+          <Text style={styles.message}>
+            Olá, {nome}
+          </Text>
+
+          <Text style={styles.data}>
+            {obterDataAtual()}
+          </Text>
+        </View>
+
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Abrir notificações"
+          style={styles.botaoNotificacoes}
+          onPress={() => setMostrarNotificacoes(true)}
+        >
+          <Text style={styles.iconeNotificacoes}>
+            ♧
+          </Text>
+        </Pressable>
+      </View>
+
+      {/* Card que apresenta as informações da próxima aula. */}
+      <View style={styles.cardProximaAula}>
+        <Text style={styles.tituloCard}>
+          Próxima aula
+        </Text>
+
+        {dadosProximaAula ? (
+          <>
+            <Text style={styles.textoCard}>
+              {dadosProximaAula.minutosRestantes > 60
+                ? `Faltam ${Math.floor(
+                    dadosProximaAula.minutosRestantes / 60
+                  )}h ${
+                    dadosProximaAula.minutosRestantes % 60
+                  }min para a aula`
+                : `Faltam ${dadosProximaAula.minutosRestantes} minutos para a aula`}
+            </Text>
+
+            <Text style={styles.nomeDisciplina}>
+              {dadosProximaAula.nomeDisciplina}
+            </Text>
+
+            <Text style={styles.textoCard}>
+              Turma: {dadosProximaAula.nomeTurma}
+            </Text>
+
+            <Text style={styles.textoCard}>
+              Horário: {dadosProximaAula.horario}
+            </Text>
+
+            <Text style={styles.textoCard}>
+              Sala: {dadosProximaAula.sala}
+            </Text>
+          </>
+        ) : (
+          <Text style={styles.textoCard}>
+            Não há aulas futuras agendadas.
+          </Text>
+        )}
+      </View>
+
+      {/* Resumo das aulas previstas para hoje. */}
+      <View style={styles.cardResumo}>
+        <Text style={styles.tituloResumo}>
+          Aulas de hoje
+        </Text>
+
+        <Text style={styles.numeroResumo}>
+          {quantidadeAulasHoje}
+        </Text>
+
+        <Text style={styles.textoCard}>
+          {quantidadeAulasHoje === 1
+            ? 'aula agendada'
+            : 'aulas agendadas'}
+        </Text>
+      </View>
+
+      {/* Resumo dos diários que ainda precisam ser preenchidos. */}
+      <View style={styles.cardResumo}>
+        <Text style={styles.tituloResumo}>
+          Diários pendentes
+        </Text>
+
+        <Text style={styles.numeroResumo}>
+          {quantidadeDiariosPendentes}
+        </Text>
+
+        <Text style={styles.textoCard}>
+          {quantidadeDiariosPendentes === 1
+            ? 'diário para preencher'
+            : 'diários para preencher'}
+        </Text>
+      </View>
+
+      {/* Atalhos para as funcionalidades do professor. */}
+      <View style={styles.secaoAcessoRapido}>
+        <Text style={styles.tituloSecao}>
+          Acesso rápido
+        </Text>
+
+        <View style={styles.gradeAtalhos}>
+          {atalhosNavegacao.map((item) => (
+            <Pressable
+              key={item.titulo}
+              style={styles.botaoAtalho}
+              onPress={() => navigation.navigate(item.rota)}
+            >
+              <Text style={styles.textoAtalho}>
+                {item.titulo}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+      </View>
+
+      {/* Lista as aulas agendadas para hoje. */}
+      <View style={styles.secaoHoje}>
+        <Text style={styles.tituloSecao}>
+          Hoje
+        </Text>
+
+        {aulasDeHoje.length === 0 ? (
+          <Text style={styles.textoCard}>
+            Você não tem aulas agendadas para hoje.
+          </Text>
+        ) : (
+          aulasDeHoje.map((aula) => {
+            const dadosAula = obterDadosAula(aula);
+
+            return (
+              <View
+                key={aula.id}
+                style={styles.cardAula}
+              >
+                <Text style={styles.nomeDisciplina}>
+                  {dadosAula.nomeDisciplina}
+                </Text>
+
+                <Text style={styles.textoCard}>
+                  Turma: {dadosAula.nomeTurma}
+                </Text>
+
+                <Text style={styles.textoCard}>
+                  Horário: {aula.horario}
+                </Text>
+
+                <Text style={styles.textoCard}>
+                  Sala: {aula.sala}
+                </Text>
+              </View>
+            );
+          })
+        )}
+      </View>
+
+      {/* Mantém o calendário associado ao professor autenticado. */}
+      <CalendarioProfessor
+  professorId={codigoProfessor}
+  onAbrirAula={onAbrirAula}
+/>
+
+      {/* Permite sair da conta do professor. */}
       <Pressable
         accessibilityRole="button"
         style={styles.button}
         onPress={onSair}
       >
-        <Text style={styles.buttonText}>Sair</Text>
+        <Text style={styles.buttonText}>
+          Sair
+        </Text>
       </Pressable>
-
-      <CalendarioProfessor professorId={professorId} onAbrirAula={onAbrirAula} />
-    </View>
+    </ScrollView>
   );
 }
 
+// Estilos das telas e dos componentes do dashboard.
 const styles = StyleSheet.create({
+  // Área principal do dashboard.
   container: {
     flex: 1,
     backgroundColor: '#fff',
-    padding: 16,
   },
+
+  // Espaçamento interno do conteúdo rolável.
+  conteudo: {
+    padding: 24,
+    paddingBottom: 40,
+  },
+
+  // Cabeçalho do professor.
+  cabecalho: {
+    marginTop: 16,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+
+  informacoesProfessor: {
+    flex: 1,
+  },
+
   message: {
-    fontSize: 22,
-    textAlign: 'center',
-    marginVertical: 12,
+    fontSize: 26,
+    textAlign: 'left',
+    color: '#222',
+    fontWeight: 'bold',
   },
+
+  data: {
+    fontSize: 16,
+    color: '#666',
+    marginTop: 8,
+  },
+
+  // Botão de notificações.
+  botaoNotificacoes: {
+    backgroundColor: '#E8EEFA',
+    padding: 14,
+    borderRadius: 12,
+    marginLeft: 12,
+  },
+
+  iconeNotificacoes: {
+    fontSize: 22,
+    color: '#2457C5',
+  },
+
+  // Card da próxima aula.
+  cardProximaAula: {
+    backgroundColor: '#E8EEFA',
+    padding: 18,
+    borderRadius: 14,
+    marginTop: 28,
+  },
+
+  tituloCard: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#2457C5',
+    marginBottom: 12,
+  },
+
+  nomeDisciplina: {
+    fontSize: 22,
+    fontWeight: 'bold',
+    color: '#222',
+    marginBottom: 8,
+  },
+
+  textoCard: {
+    fontSize: 16,
+    color: '#444',
+    marginBottom: 6,
+  },
+
+  // Cards de resumo.
+  cardResumo: {
+    backgroundColor: '#F3F5F9',
+    padding: 18,
+    borderRadius: 14,
+    marginTop: 16,
+  },
+
+  tituloResumo: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#444',
+  },
+
+  numeroResumo: {
+    fontSize: 32,
+    fontWeight: 'bold',
+    color: '#2457C5',
+    marginTop: 8,
+  },
+
+  // Seção de atalhos.
+  secaoAcessoRapido: {
+    marginTop: 28,
+  },
+
+  gradeAtalhos: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+  },
+
+  botaoAtalho: {
+    width: '48%',
+    backgroundColor: '#E8EEFA',
+    paddingVertical: 18,
+    paddingHorizontal: 10,
+    borderRadius: 12,
+    marginBottom: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  textoAtalho: {
+    color: '#2457C5',
+    fontSize: 15,
+    fontWeight: 'bold',
+    textAlign: 'center',
+  },
+
+  // Seção das aulas do dia.
+  secaoHoje: {
+    marginTop: 28,
+    marginBottom: 24,
+  },
+
+  tituloSecao: {
+    fontSize: 22,
+    fontWeight: 'bold',
+    color: '#222',
+    marginBottom: 14,
+  },
+
+  cardAula: {
+    backgroundColor: '#F3F5F9',
+    padding: 16,
+    borderRadius: 12,
+    marginBottom: 12,
+  },
+
+  // Botão de sair da conta.
   button: {
     alignSelf: 'center',
     backgroundColor: '#2457C5',
     paddingVertical: 12,
     paddingHorizontal: 32,
     borderRadius: 10,
+    marginTop: 28,
     marginBottom: 16,
   },
+
   buttonText: {
     color: '#fff',
     fontSize: 16,
     fontWeight: 'bold',
+  },
+
+  // Tela provisória de notificações.
+  telaNotificacoes: {
+    flex: 1,
+    backgroundColor: '#fff',
+    padding: 24,
+    justifyContent: 'center',
+  },
+
+  tituloNotificacoes: {
+    fontSize: 26,
+    fontWeight: 'bold',
+    color: '#222',
+    marginBottom: 16,
+    textAlign: 'center',
+  },
+
+  textoNotificacoes: {
+    fontSize: 16,
+    color: '#444',
+    textAlign: 'center',
+    marginBottom: 24,
   },
 });

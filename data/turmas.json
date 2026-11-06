@@ -1,24 +1,20 @@
-
 [
   {
     "id": "TUR001",
-    "nome": "1º Ano A",
-    "escolaId": "ESC001",
-    "turno": "Matutino",
-    "sala": "101"
+    "turma": "8º A",
+    "alunos": 32,
+    "sala": "Sala 12"
   },
   {
     "id": "TUR002",
-    "nome": "2º Ano B",
-    "escolaId": "ESC001",
-    "turno": "Matutino",
-    "sala": "102"
+    "turma": "8º B",
+    "alunos": 28,
+    "sala": "Sala 14"
   },
   {
     "id": "TUR003",
-    "nome": "3º Ano A",
-    "escolaId": "ESC001",
-    "turno": "Vespertino",
-    "sala": "201"
+    "turma": "9º A",
+    "alunos": 30,
+    "sala": "Sala 08"
   }
 ]

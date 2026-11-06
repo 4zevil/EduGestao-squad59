@@ -88,6 +88,7 @@ function obterDadosAula(aula) {
       aula.disciplinaId ||
       'Disciplina não identificada',
     nomeTurma:
+      turma?.turma ||
       turma?.nome ||
       turma?.nomeTurma ||
       aula.turmaId ||

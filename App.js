@@ -30,6 +30,8 @@ import DiariosEletronicos from './DiariosEletronicos';
 import DiarioConsultado from './DiarioConsultado';
 import DetalheDiarioConsultado from './DetalheDiarioConsultado';
 import PlaceholderNovoDiario from './PlaceholderNovoDiario';
+import PedidosEscolasDI from './PedidosEscolasDI';
+import DetalhePedidoEscolaDI from './DetalhePedidoEscolaDI';
 
 const Stack = createStackNavigator();
 
@@ -55,8 +57,41 @@ export default function App() {
   return (
     <NavigationContainer>
       {!logado ? (
-        // Exibe o login enquanto não houver professor autenticado.
-        <LoginProfessor onEntrar={handleEntrar} />
+        <Stack.Navigator initialRouteName="LoginProfessor">
+          <Stack.Screen name="LoginProfessor" options={{ headerShown: false }}>
+            {({ navigation }) => (
+              <LoginProfessor
+                onEntrar={handleEntrar}
+                onAcessoAdministrador={() => navigation.navigate('LoginAdm')}
+              />
+            )}
+          </Stack.Screen>
+          <Stack.Screen
+            name="LoginAdm"
+            component={LoginAdm}
+            options={{ title: 'Login do Administrador' }}
+          />
+          <Stack.Screen
+            name="DI"
+            component={TelaAdministrativa}
+            options={{ title: 'D.I' }}
+          />
+          <Stack.Screen
+            name="GUE"
+            component={TelaAdministrativa}
+            options={{ title: 'G.U.E' }}
+          />
+          <Stack.Screen
+            name="PedidosEscolasDI"
+            component={PedidosEscolasDI}
+            options={{ headerShown: false }}
+          />
+          <Stack.Screen
+            name="DetalhePedidoEscolaDI"
+            component={DetalhePedidoEscolaDI}
+            options={{ headerShown: false }}
+          />
+        </Stack.Navigator>
       ) : (
         <Stack.Navigator initialRouteName="TelaPrincipal">
 

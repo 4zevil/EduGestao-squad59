@@ -14,7 +14,7 @@ import professores from './data/professores.json';
 import { autenticarProfessor } from './utils/autenticacaoProf';
 
 // Tela responsável pela autenticação do professor.
-export default function LoginProfessor({ onEntrar }) {
+export default function LoginProfessor({ onEntrar, onAcessoAdministrador }) {
   // Armazena os dados digitados e as mensagens de erro.
   const [codigo, setCodigo] = useState('');
   const [cpf, setCpf] = useState('');
@@ -103,6 +103,15 @@ export default function LoginProfessor({ onEntrar }) {
         >
           <Text style={styles.buttonText}>Entrar</Text>
         </Pressable>
+        {onAcessoAdministrador && (
+          <Pressable
+            accessibilityRole="button"
+            style={styles.botaoAdministrador}
+            onPress={onAcessoAdministrador}
+          >
+            <Text style={styles.textoAdministrador}>Entrar como administrador</Text>
+          </Pressable>
+        )}
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -162,5 +171,15 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 16,
     fontWeight: 'bold',
+  },
+  botaoAdministrador: {
+    paddingVertical: 16,
+    alignItems: 'center',
+    marginTop: 10,
+  },
+  textoAdministrador: {
+    color: '#2457C5',
+    fontWeight: 'bold',
+    fontSize: 15,
   },
 });

@@ -1,6 +1,7 @@
 import 'react-native-gesture-handler';
 
 import React, { useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
 
@@ -33,185 +34,139 @@ import PlaceholderNovoDiario from './PlaceholderNovoDiario';
 
 const Stack = createStackNavigator();
 
-export default function App() {
-  // Controla se o professor está autenticado.
-  const [logado, setLogado] = useState(false);
+function SelecaoAcesso({ onSelecionar }) {
+  return (
+    <View style={styles.selecaoContainer}>
+      <Text style={styles.selecaoTitulo}>Bem-vindo ao EduGestor</Text>
+      <Text style={styles.selecaoSubtitulo}>Selecione o tipo de acesso para continuar.</Text>
 
-  // Armazena os dados do professor autenticado.
+      <Pressable
+        accessibilityRole="button"
+        style={styles.botaoAcesso}
+        onPress={() => onSelecionar('professor')}
+      >
+        <Text style={styles.botaoAcessoTexto}>Acesso do Professor</Text>
+      </Pressable>
+
+      <Pressable
+        accessibilityRole="button"
+        style={[styles.botaoAcesso, styles.botaoAdministrativo]}
+        onPress={() => onSelecionar('administrativo')}
+      >
+        <Text style={styles.botaoAcessoTexto}>Acesso Administrativo</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+export default function App() {
+  const [tipoAcesso, setTipoAcesso] = useState(null);
+  const [logado, setLogado] = useState(false);
   const [professorLogado, setProfessorLogado] = useState(null);
 
-  // Guarda os dados recebidos após o login.
   const handleEntrar = (professor) => {
     setProfessorLogado(professor);
     setLogado(true);
   };
 
-  // Encerra a sessão do professor.
   const handleSair = () => {
     setLogado(false);
     setProfessorLogado(null);
+    setTipoAcesso(null);
   };
 
   return (
     <NavigationContainer>
-      {!logado ? (
-        // Exibe o login enquanto não houver professor autenticado.
-        <LoginProfessor onEntrar={handleEntrar} />
+      {!tipoAcesso ? (
+        <SelecaoAcesso onSelecionar={setTipoAcesso} />
+      ) : tipoAcesso === 'professor' ? (
+        !logado ? (
+          <LoginProfessor onEntrar={handleEntrar} />
+        ) : (
+          <Stack.Navigator initialRouteName="TelaPrincipal">
+            <Stack.Screen name="TelaPrincipal" options={{ headerShown: false }}>
+              {(props) => (
+                <TelaProfessor
+                  {...props}
+                  nome={professorLogado.nome}
+                  codigoProfessor={professorLogado.codigo}
+                  onSair={handleSair}
+                />
+              )}
+            </Stack.Screen>
+
+            <Stack.Screen name="ListaEmentas" component={ListaEmentas} options={{ title: 'Ementas' }} />
+            <Stack.Screen name="EmentaEspecifica" component={TelaEmentaEspecifica} options={{ title: 'Ementa Específica' }} />
+            <Stack.Screen name="Ementas" component={TelaEmentas} options={{ title: 'Minhas Ementas' }} />
+
+            <Stack.Screen name="Calendario" options={{ title: 'Calendário' }}>
+              {(props) => <CalendarioProfessor {...props} professorId={professorLogado.codigo} />}
+            </Stack.Screen>
+
+            <Stack.Screen name="Turmas" options={{ title: 'Minhas Turmas' }}>
+              {(props) => <MinhasTurmas {...props} professor={professorLogado} />}
+            </Stack.Screen>
+
+            <Stack.Screen name="TurmaEspecifica" component={TurmaEspecifica} options={{ title: 'Detalhes da Turma' }} />
+            <Stack.Screen name="ListaAlunos" component={ListaAlunos} options={{ title: 'Alunos da Turma' }} />
+            <Stack.Screen name="TelaAluno" component={TelaAluno} options={{ title: 'Detalhes do Aluno' }} />
+            <Stack.Screen name="EmConstrucao" component={Placeholder} options={{ title: 'Em Breve' }} />
+
+            <Stack.Screen name="Diario" options={{ title: 'Diários' }}>
+              {(props) => <DiariosEletronicos {...props} professor={professorLogado} />}
+            </Stack.Screen>
+            <Stack.Screen name="NovoDiario" component={PlaceholderNovoDiario} options={{ title: 'Novo diário' }} />
+            <Stack.Screen name="DiarioConsultado" options={{ title: 'Diários consultados' }}>
+              {(props) => <DiarioConsultado {...props} professor={professorLogado} />}
+            </Stack.Screen>
+            <Stack.Screen name="DetalheDiarioConsultado" component={DetalheDiarioConsultado} options={{ title: 'Diário consultado' }} />
+          </Stack.Navigator>
+        )
       ) : (
-        <Stack.Navigator initialRouteName="TelaPrincipal">
-
-          {/* Tela inicial do professor. */}
-          <Stack.Screen
-            name="TelaPrincipal"
-            options={{ headerShown: false }}
-          >
-            {(props) => (
-              <TelaProfessor
-                {...props}
-                nome={professorLogado.nome}
-                codigoProfessor={professorLogado.codigo}
-                onSair={handleSair}
-              />
-            )}
-          </Stack.Screen>
-
-          {/* Tela que lista as ementas cadastradas. */}
-          <Stack.Screen
-            name="ListaEmentas"
-            component={ListaEmentas}
-            options={{ title: 'Ementas' }}
-          />
-
-          {/* Detalhes da ementa selecionada. */}
-          <Stack.Screen
-            name="EmentaEspecifica"
-            component={TelaEmentaEspecifica}
-            options={{ title: 'Ementa Específica' }}
-          />
-
-          {/* Tela de ementas da funcionalidade administrativa. */}
-          <Stack.Screen
-            name="Ementas"
-            component={TelaEmentas}
-            options={{ title: 'Minhas Ementas' }}
-          />
-
-          {/* Calendário do professor. */}
-          <Stack.Screen
-            name="Calendario"
-            options={{ title: 'Calendário' }}
-          >
-            {(props) => (
-              <CalendarioProfessor
-                {...props}
-                professorId={professorLogado.codigo}
-              />
-            )}
-          </Stack.Screen>
-
-          {/* Turmas vinculadas ao professor. */}
-          <Stack.Screen
-            name="Turmas"
-            options={{ title: 'Minhas Turmas' }}
-          >
-            {(props) => (
-              <MinhasTurmas
-                {...props}
-                professor={professorLogado}
-              />
-            )}
-          </Stack.Screen>
-
-          {/* Detalhes da turma selecionada. */}
-          <Stack.Screen
-            name="TurmaEspecifica"
-            component={TurmaEspecifica}
-            options={{ title: 'Detalhes da Turma' }}
-          />
-
-          {/* Alunos da turma selecionada. */}
-          <Stack.Screen
-            name="ListaAlunos"
-            component={ListaAlunos}
-            options={{ title: 'Alunos da Turma' }}
-          />
-
-          {/* Detalhes do aluno selecionado. */}
-          <Stack.Screen
-            name="TelaAluno"
-            component={TelaAluno}
-            options={{ title: 'Detalhes do Aluno' }}
-          />
-
-          {/* Login administrativo. */}
-          <Stack.Screen
-            name="LoginAdm"
-            component={LoginAdm}
-            options={{ title: 'Login do Administrador' }}
-          />
-
-          {/* Telas administrativas. */}
-          <Stack.Screen
-            name="DI"
-            component={TelaAdministrativa}
-            options={{ title: 'D.I' }}
-          />
-
-          <Stack.Screen
-            name="GUE"
-            component={TelaAdministrativa}
-            options={{ title: 'G.U.E' }}
-          />
-
-          {/* Funcionalidades ainda em construção. */}
-          <Stack.Screen
-            name="EmConstrucao"
-            component={Placeholder}
-            options={{ title: 'Em Breve' }}
-          />
-
-          {/* Tela de diários eletrônicos do professor autenticado. */}
-          <Stack.Screen
-            name="Diario"
-            options={{ title: 'Diários' }}
-          >
-            {(props) => (
-              <DiariosEletronicos
-                {...props}
-                professor={professorLogado}
-              />
-            )}
-          </Stack.Screen>
-
-          {/* Tela placeholder para criação de um novo diário. */}
-          <Stack.Screen
-            name="NovoDiario"
-            component={PlaceholderNovoDiario}
-            options={{ title: 'Novo diário' }}
-          />
-
-          {/* Lista apenas os diários concluídos pelo professor logado. */}
-          <Stack.Screen
-            name="DiarioConsultado"
-            options={{ title: 'Diários consultados' }}
-          >
-            {(props) => (
-              <DiarioConsultado
-                {...props}
-                professor={professorLogado}
-              />
-            )}
-          </Stack.Screen>
-
-          {/* Mostra um diário concluído completo. */}
-          <Stack.Screen
-            name="DetalheDiarioConsultado"
-            component={DetalheDiarioConsultado}
-            options={{ title: 'Diário consultado' }}
-          />
-
+        <Stack.Navigator initialRouteName="LoginAdm">
+          <Stack.Screen name="LoginAdm" component={LoginAdm} options={{ title: 'Login do Administrador' }} />
+          <Stack.Screen name="DI" component={TelaAdministrativa} options={{ title: 'D.I' }} />
+          <Stack.Screen name="GUE" component={TelaAdministrativa} options={{ title: 'G.U.E' }} />
+          <Stack.Screen name="EmConstrucao" component={Placeholder} options={{ title: 'Em Breve' }} />
         </Stack.Navigator>
       )}
     </NavigationContainer>
   );
 }
+
+const styles = StyleSheet.create({
+  selecaoContainer: {
+    flex: 1,
+    backgroundColor: '#F3F6FA',
+    justifyContent: 'center',
+    padding: 28,
+  },
+  selecaoTitulo: {
+    color: '#172B4D',
+    fontSize: 28,
+    fontWeight: '700',
+    textAlign: 'center',
+    marginBottom: 10,
+  },
+  selecaoSubtitulo: {
+    color: '#667A98',
+    fontSize: 15,
+    textAlign: 'center',
+    marginBottom: 32,
+  },
+  botaoAcesso: {
+    backgroundColor: '#2457C5',
+    padding: 18,
+    borderRadius: 12,
+    alignItems: 'center',
+    marginBottom: 14,
+  },
+  botaoAdministrativo: {
+    backgroundColor: '#215A52',
+  },
+  botaoAcessoTexto: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '700',
+  },
+});

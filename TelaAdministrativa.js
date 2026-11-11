@@ -1,144 +1,265 @@
-import React from 'react';
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
-
-// Dados provisórios para demonstrar as solicitações mais recentes.
-// Depois, essa lista poderá ser substituída por dados de uma API.
-const solicitacoesRecentes = [
-  {
-    id: 'SOL001',
-    titulo: 'Alteração da matriz',
-    detalhe: '8º ano C',
-    unidade: 'Escola Estadual Horizonte',
-    quando: 'há 2h',
-    status: 'Pendente',
-    tipo: 'MUDANÇA ACADÊMICA',
-  },
-  {
-    id: 'SOL002',
-    titulo: 'Criação de turma',
-    detalhe: '7º ano C',
-    unidade: 'Centro Educacional Nova Geração',
-    quando: 'ontem',
-    status: 'Em análise',
-    tipo: 'ESCOLA',
-  },
-  {
-    id: 'SOL003',
-    titulo: 'Novo curso extracurricular',
-    detalhe: 'Solicitação de inclusão',
-    unidade: 'Escola Municipal Caminhos',
-    quando: '12/09',
-    status: 'Aprovado',
-    tipo: 'PORTARIA',
-  },
-];
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import solicitacoes from './data/solicitacoes.json';
 
 const atalhos = [
-  { id: 'escolas', titulo: 'Escolas em análise', descricao: 'Acompanhe solicitações das unidades', icone: '▣' },
-  { id: 'mudancas', titulo: 'Mudanças acadêmicas', descricao: 'Consulte alterações e atualizações', icone: '▤' },
-  { id: 'portarias', titulo: 'Portarias', descricao: 'Acesse solicitações de portarias', icone: '▥' },
+  { titulo: 'Turmas', descricao: 'Consultar turmas', rota: 'TurmasAdministrativas', icone: '▦' },
+  { titulo: 'Escolas', descricao: 'Consultar escolas', rota: 'EscolasAdministrativas', icone: '⌂' },
+  { titulo: 'Solicitações', descricao: 'Acompanhar pedidos', rota: 'SolicitacoesAdministrativas', icone: '▤' },
+  { titulo: 'Dados acadêmicos', descricao: 'Editar informações', rota: 'DadosAcademicos', icone: '✎' },
 ];
 
 export default function TelaAdministrativa({ route, navigation }) {
   const nome = route.params?.nome ?? 'Administrador';
-  const setor = route.name === 'GUE' ? 'G.U.E' : 'D.I';
+  const quantidadePendentes = solicitacoes.filter(
+    (solicitacao) => solicitacao.status === 'pendente',
+  ).length;
 
-  function abrirArea() {
-    navigation.navigate('EmConstrucao');
+  if (route.name !== 'GUE') {
+    return (
+      <View style={styles.telaSimples}>
+        <Text style={styles.mensagem}>Bem-vindo(a), {nome}</Text>
+      </View>
+    );
   }
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.conteudo} showsVerticalScrollIndicator={false}>
-      <Text style={styles.identificacao}>GESTÃO DA UNIDADE ACADÊMICA</Text>
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.conteudo}
+    >
+      <Text style={styles.subtitulo}>PAINEL ADMINISTRATIVO · G.U.E</Text>
+      <Text style={styles.titulo}>Olá, {nome}</Text>
+      <Text style={styles.descricao}>Acompanhe as atividades da gestão escolar.</Text>
 
-      <View style={styles.cabecalho}>
-        <Text style={styles.titulo}>Visão geral da rede</Text>
-        <Text style={styles.subtitulo}>Monitore unidades, solicitações acadêmicas e portarias em um só lugar.</Text>
-        <Text style={styles.boasVindas}>Olá, {nome} · {setor}</Text>
-      </View>
+      <Pressable
+        accessibilityRole="button"
+        style={styles.cardPendencias}
+        onPress={() => navigation.navigate('SolicitacoesAdministrativas')}
+      >
+        <View style={styles.linhaCard}>
+          <View style={styles.textoCard}>
+            <Text style={styles.rotuloCard}>Solicitações pendentes</Text>
+            <Text style={styles.descricaoCard}>
+              {quantidadePendentes === 1
+                ? 'pedido aguardando análise'
+                : 'pedidos aguardando análise'}
+            </Text>
+          </View>
+          <Text style={styles.numero}>{quantidadePendentes}</Text>
+        </View>
+        <Text style={styles.linkCard}>Ver solicitações  →</Text>
+      </Pressable>
 
-      <Text style={styles.tituloSecao}>Acessos principais</Text>
+      <Text style={styles.tituloSecao}>Acesso rápido</Text>
       <View style={styles.gradeAtalhos}>
         {atalhos.map((atalho) => (
-          <Pressable key={atalho.id} accessibilityRole="button" style={({ pressed }) => [styles.cardAtalho, pressed && styles.cardPressionado]} onPress={abrirArea}>
-            <View style={styles.iconeAtalho}><Text style={styles.textoIcone}>{atalho.icone}</Text></View>
-            <View style={styles.textosAtalho}>
-              <Text style={styles.tituloAtalho}>{atalho.titulo}</Text>
-              <Text style={styles.descricaoAtalho}>{atalho.descricao}</Text>
-            </View>
-            <Text style={styles.seta}>›</Text>
+          <Pressable
+            key={atalho.rota}
+            accessibilityRole="button"
+            style={styles.cardAtalho}
+            onPress={() => navigation.navigate(atalho.rota)}
+          >
+            <Text style={styles.iconeAtalho}>{atalho.icone}</Text>
+            <Text style={styles.tituloAtalho}>{atalho.titulo}</Text>
+            <Text style={styles.descricaoAtalho}>{atalho.descricao}</Text>
           </Pressable>
         ))}
       </View>
+            {/* Acesso à pesquisa e seleção de escolas */}
+      <Pressable
+        accessibilityRole="button"
+        style={styles.cardPrioridade}
+        onPress={() => navigation.navigate('Escolas')}
+      >
+        <View style={[styles.indicadorPrioridade, styles.indicadorAzul]} />
 
-      <View style={styles.cabecalhoSolicitacoes}>
-        <Text style={styles.tituloSecao}>Solicitações recentes</Text>
-        <View style={styles.contador}><Text style={styles.textoContador}>3 recentes</Text></View>
-      </View>
+        <View style={styles.textoPrioridade}>
+          <Text style={styles.tituloPrioridade}>Escolas existentes</Text>
+          <Text style={styles.descricaoAtalho}>
+            Pesquisar escolas e visualizar seus dados
+          </Text>
+        </View>
 
-      <View style={styles.listaSolicitacoes}>
-        {solicitacoesRecentes.map((solicitacao, index) => (
-          <View key={solicitacao.id} style={[styles.cardSolicitacao, index === solicitacoesRecentes.length - 1 && styles.ultimaSolicitacao]}>
-            <View style={styles.iconeSolicitacao}><Text style={styles.textoIconeSolicitacao}>▤</Text></View>
-            <View style={styles.dadosSolicitacao}>
-              <Text style={styles.tipoSolicitacao}>{solicitacao.tipo}</Text>
-              <Text style={styles.tituloSolicitacao}>{solicitacao.titulo} · {solicitacao.detalhe}</Text>
-              <Text style={styles.unidadeSolicitacao}>{solicitacao.unidade}</Text>
-              <Text style={styles.quandoSolicitacao}>{solicitacao.quando}</Text>
-            </View>
-            <View style={[styles.etiquetaStatus, solicitacao.status === 'Aprovado' ? styles.statusAprovado : styles.statusPendente]}>
-              <Text style={[styles.textoStatus, solicitacao.status === 'Aprovado' ? styles.textoAprovado : styles.textoPendente]}>{solicitacao.status}</Text>
-            </View>
-          </View>
-        ))}
-      </View>
-      <Text style={styles.aviso}>As solicitações exibidas são exemplos provisórios para visualização da tela.</Text>
+        <Text style={styles.seta}>→</Text>
+      </Pressable>
+
+      <Text style={styles.tituloSecao}>Ações prioritárias</Text>
+      <Pressable
+        accessibilityRole="button"
+        style={styles.cardPrioridade}
+        onPress={() => navigation.navigate('SolicitacoesAdministrativas')}
+      >
+        <View style={styles.indicadorPrioridade} />
+        <View style={styles.textoPrioridade}>
+          <Text style={styles.tituloPrioridade}>Analisar solicitações</Text>
+          <Text style={styles.descricaoAtalho}>
+            {quantidadePendentes > 0
+              ? `${quantidadePendentes} aguardando sua análise`
+              : 'Confira se há novos pedidos'}
+          </Text>
+        </View>
+        <Text style={styles.seta}>→</Text>
+      </Pressable>
+      <Pressable
+        accessibilityRole="button"
+        style={styles.cardPrioridade}
+        onPress={() => navigation.navigate('DadosAcademicos')}
+      >
+        <View style={[styles.indicadorPrioridade, styles.indicadorAzul]} />
+        <View style={styles.textoPrioridade}>
+          <Text style={styles.tituloPrioridade}>Revisar dados acadêmicos</Text>
+          <Text style={styles.descricaoAtalho}>Mantenha as informações atualizadas</Text>
+        </View>
+        <Text style={styles.seta}>→</Text>
+      </Pressable>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F3F6FA' },
-  conteudo: { padding: 20, paddingBottom: 36, width: '100%', maxWidth: 1100, alignSelf: 'center' },
-  identificacao: { color: '#2457C5', fontSize: 12, fontWeight: '800', letterSpacing: 1.8, marginBottom: 20 },
-  cabecalho: { marginBottom: 28 },
-  titulo: { color: '#172B4D', fontSize: 32, fontWeight: '400', marginBottom: 8 },
-  subtitulo: { color: '#667A98', fontSize: 16, lineHeight: 23, maxWidth: 520 },
-  boasVindas: { color: '#7A8CA8', fontSize: 12, marginTop: 12 },
-  tituloSecao: { color: '#1B2D49', fontSize: 18, fontWeight: '700', marginBottom: 14 },
-  gradeAtalhos: { gap: 12, marginBottom: 30 },
-  cardAtalho: { minHeight: 88, backgroundColor: '#FFFFFF', borderRadius: 16, borderWidth: 1, borderColor: '#E1E8F1', paddingHorizontal: 18, paddingVertical: 16, flexDirection: 'row', alignItems: 'center', shadowColor: '#19365C', shadowOpacity: 0.05, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 2 },
-  cardPressionado: { opacity: 0.75 },
-  iconeAtalho: { width: 48, height: 48, borderRadius: 14, backgroundColor: '#EAF1FF', alignItems: 'center', justifyContent: 'center', marginRight: 15 },
-  textoIcone: { color: '#2457C5', fontSize: 24, fontWeight: '700' },
-  textosAtalho: { flex: 1 },
-  tituloAtalho: { color: '#263B59', fontSize: 16, fontWeight: '700', marginBottom: 4 },
-  descricaoAtalho: { color: '#71829D', fontSize: 12 },
-  seta: { color: '#8A9AB1', fontSize: 28, marginLeft: 8 },
-  cabecalhoSolicitacoes: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  contador: { backgroundColor: '#FFF1D6', borderRadius: 20, paddingHorizontal: 11, paddingVertical: 6, marginBottom: 14 },
-  textoContador: { color: '#A65B00', fontSize: 11, fontWeight: '700' },
-  listaSolicitacoes: { backgroundColor: '#FFFFFF', borderRadius: 16, borderWidth: 1, borderColor: '#E1E8F1', paddingHorizontal: 16 },
-  cardSolicitacao: { flexDirection: 'row', alignItems: 'center', paddingVertical: 18, borderBottomWidth: 1, borderBottomColor: '#EDF1F6' },
-  ultimaSolicitacao: { borderBottomWidth: 0 },
-  iconeSolicitacao: { width: 38, height: 38, borderRadius: 12, backgroundColor: '#F0F5FF', alignItems: 'center', justifyContent: 'center', marginRight: 12 },
-  textoIconeSolicitacao: { color: '#3974D8', fontSize: 18 },
-  dadosSolicitacao: { flex: 1, paddingRight: 8 },
-  tipoSolicitacao: { color: '#8291A8', fontSize: 9, fontWeight: '800', letterSpacing: 0.8, marginBottom: 4 },
-  tituloSolicitacao: { color: '#243752', fontSize: 13, fontWeight: '700', marginBottom: 3 },
-  unidadeSolicitacao: { color: '#70819A', fontSize: 11 },
-  quandoSolicitacao: { color: '#9AA7B9', fontSize: 10, marginTop: 4 },
-  etiquetaStatus: { borderRadius: 20, paddingHorizontal: 10, paddingVertical: 6, marginLeft: 4 },
-  textoStatus: { fontSize: 10, fontWeight: '700' },
-  statusPendente: { backgroundColor: '#FFF0D8' },
-  textoPendente: { color: '#A45B00' },
-  statusAprovado: { backgroundColor: '#DDF7EB' },
-  textoAprovado: { color: '#16834E' },
-  aviso: { color: '#96A3B5', fontSize: 10, lineHeight: 15, marginTop: 14 },
+  container: {
+    flex: 1,
+    backgroundColor: '#F4F7FC',
+  },
+  conteudo: {
+    padding: 22,
+    paddingBottom: 36,
+  },
+  subtitulo: {
+    color: '#2457C5',
+    fontSize: 12,
+    fontWeight: '700',
+    letterSpacing: 1,
+    marginTop: 10,
+  },
+  titulo: {
+    color: '#172B4D',
+    fontSize: 28,
+    fontWeight: '700',
+    marginTop: 8,
+  },
+  descricao: {
+    color: '#63728A',
+    fontSize: 15,
+    marginTop: 6,
+    marginBottom: 22,
+  },
+  cardPendencias: {
+    backgroundColor: '#2457C5',
+    borderRadius: 16,
+    padding: 20,
+    marginBottom: 28,
+  },
+  linhaCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  textoCard: {
+    flex: 1,
+  },
+  rotuloCard: {
+    color: '#FFFFFF',
+    fontSize: 18,
+    fontWeight: '700',
+  },
+  descricaoCard: {
+    color: '#DCE7FF',
+    fontSize: 14,
+    marginTop: 5,
+  },
+  numero: {
+    color: '#FFFFFF',
+    fontSize: 40,
+    fontWeight: '700',
+    marginLeft: 12,
+  },
+  linkCard: {
+    color: '#FFFFFF',
+    fontSize: 14,
+    fontWeight: '600',
+    marginTop: 16,
+  },
+  tituloSecao: {
+    color: '#172B4D',
+    fontSize: 19,
+    fontWeight: '700',
+    marginBottom: 14,
+  },
+  gradeAtalhos: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    marginBottom: 26,
+  },
+  cardAtalho: {
+    width: '48%',
+    minHeight: 128,
+    backgroundColor: '#FFFFFF',
+    borderColor: '#E4EAF3',
+    borderWidth: 1,
+    borderRadius: 14,
+    padding: 15,
+    marginBottom: 12,
+  },
+  iconeAtalho: {
+    color: '#2457C5',
+    fontSize: 23,
+    fontWeight: '700',
+    marginBottom: 9,
+  },
+  tituloAtalho: {
+    color: '#172B4D',
+    fontSize: 16,
+    fontWeight: '700',
+  },
+  descricaoAtalho: {
+    color: '#63728A',
+    fontSize: 13,
+    marginTop: 5,
+  },
+  cardPrioridade: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+    borderColor: '#E4EAF3',
+    borderWidth: 1,
+    borderRadius: 14,
+    padding: 16,
+    marginBottom: 10,
+  },
+  indicadorPrioridade: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: '#F2A23A',
+    marginRight: 13,
+  },
+  indicadorAzul: {
+    backgroundColor: '#2457C5',
+  },
+  textoPrioridade: {
+    flex: 1,
+  },
+  tituloPrioridade: {
+    color: '#172B4D',
+    fontSize: 15,
+    fontWeight: '700',
+  },
+  seta: {
+    color: '#2457C5',
+    fontSize: 22,
+    marginLeft: 10,
+  },
+  telaSimples: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#FFFFFF',
+    padding: 24,
+  },
+  mensagem: {
+    fontSize: 26,
+    textAlign: 'center',
+  },
 });

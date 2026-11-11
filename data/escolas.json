@@ -2,6 +2,26 @@
 [
   {
     "id": "ESC001",
-    "nome": "Escola Estadual Modelo"
+    "nome": "Centro de Excelência de Educação em Tempo Integral Dom Luciano José Cabral Duarte",
+    "codigo": "001",
+    "endereco": "Rua Itabaiana, nº 855, Bairro São José",
+    "cidade": "Aracaju",
+    "estado": "SE"
+  },
+  {
+    "id": "ESC002",
+    "nome": "Centro de Excelência de Educação em Tempo Integral Ivo do Prado",
+    "codigo": "002",
+    "endereco": "Rua General Joaquim Inácio, S/N (ou Av. Visc. de Maracaju, S/N) — Bairro Dezoito do Forte,",
+    "cidade": "Aracaju",
+    "estado": "SE"
+  },
+  {
+    "id": "ESC003",
+    "nome": "Centro de Excelência de Educação em Tempo Integral Atheneu Sergipense",
+    "codigo": "003",
+    "endereco": "Praça Graccho Cardoso, s/n, Bairro São José",
+    "cidade": "Aracaju",
+    "estado": "SE"
   }
 ]

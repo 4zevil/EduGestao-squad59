@@ -5,12 +5,15 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
 
 // Telas de autenticação.
+
 import LoginProfessor from './LoginProfessor';
 import LoginAdm from './LoginAdm';
 import TelaInicial from './TelaInicial';
 // Telas principais.
 import TelaProfessor from './TelaProfessor';
 import TelaAdministrativa from './TelaAdministrativa';
+import TelaRecursoAdministrativo from './TelaRecursoAdministrativo';
+import TelaTurmasGUE from './TelaTurmasGUE';
 
 // Telas de turmas e alunos.
 import MinhasTurmas from './MinhasTurmas';
@@ -39,71 +42,35 @@ import TelaEscolaEspecifica from './TelaEscolasEspecificas';
 const Stack = createStackNavigator();
 
 export default function App() {
-  // Controla se o professor está autenticado.
-  const [logado, setLogado] = useState(false);
-
   // Armazena os dados do professor autenticado.
   const [professorLogado, setProfessorLogado] = useState(null);
-
-  // Guarda os dados recebidos após o login.
-  const handleEntrar = (professor) => {
-    setProfessorLogado(professor);
-    setLogado(true);
-  };
-
-  // Encerra a sessão do professor.
-  const handleSair = () => {
-    setLogado(false);
-    setProfessorLogado(null);
-  };
-
   return (
     <NavigationContainer>
-      {!logado ? (
-  // Navegação disponível antes da autenticação.
-  <Stack.Navigator initialRouteName="Inicio">
+      {/* Navegação única para os perfis de professor e administrador. */}
+      <Stack.Navigator initialRouteName="Inicio">
 
-    {/* Tela de escolha entre os perfis. */}
-    <Stack.Screen
-      name="Inicio"
-      component={TelaInicial}
-      options={{ headerShown: false }}
-    />
-
-    {/* Login do professor. */}
-    <Stack.Screen name="LoginProfessor" options={{ title: 'Login do Professor' }}>
-      {(props) => (
-        <LoginProfessor
-          {...props}
-          onEntrar={handleEntrar}
+        {/* Tela inicial para escolher o perfil de acesso. */}
+        <Stack.Screen
+          name="Inicio"
+          component={TelaInicial}
+          options={{ headerShown: false }}
         />
-      )}
-    </Stack.Screen>
 
-    {/* Login do administrador. */}
-    <Stack.Screen
-      name="LoginAdm"
-      component={LoginAdm}
-      options={{ title: 'Login do Administrador' }}
-    />
-
-    {/* Destinos do administrador após autenticação. */}
-    <Stack.Screen
-      name="DI"
-      component={TelaAdministrativa}
-      options={{ title: 'D.I' }}
-    />
-
-    <Stack.Screen
-      name="GUE"
-      component={TelaAdministrativa}
-      options={{ title: 'G.U.E' }}
-    />
-
-  </Stack.Navigator>
-) : (
-  <Stack.Navigator initialRouteName="TelaPrincipal">
-
+        {/* Login do professor. */}
+        <Stack.Screen
+          name="LoginProfessor"
+          options={{ title: 'Login do Professor' }}
+        >
+          {(props) => (
+            <LoginProfessor
+              {...props}
+              onEntrar={(professor) => {
+                setProfessorLogado(professor);
+                props.navigation.replace('TelaPrincipal');
+              }}
+            />
+          )}
+        </Stack.Screen>
           {/* Tela inicial do professor. */}
           <Stack.Screen
             name="TelaPrincipal"
@@ -114,7 +81,10 @@ export default function App() {
                 {...props}
                 nome={professorLogado.nome}
                 codigoProfessor={professorLogado.codigo}
-                onSair={handleSair}
+                onSair={() => {
+                  setProfessorLogado(null);
+                  props.navigation.replace('Inicio');
+                }}
               />
             )}
           </Stack.Screen>
@@ -204,7 +174,31 @@ export default function App() {
           <Stack.Screen
             name="GUE"
             component={TelaAdministrativa}
-            options={{ title: 'G.U.E' }}
+            options={{ title: 'Painel G.U.E' }}
+          />
+
+         <Stack.Screen
+            name="TurmasAdministrativas"
+            component={TelaTurmasGUE}
+            options={{ title: 'Turmas' }}
+          />
+
+          <Stack.Screen
+            name="EscolasAdministrativas"
+            component={TelaRecursoAdministrativo}
+            options={{ title: 'Escolas' }}
+          />
+
+          <Stack.Screen
+            name="SolicitacoesAdministrativas"
+            component={TelaRecursoAdministrativo}
+            options={{ title: 'Solicitações' }}
+          />
+
+          <Stack.Screen
+            name="DadosAcademicos"
+            component={TelaRecursoAdministrativo}
+            options={{ title: 'Dados acadêmicos' }}
           />
 
           {/* Tela que apresenta a lista de escolas. */}
@@ -274,8 +268,7 @@ export default function App() {
             options={{ title: 'Diário consultado' }}
           />
 
-        </Stack.Navigator>
-      )}
+      </Stack.Navigator>
     </NavigationContainer>
   );
 }

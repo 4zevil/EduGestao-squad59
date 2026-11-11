@@ -7,7 +7,7 @@ import { createStackNavigator } from '@react-navigation/stack';
 // Telas de autenticação.
 import LoginProfessor from './LoginProfessor';
 import LoginAdm from './LoginAdm';
-
+import TelaInicial from './TelaInicial';
 // Telas principais.
 import TelaProfessor from './TelaProfessor';
 import TelaAdministrativa from './TelaAdministrativa';
@@ -27,6 +27,7 @@ import TelaEmentas from './TelaEmentas';
 import CalendarioProfessor from './CalendarioProfessor';
 import Placeholder from './src/screens/Placeholder';
 import DiariosEletronicos from './DiariosEletronicos';
+
 import DiarioConsultado from './DiarioConsultado';
 import DetalheDiarioConsultado from './DetalheDiarioConsultado';
 import PlaceholderNovoDiario from './PlaceholderNovoDiario';
@@ -59,10 +60,49 @@ export default function App() {
   return (
     <NavigationContainer>
       {!logado ? (
-        // Exibe o login enquanto não houver professor autenticado.
-        <LoginProfessor onEntrar={handleEntrar} />
-      ) : (
-        <Stack.Navigator initialRouteName="TelaPrincipal">
+  // Navegação disponível antes da autenticação.
+  <Stack.Navigator initialRouteName="Inicio">
+
+    {/* Tela de escolha entre os perfis. */}
+    <Stack.Screen
+      name="Inicio"
+      component={TelaInicial}
+      options={{ headerShown: false }}
+    />
+
+    {/* Login do professor. */}
+    <Stack.Screen name="LoginProfessor" options={{ title: 'Login do Professor' }}>
+      {(props) => (
+        <LoginProfessor
+          {...props}
+          onEntrar={handleEntrar}
+        />
+      )}
+    </Stack.Screen>
+
+    {/* Login do administrador. */}
+    <Stack.Screen
+      name="LoginAdm"
+      component={LoginAdm}
+      options={{ title: 'Login do Administrador' }}
+    />
+
+    {/* Destinos do administrador após autenticação. */}
+    <Stack.Screen
+      name="DI"
+      component={TelaAdministrativa}
+      options={{ title: 'D.I' }}
+    />
+
+    <Stack.Screen
+      name="GUE"
+      component={TelaAdministrativa}
+      options={{ title: 'G.U.E' }}
+    />
+
+  </Stack.Navigator>
+) : (
+  <Stack.Navigator initialRouteName="TelaPrincipal">
 
           {/* Tela inicial do professor. */}
           <Stack.Screen
@@ -202,12 +242,18 @@ export default function App() {
           </Stack.Screen>
 
           {/* Tela placeholder para criação de um novo diário. */}
-          <Stack.Screen
-            name="NovoDiario"
-            component={PlaceholderNovoDiario}
-            options={{ title: 'Novo diário' }}
-          />
-
+          {/* Formulário para criar ou concluir um diário. */}
+<Stack.Screen
+  name="NovoDiario"
+  options={{ title: 'Novo diário' }}
+>
+  {(props) => (
+    <PlaceholderNovoDiario
+      {...props}
+      professor={professorLogado}
+    />
+  )}
+</Stack.Screen>
           {/* Lista apenas os diários concluídos pelo professor logado. */}
           <Stack.Screen
             name="DiarioConsultado"

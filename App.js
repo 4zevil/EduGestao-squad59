@@ -35,6 +35,8 @@ import DiariosEletronicos from './DiariosEletronicos';
 import DiarioConsultado from './DiarioConsultado';
 import DetalheDiarioConsultado from './DetalheDiarioConsultado';
 import PlaceholderNovoDiario from './PlaceholderNovoDiario';
+import PedidosEscolasDI from './PedidosEscolasDI';
+import DetalhePedidoEscolaDI from './DetalhePedidoEscolaDI';
 
 // Telas Escolas
 import TelaEscolas from './TelaEscolas';
@@ -47,8 +49,15 @@ export default function App() {
   const [professorLogado, setProfessorLogado] = useState(null);
   return (
     <NavigationContainer>
-      {/* Navegação única para os perfis de professor e administrador. */}
-      <Stack.Navigator initialRouteName="Inicio">
+  {/* Navegação única para os perfis de professor e administrador. */}
+  <Stack.Navigator initialRouteName="Inicio">
+
+    {/* Tela inicial para escolher o perfil de acesso. */}
+    <Stack.Screen
+      name="Inicio"
+      component={TelaInicial}
+      options={{ headerShown: false }}
+    />
 
         {/* Tela inicial para escolher o perfil de acesso. */}
         <Stack.Screen
@@ -171,6 +180,19 @@ export default function App() {
             component={TelaDI}
             options={{ title: 'D.I' }}
           />
+          {/* Lista de pedidos de escolas recebidos pelo DI. */}
+<Stack.Screen
+  name="PedidosEscolasDI"
+  component={PedidosEscolasDI}
+  options={{ headerShown: false }}
+/>
+
+{/* Detalhes do pedido de escola selecionado. */}
+<Stack.Screen
+  name="DetalhePedidoEscolaDI"
+  component={DetalhePedidoEscolaDI}
+  options={{ headerShown: false }}
+/>
 
           <Stack.Screen
             name="GUE"

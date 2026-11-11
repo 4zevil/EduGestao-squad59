@@ -31,6 +31,10 @@ import DiarioConsultado from './DiarioConsultado';
 import DetalheDiarioConsultado from './DetalheDiarioConsultado';
 import PlaceholderNovoDiario from './PlaceholderNovoDiario';
 
+// Telas Escolas
+import TelaEscolas from './TelaEscolas';
+import TelaEscolaEspecifica from './TelaEscolasEspecificas';
+
 const Stack = createStackNavigator();
 
 export default function App() {
@@ -161,6 +165,20 @@ export default function App() {
             name="GUE"
             component={TelaAdministrativa}
             options={{ title: 'G.U.E' }}
+          />
+
+          {/* Tela que apresenta a lista de escolas. */}
+          <Stack.Screen
+            name="Escolas"
+            component={TelaEscolas}
+            options={{ title: 'Escolas existentes' }}
+          />
+
+          {/* Tela com os detalhes da escola selecionada. */}
+          <Stack.Screen
+            name="EscolaEspecifica"
+            component={TelaEscolaEspecifica}
+            options={{ title: 'Dados da escola' }}
           />
 
           {/* Funcionalidades ainda em construção. */}

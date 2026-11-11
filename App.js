@@ -13,6 +13,7 @@ import LoginAdm from './LoginAdm';
 import TelaProfessor from './TelaProfessor';
 import TelaAdministrativa from './TelaAdministrativa';
 import TelaRecursoAdministrativo from './TelaRecursoAdministrativo';
+import TelaTurmasGUE from './TelaTurmasGUE';
 
 // Telas de turmas e alunos.
 import MinhasTurmas from './MinhasTurmas';
@@ -169,9 +170,9 @@ export default function App() {
             options={{ title: 'Painel G.U.E' }}
           />
 
-          <Stack.Screen
+         <Stack.Screen
             name="TurmasAdministrativas"
-            component={TelaRecursoAdministrativo}
+            component={TelaTurmasGUE}
             options={{ title: 'Turmas' }}
           />
 

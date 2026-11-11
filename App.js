@@ -12,6 +12,7 @@ import TelaInicial from './TelaInicial';
 // Telas principais.
 import TelaProfessor from './TelaProfessor';
 import TelaAdministrativa from './TelaAdministrativa';
+import TelaDI from './TelaDI';
 import TelaRecursoAdministrativo from './TelaRecursoAdministrativo';
 import TelaTurmasGUE from './TelaTurmasGUE';
 
@@ -167,7 +168,7 @@ export default function App() {
           {/* Telas administrativas. */}
           <Stack.Screen
             name="DI"
-            component={TelaAdministrativa}
+            component={TelaDI}
             options={{ title: 'D.I' }}
           />
 

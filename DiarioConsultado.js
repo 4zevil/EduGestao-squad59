@@ -1,4 +1,5 @@
-import React, { useMemo } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
 import {
   FlatList,
   SafeAreaView,
@@ -8,7 +9,7 @@ import {
   View,
 } from 'react-native';
 
-import diariosData from './data/diarios.json';
+import { carregarDiarios } from './utils/diariosStorage';
 
 // Converte a data do JSON (AAAA-MM-DD) para o formato brasileiro.
 function formatarData(data) {
@@ -36,7 +37,35 @@ function formatarAlunos(alunos) {
 }
 
 export default function DiarioConsultado({ professor, navigation }) {
-  // Só considera diários concluídos que pertencem ao professor autenticado.
+  // Armazena os diários carregados do armazenamento local.
+  const [diariosData, setDiariosData] = useState([]);
+
+  // Carrega os diários sempre que a tela recebe foco.
+  useFocusEffect(
+    useCallback(() => {
+      let telaAtiva = true;
+
+      async function buscarDiarios() {
+        try {
+          const dados = await carregarDiarios();
+
+          if (telaAtiva) {
+            setDiariosData(dados);
+          }
+        } catch (erro) {
+          console.error('Erro ao carregar diários concluídos:', erro);
+        }
+      }
+
+      buscarDiarios();
+
+      return () => {
+        telaAtiva = false;
+      };
+    }, [])
+  );
+
+  // Filtra os diários concluídos do professor autenticado.
   const diariosConcluidos = useMemo(() => {
     if (!professor?.codigo) return [];
 
@@ -45,7 +74,7 @@ export default function DiarioConsultado({ professor, navigation }) {
         diario.professorId === professor.codigo &&
         diario.status === 'concluido'
     );
-  }, [professor?.codigo]);
+  }, [professor?.codigo, diariosData]);
 
   function renderDiario({ item }) {
     const frequencia =

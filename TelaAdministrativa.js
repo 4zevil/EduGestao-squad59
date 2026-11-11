@@ -65,6 +65,23 @@ export default function TelaAdministrativa({ route, navigation }) {
           </Pressable>
         ))}
       </View>
+            {/* Acesso à pesquisa e seleção de escolas */}
+      <Pressable
+        accessibilityRole="button"
+        style={styles.cardPrioridade}
+        onPress={() => navigation.navigate('Escolas')}
+      >
+        <View style={[styles.indicadorPrioridade, styles.indicadorAzul]} />
+
+        <View style={styles.textoPrioridade}>
+          <Text style={styles.tituloPrioridade}>Escolas existentes</Text>
+          <Text style={styles.descricaoAtalho}>
+            Pesquisar escolas e visualizar seus dados
+          </Text>
+        </View>
+
+        <Text style={styles.seta}>→</Text>
+      </Pressable>
 
       <Text style={styles.tituloSecao}>Ações prioritárias</Text>
       <Pressable

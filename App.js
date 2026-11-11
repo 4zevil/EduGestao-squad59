@@ -5,10 +5,10 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
 
 // Telas de autenticação.
-import TelaAcesso from './TelaAcesso';
+
 import LoginProfessor from './LoginProfessor';
 import LoginAdm from './LoginAdm';
-
+import TelaInicial from './TelaInicial';
 // Telas principais.
 import TelaProfessor from './TelaProfessor';
 import TelaAdministrativa from './TelaAdministrativa';
@@ -30,40 +30,47 @@ import TelaEmentas from './TelaEmentas';
 import CalendarioProfessor from './CalendarioProfessor';
 import Placeholder from './src/screens/Placeholder';
 import DiariosEletronicos from './DiariosEletronicos';
+
 import DiarioConsultado from './DiarioConsultado';
 import DetalheDiarioConsultado from './DetalheDiarioConsultado';
 import PlaceholderNovoDiario from './PlaceholderNovoDiario';
+
+// Telas Escolas
+import TelaEscolas from './TelaEscolas';
+import TelaEscolaEspecifica from './TelaEscolasEspecificas';
 
 const Stack = createStackNavigator();
 
 export default function App() {
   // Armazena os dados do professor autenticado.
   const [professorLogado, setProfessorLogado] = useState(null);
-
   return (
     <NavigationContainer>
-      <Stack.Navigator initialRouteName="Acesso">
-          <Stack.Screen
-            name="Acesso"
-            component={TelaAcesso}
-            options={{ title: 'Bem-vindo(a)', headerShown: false }}
-          />
+      {/* Navegação única para os perfis de professor e administrador. */}
+      <Stack.Navigator initialRouteName="Inicio">
 
-          <Stack.Screen
-            name="LoginProfessor"
-            options={{ title: 'Login do Professor' }}
-          >
-            {(props) => (
-              <LoginProfessor
-                {...props}
-                onEntrar={(professor) => {
-                  setProfessorLogado(professor);
-                  props.navigation.replace('TelaPrincipal');
-                }}
-              />
-            )}
-          </Stack.Screen>
+        {/* Tela inicial para escolher o perfil de acesso. */}
+        <Stack.Screen
+          name="Inicio"
+          component={TelaInicial}
+          options={{ headerShown: false }}
+        />
 
+        {/* Login do professor. */}
+        <Stack.Screen
+          name="LoginProfessor"
+          options={{ title: 'Login do Professor' }}
+        >
+          {(props) => (
+            <LoginProfessor
+              {...props}
+              onEntrar={(professor) => {
+                setProfessorLogado(professor);
+                props.navigation.replace('TelaPrincipal');
+              }}
+            />
+          )}
+        </Stack.Screen>
           {/* Tela inicial do professor. */}
           <Stack.Screen
             name="TelaPrincipal"
@@ -76,7 +83,7 @@ export default function App() {
                 codigoProfessor={professorLogado.codigo}
                 onSair={() => {
                   setProfessorLogado(null);
-                  props.navigation.replace('Acesso');
+                  props.navigation.replace('Inicio');
                 }}
               />
             )}
@@ -194,6 +201,20 @@ export default function App() {
             options={{ title: 'Dados acadêmicos' }}
           />
 
+          {/* Tela que apresenta a lista de escolas. */}
+          <Stack.Screen
+            name="Escolas"
+            component={TelaEscolas}
+            options={{ title: 'Escolas existentes' }}
+          />
+
+          {/* Tela com os detalhes da escola selecionada. */}
+          <Stack.Screen
+            name="EscolaEspecifica"
+            component={TelaEscolaEspecifica}
+            options={{ title: 'Dados da escola' }}
+          />
+
           {/* Funcionalidades ainda em construção. */}
           <Stack.Screen
             name="EmConstrucao"
@@ -215,12 +236,18 @@ export default function App() {
           </Stack.Screen>
 
           {/* Tela placeholder para criação de um novo diário. */}
-          <Stack.Screen
-            name="NovoDiario"
-            component={PlaceholderNovoDiario}
-            options={{ title: 'Novo diário' }}
-          />
-
+          {/* Formulário para criar ou concluir um diário. */}
+<Stack.Screen
+  name="NovoDiario"
+  options={{ title: 'Novo diário' }}
+>
+  {(props) => (
+    <PlaceholderNovoDiario
+      {...props}
+      professor={professorLogado}
+    />
+  )}
+</Stack.Screen>
           {/* Lista apenas os diários concluídos pelo professor logado. */}
           <Stack.Screen
             name="DiarioConsultado"

@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
 import {
   FlatList,
   SafeAreaView,
@@ -9,7 +10,7 @@ import {
   View,
 } from 'react-native';
 
-import diariosData from './data/diarios.json';
+import { carregarDiarios } from './utils/diariosStorage';
 
 function formatarData(data) {
   if (!data) {
@@ -47,6 +48,43 @@ function formatarStatus(status) {
 
 export default function DiariosEletronicos({ professor, navigation }) {
   const [busca, setBusca] = useState('');
+  // Guarda os diários carregados do armazenamento local.
+const [diariosData, setDiariosData] = useState([]);
+
+// Controla o carregamento inicial dos registros.
+const [carregando, setCarregando] = useState(true);
+
+// Busca os diários quando a tela é aberta.
+// Atualiza os diários sempre que a tela recebe foco.
+useFocusEffect(
+  useCallback(() => {
+    let telaAtiva = true;
+
+    async function buscarDiarios() {
+      try {
+        const dados = await carregarDiarios();
+
+        // Atualiza a lista somente se a tela ainda estiver ativa.
+        if (telaAtiva) {
+          setDiariosData(dados);
+        }
+      } catch (erro) {
+        console.error('Erro ao carregar diários:', erro);
+      } finally {
+        if (telaAtiva) {
+          setCarregando(false);
+        }
+      }
+    }
+
+    buscarDiarios();
+
+    // Impede atualizações quando a tela perde o foco.
+    return () => {
+      telaAtiva = false;
+    };
+  }, [])
+);
 
   const diariosDoProfessor = useMemo(() => {
     if (!professor?.codigo) {
@@ -56,7 +94,7 @@ export default function DiariosEletronicos({ professor, navigation }) {
     return diariosData.filter(
       (diario) => diario.professorId === professor.codigo
     );
-  }, [professor]);
+  }, [professor, diariosData]);
 
   const diariosFiltrados = useMemo(() => {
     const termo = busca.toLowerCase().trim();
@@ -90,7 +128,17 @@ export default function DiariosEletronicos({ professor, navigation }) {
         : `${item.porcentagemFrequencia}%`;
 
     return (
-      <View style={styles.card}>
+  <TouchableOpacity
+    style={styles.card}
+    activeOpacity={0.8}
+    onPress={() => {
+      if (item.status === 'pendente') {
+        navigation.navigate('NovoDiario', { diario: item });
+      } else {
+        navigation.navigate('DetalheDiarioConsultado', { diario: item });
+      }
+    }}
+  >
         <View style={styles.cardCabecalho}>
           <Text style={styles.cardTitulo}>
             {item.aula} - {item.turma}
@@ -159,7 +207,7 @@ export default function DiariosEletronicos({ professor, navigation }) {
             {formatarAlunos(item.alunosAusentes)}
           </Text>
         </View>
-      </View>
+       </TouchableOpacity>
     );
   }
 

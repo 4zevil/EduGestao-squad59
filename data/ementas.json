@@ -1,0 +1,189 @@
+
+[
+  {
+    "id": "EME001",
+    "disciplinaId": "DIS001",
+    "nome": "Matemática",
+    "turmaId": "TUR001",
+    "anoLetivo": 2026,
+    "status": "aprovada",
+    "descricao": "Estudo de números reais, operações, expressões algébricas, equações, proporcionalidade, geometria plana, estatística e probabilidade.",
+    "cargaHoraria": 200,
+    "aulasSemanais": 5,
+    "objetivos": [
+      "Resolver problemas envolvendo números reais e porcentagens.",
+      "Compreender expressões algébricas e equações do primeiro grau.",
+      "Aplicar conceitos de proporcionalidade em situações cotidianas.",
+      "Interpretar tabelas, gráficos e dados estatísticos."
+    ],
+    "unidades": [
+      {
+        "numero": "01",
+        "titulo": "Números e operações",
+        "descricao": "Números inteiros, racionais e reais, potências, raízes e notação científica."
+      },
+      {
+        "numero": "02",
+        "titulo": "Álgebra e equações",
+        "descricao": "Expressões algébricas, equações do primeiro grau e resolução de problemas."
+      },
+      {
+        "numero": "03",
+        "titulo": "Razão e proporcionalidade",
+        "descricao": "Razões, proporções, regra de três e porcentagens."
+      },
+      {
+        "numero": "04",
+        "titulo": "Geometria plana",
+        "descricao": "Ângulos, polígonos, perímetro, área e propriedades das figuras geométricas."
+      },
+      {
+        "numero": "05",
+        "titulo": "Estatística e probabilidade",
+        "descricao": "Leitura de gráficos, tabelas, média aritmética e noções de probabilidade."
+      }
+    ],
+    "progresso": 62,
+    "aulasMinistradas": 78,
+    "totalAulas": 126,
+    "conteudoMinistrado": "Equações do primeiro grau",
+    "proximoConteudo": "Sistemas de equações"
+  },
+  {
+    "id": "EME002",
+    "disciplinaId": "DIS002",
+    "nome": "História",
+    "turmaId": "TUR001",
+    "anoLetivo": 2026,
+    "status": "aprovada",
+    "descricao": "Estudo dos processos históricos, das transformações sociais, políticas, econômicas e culturais e de suas relações com o mundo contemporâneo.",
+    "cargaHoraria": 120,
+    "aulasSemanais": 3,
+    "objetivos": [
+      "Compreender acontecimentos históricos em seus contextos sociais e políticos.",
+      "Relacionar processos históricos de diferentes períodos.",
+      "Analisar fontes históricas e diferentes perspectivas sobre o passado.",
+      "Reconhecer a diversidade cultural e as transformações das sociedades."
+    ],
+    "unidades": [
+      {
+        "numero": "01",
+        "titulo": "O mundo moderno",
+        "descricao": "Renascimento, reformas religiosas e formação dos Estados modernos."
+      },
+      {
+        "numero": "02",
+        "titulo": "Colonização e sociedades",
+        "descricao": "Expansão marítima europeia, colonização e relações entre povos."
+      },
+      {
+        "numero": "03",
+        "titulo": "Revoluções e transformações",
+        "descricao": "Revoluções políticas, mudanças econômicas e transformações sociais."
+      },
+      {
+        "numero": "04",
+        "titulo": "História e sociedade",
+        "descricao": "Cidadania, cultura, memória e interpretação de fontes históricas."
+      }
+    ],
+    "progresso": 45,
+    "aulasMinistradas": 36,
+    "totalAulas": 80,
+    "conteudoMinistrado": "Formação dos Estados modernos",
+    "proximoConteudo": "Expansão marítima europeia"
+  },
+  {
+    "id": "EME003",
+    "disciplinaId": "DIS003",
+    "nome": "Geografia",
+    "turmaId": "TUR003",
+    "anoLetivo": 2026,
+    "status": "aprovada",
+    "descricao": "Estudo do espaço geográfico, das paisagens, da população, das atividades econômicas e das relações entre sociedade e natureza.",
+    "cargaHoraria": 120,
+    "aulasSemanais": 3,
+    "objetivos": [
+      "Interpretar mapas, gráficos e representações do espaço geográfico.",
+      "Compreender as relações entre sociedade, economia e meio ambiente.",
+      "Identificar características demográficas e econômicas dos territórios.",
+      "Analisar problemas ambientais e possibilidades de sustentabilidade."
+    ],
+    "unidades": [
+      {
+        "numero": "01",
+        "titulo": "Cartografia e orientação",
+        "descricao": "Mapas, escalas, coordenadas geográficas e representação espacial."
+      },
+      {
+        "numero": "02",
+        "titulo": "População e território",
+        "descricao": "Distribuição populacional, migrações e urbanização."
+      },
+      {
+        "numero": "03",
+        "titulo": "Economia e espaço geográfico",
+        "descricao": "Atividades econômicas, redes de produção e desigualdades regionais."
+      },
+      {
+        "numero": "04",
+        "titulo": "Sociedade e meio ambiente",
+        "descricao": "Recursos naturais, impactos ambientais e desenvolvimento sustentável."
+      }
+    ],
+    "progresso": 30,
+    "aulasMinistradas": 24,
+    "totalAulas": 80,
+    "conteudoMinistrado": "Cartografia e orientação",
+    "proximoConteudo": "População e urbanização"
+  },
+   {
+    "id": "EME004",
+    "disciplinaId": "DIS001",
+    "nome": "Matemática",
+    "turmaId": "TUR002",
+    "anoLetivo": 2026,
+    "status": "aprovada",
+    "descricao": "Estudo de números reais, operações, expressões algébricas, equações, proporcionalidade, geometria plana, estatística e probabilidade.",
+    "cargaHoraria": 200,
+    "aulasSemanais": 5,
+    "objetivos": [
+      "Resolver problemas envolvendo números reais e porcentagens.",
+      "Compreender expressões algébricas e equações do primeiro grau.",
+      "Aplicar conceitos de proporcionalidade em situações cotidianas.",
+      "Interpretar tabelas, gráficos e dados estatísticos."
+    ],
+    "unidades": [
+      {
+        "numero": "01",
+        "titulo": "Números e operações",
+        "descricao": "Números inteiros, racionais e reais, potências, raízes e notação científica."
+      },
+      {
+        "numero": "02",
+        "titulo": "Álgebra e equações",
+        "descricao": "Expressões algébricas, equações do primeiro grau e resolução de problemas."
+      },
+      {
+        "numero": "03",
+        "titulo": "Razão e proporcionalidade",
+        "descricao": "Razões, proporções, regra de três e porcentagens."
+      },
+      {
+        "numero": "04",
+        "titulo": "Geometria plana",
+        "descricao": "Ângulos, polígonos, perímetro, área e propriedades das figuras geométricas."
+      },
+      {
+        "numero": "05",
+        "titulo": "Estatística e probabilidade",
+        "descricao": "Leitura de gráficos, tabelas, média aritmética e noções de probabilidade."
+      }
+    ],
+    "progresso": 62,
+    "aulasMinistradas": 78,
+    "totalAulas": 126,
+    "conteudoMinistrado": "Equações do primeiro grau",
+    "proximoConteudo": "Sistemas de equações"
+  }
+]

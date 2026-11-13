@@ -1,0 +1,20 @@
+[
+  {
+    "id": "TUR001",
+    "turma": "8º A",
+    "alunos": 32,
+    "sala": "Sala 12"
+  },
+  {
+    "id": "TUR002",
+    "turma": "8º B",
+    "alunos": 28,
+    "sala": "Sala 14"
+  },
+  {
+    "id": "TUR003",
+    "turma": "9º A",
+    "alunos": 30,
+    "sala": "Sala 08"
+  }
+]

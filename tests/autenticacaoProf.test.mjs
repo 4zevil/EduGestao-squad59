@@ -3,9 +3,9 @@ import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-import { autenticarProfessor } from '../src/utils/autenticacaoProf.js';
+import { autenticarProfessor } from '../utils/autenticacaoProf.js';
 
-const caminho = fileURLToPath(new URL('../src/data/professores.json', import.meta.url));
+const caminho = fileURLToPath(new URL('../data/professores.json', import.meta.url));
 const professores = JSON.parse(readFileSync(caminho, 'utf8'));
 
 test('aceita código e CPF de um professor cadastrado', () => {

@@ -59,13 +59,6 @@ export default function App() {
       options={{ headerShown: false }}
     />
 
-        {/* Tela inicial para escolher o perfil de acesso. */}
-        <Stack.Screen
-          name="Inicio"
-          component={TelaInicial}
-          options={{ headerShown: false }}
-        />
-
         {/* Login do professor. */}
         <Stack.Screen
           name="LoginProfessor"

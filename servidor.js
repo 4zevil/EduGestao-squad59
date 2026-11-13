@@ -7,22 +7,52 @@ const fs = require('fs');
 const path = require('path');
 
 // Define o caminho do JSON que será atualizado.
-const caminhoDiarios = path.join(__dirname, 'data', 'diarios.json');
+const caminhoDiarios = path.join(__dirname, 'src', 'data', 'diarios.json');
+const caminhoTurmas = path.join(__dirname, 'src', 'data', 'turmas.json');
 
 // Define a porta utilizada pelo servidor.
 const PORTA = 3001;
+// Recupera o token configurado no ambiente local.
+const TOKEN_API = process.env.EXPO_PUBLIC_API_TOKEN;
+
+// Impede iniciar o servidor sem um token configurado.
+if (!TOKEN_API) {
+  console.error('Token da API não configurado.');
+  process.exit(1);
+}
 
 // Cria o servidor HTTP.
 const servidor = http.createServer(async (req, res) => {
   // Permite que o aplicativo faça requisições ao servidor.
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, PUT, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
 
   // Responde às verificações de comunicação do navegador.
   if (req.method === 'OPTIONS') {
     res.writeHead(204);
     return res.end();
+  }
+
+  // Verifica se a requisição possui o token de acesso correto.
+const tokenRecebido = req.headers.authorization;
+
+if (tokenRecebido !== `Bearer ${TOKEN_API}`) {
+  res.writeHead(401, { 'Content-Type': 'application/json' });
+  return res.end(JSON.stringify({ erro: 'Acesso não autorizado.' }));
+}
+
+  // Disponibiliza a rota de consulta das turmas.
+  if (req.url === '/turmas' && req.method === 'GET') {
+    try {
+      const conteudo = await fs.promises.readFile(caminhoTurmas, 'utf8');
+
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      return res.end(conteudo);
+    } catch (erro) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify({ erro: 'Não foi possível ler as turmas.' }));
+    }
   }
 
   // Disponibiliza a rota de consulta dos diários.
@@ -35,6 +65,39 @@ const servidor = http.createServer(async (req, res) => {
     } catch (erro) {
       res.writeHead(500, { 'Content-Type': 'application/json' });
       return res.end(JSON.stringify({ erro: 'Não foi possível ler os diários.' }));
+    }
+  }
+
+  // Disponibiliza a rota de atualização das turmas.
+  if (req.url === "/turmas" && req.method === "PUT") {
+    try {
+      let corpo = "";
+
+      for await (const parte of req) {
+        corpo += parte;
+      }
+
+      const turmasRecebidas = JSON.parse(corpo);
+
+      if (!Array.isArray(turmasRecebidas)) {
+        res.writeHead(400, { "Content-Type": "application/json" });
+        return res.end(JSON.stringify({ erro: "Os dados devem ser uma lista." }));
+      }
+
+      await fs.promises.writeFile(
+        caminhoTurmas,
+        JSON.stringify(turmasRecebidas, null, 2),
+        "utf8"
+      );
+
+      res.writeHead(200, { "Content-Type": "application/json" });
+      return res.end(JSON.stringify({
+        mensagem: "Turmas atualizadas com sucesso.",
+        total: turmasRecebidas.length
+      }));
+    } catch (erro) {
+      res.writeHead(500, { "Content-Type": "application/json" });
+      return res.end(JSON.stringify({ erro: "Não foi possível atualizar as turmas." }));
     }
   }
 
@@ -56,26 +119,9 @@ const servidor = http.createServer(async (req, res) => {
         return res.end(JSON.stringify({ erro: 'Os dados devem ser uma lista.' }));
       }
 
-      // Lê os registros que já existem no projeto.
-      const conteudoAtual = await fs.promises.readFile(caminhoDiarios, 'utf8');
-      const diariosAtuais = JSON.parse(conteudoAtual);
+      // Utiliza a lista recebida como conteúdo atualizado.
+      const diariosAtualizados = diariosRecebidos;
 
-      // Combina os registros usando o ID como identificador.
-      const diariosCombinados = new Map();
-
-      diariosAtuais.forEach((diario) => {
-        diariosCombinados.set(diario.id, diario);
-      });
-
-      // Os dados recebidos atualizam os registros com o mesmo ID.
-      diariosRecebidos.forEach((diario) => {
-        if (diario.id) {
-          diariosCombinados.set(diario.id, diario);
-        }
-      });
-
-      // Converte os registros combinados para uma lista.
-      const diariosAtualizados = Array.from(diariosCombinados.values());
 
       // Atualiza o arquivo JSON do projeto.
       await fs.promises.writeFile(

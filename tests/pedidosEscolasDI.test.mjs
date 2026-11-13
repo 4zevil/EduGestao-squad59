@@ -9,11 +9,11 @@ import {
   formatarDataDI,
   montarPedidosEscolasDI,
   obterHistoricoPedidoDI,
-} from '../utils/pedidosEscolasDI.js';
+} from '../src/utils/pedidosEscolasDI.js';
 
 const lerJSON = (caminho) => JSON.parse(readFileSync(fileURLToPath(new URL(caminho, import.meta.url)), 'utf8'));
-const escolas = lerJSON('../data/escolas.json');
-const pedidos = lerJSON('../data/pedidosEscolasDI.json');
+const escolas = lerJSON('../src/data/escolas.json');
+const pedidos = lerJSON('../src/data/pedidosEscolasDI.json');
 const associados = montarPedidosEscolasDI(escolas, pedidos);
 
 test('todos os pedidos apontam para uma escola e possuem status válido', () => {

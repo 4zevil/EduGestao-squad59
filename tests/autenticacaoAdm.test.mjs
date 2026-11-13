@@ -3,9 +3,9 @@ import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-import { autenticarAdministrador } from '../utils/autenticacaoAdm.js';
+import { autenticarAdministrador } from '../src/utils/autenticacaoAdm.js';
 
-const arquivo = fileURLToPath(new URL('../data/administradores.json', import.meta.url));
+const arquivo = fileURLToPath(new URL('../src/data/administradores.json', import.meta.url));
 const { administradores } = JSON.parse(readFileSync(arquivo, 'utf8'));
 
 test('permite acesso com código, CPF e setor correspondentes', () => {

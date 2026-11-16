@@ -35,6 +35,7 @@ import DetalheDiarioConsultado from '../screens/professor/DetalheDiarioConsultad
 import PlaceholderNovoDiario from '../screens/professor/PlaceholderNovoDiario';
 import PedidosEscolasDI from '../screens/admin/PedidosEscolasDI';
 import DetalhePedidoEscolaDI from '../screens/admin/DetalhePedidoEscolaDI';
+import EscolasEmAnaliseDI from '../screens/admin/EscolasEmAnaliseDI';
 
 // Telas Escolas
 import TelaEscolas from '../screens/admin/TelaEscolas';
@@ -181,6 +182,13 @@ export default function AppNavigator({
 <Stack.Screen
   name="DetalhePedidoEscolaDI"
   component={DetalhePedidoEscolaDI}
+  options={{ headerShown: false }}
+/>
+
+{/* Escolas em análise criadas pelo GUE (User Story #162) */}
+<Stack.Screen
+  name="EscolasEmAnaliseDI"
+  component={EscolasEmAnaliseDI}
   options={{ headerShown: false }}
 />
 

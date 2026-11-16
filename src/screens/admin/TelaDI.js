@@ -45,8 +45,14 @@ const atalhos = [
   {
     id: 'escolas',
     titulo: 'Escolas em análise',
-    descricao: 'Acompanhe solicitações das unidades',
+    descricao: 'Projetos de escolas criadas pelo G.U.E',
     icone: '▣',
+  },
+  {
+    id: 'pedidos',
+    titulo: 'Pedidos de escolas',
+    descricao: 'Portarias encaminhadas pelo D.I.',
+    icone: '🏛',
   },
   {
     id: 'mudancas',
@@ -111,8 +117,14 @@ export default function TelaDI({ route, navigation }) {
               pressed && styles.cardPressionado,
             ]}
             onPress={() => {
-  // Abre a lista de pedidos de escolas quando o atalho for selecionado.
+  // US #162: Abre a lista de projetos de escolas criadas pelo GUE em análise
   if (atalho.id === 'escolas') {
+    navigation.navigate('EscolasEmAnaliseDI');
+    return;
+  }
+
+  // Abre a lista de pedidos de escolas quando o atalho for selecionado.
+  if (atalho.id === 'pedidos') {
     navigation.navigate('PedidosEscolasDI');
     return;
   }

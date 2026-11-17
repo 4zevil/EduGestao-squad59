@@ -329,14 +329,40 @@ export default function DetalhePortariaDI({ navigation, route }) {
                 Número da portaria
               </Text>
 
+              
               <TextInput
                 accessibilityLabel="Número da portaria"
                 style={styles.campo}
                 value={numero}
-                onChangeText={setNumero}
+                onChangeText={(novoNumero) => {
+                  const numeroAnterior = numero.trim();
+                  const numeroAtual = novoNumero.trim();
+              
+                  setNumero(novoNumero);
+              
+                  setTexto((textoAnterior) => {
+                    const linhas = textoAnterior.split('\n');
+                    const primeiraLinha = linhas[0] || '';
+              
+                    const linhaEsperada = numeroAnterior
+                      ? `PORTARIA Nº ${numeroAnterior}`
+                      : 'PORTARIA Nº ____/2026';
+              
+                    if (primeiraLinha === linhaEsperada) {
+                      linhas[0] = numeroAtual
+                        ? `PORTARIA Nº ${numeroAtual}`
+                        : 'PORTARIA Nº ____/2026';
+              
+                      return linhas.join('\n');
+                    }
+              
+                    return textoAnterior;
+                  });
+                }}
                 placeholder="Ex.: DI-102/2026"
                 placeholderTextColor="#9AA8B9"
               />
+
 
               <Text style={styles.rotuloCampo}>
                 Data de emissão

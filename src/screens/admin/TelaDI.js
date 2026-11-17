@@ -110,16 +110,19 @@ export default function TelaDI({ route, navigation }) {
               styles.cardAtalho,
               pressed && styles.cardPressionado,
             ]}
-            onPress={() => {
-  // Abre a lista de pedidos de escolas quando o atalho for selecionado.
+           
+onPress={() => {
   if (atalho.id === 'escolas') {
     navigation.navigate('PedidosEscolasDI');
     return;
   }
-
-  // Mantém os demais atalhos direcionados à tela provisória.
+  if (atalho.id === 'portarias') {
+    navigation.navigate('PortariasDI');
+    return;
+  }
   abrirArea();
 }}
+
           >
             <View style={styles.iconeAtalho}>
               <Text style={styles.textoIcone}>

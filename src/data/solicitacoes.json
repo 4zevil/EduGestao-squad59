@@ -1,1 +1,12 @@
-[]
+[
+  {
+    "id": "SOL001",
+    "professorId": "PROF123",
+    "tipo": "reposicao",
+    "aulaId": "AUL001",
+    "novaData": "15/11/2026",
+    "novoHorario": "15:30",
+    "motivo": "Sla",
+    "status": "pendente"
+  }
+]

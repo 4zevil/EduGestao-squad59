@@ -29,7 +29,8 @@ import TelaEmentas from '../screens/professor/TelaEmentas';
 import CalendarioProfessor from '../screens/professor/CalendarioProfessor';
 import Placeholder from '../screens/Placeholder';
 import DiariosEletronicos from '../screens/professor/DiariosEletronicos';
-
+import SolicitacoesProfessor from '../screens/professor/SolicitacoesProfessor';
+import NovaSolicitacao from '../screens/professor/NovaSolicitacao';
 import DiarioConsultado from '../screens/professor/DiarioConsultado';
 import DetalheDiarioConsultado from '../screens/professor/DetalheDiarioConsultado';
 import PlaceholderNovoDiario from '../screens/professor/PlaceholderNovoDiario';
@@ -119,6 +120,32 @@ export default function AppNavigator({
               <CalendarioProfessor
                 {...props}
                 professorId={professorLogado.codigo}
+              />
+            )}
+          </Stack.Screen>
+
+                    {/* Solicitações do professor. */}
+          <Stack.Screen
+            name="Solicitacoes"
+            options={{ title: 'Solicitações' }}
+          >
+            {(props) => (
+              <SolicitacoesProfessor
+                {...props}
+                professor={professorLogado}
+              />
+            )}
+          </Stack.Screen>
+
+          {/* Cadastro de nova solicitação. */}
+          <Stack.Screen
+            name="NovaSolicitacao"
+            options={{ title: 'Nova solicitação' }}
+          >
+            {(props) => (
+              <NovaSolicitacao
+                {...props}
+                professor={professorLogado}
               />
             )}
           </Stack.Screen>

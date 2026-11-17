@@ -170,7 +170,7 @@ const isTabletOrDesktop = width >= breakpoints.tablet;
     { titulo: 'Ementas', rota: 'ListaEmentas' },
 
     { titulo: 'Diário', rota: 'Diario' },
-    { titulo: 'Solicitações', rota: 'EmConstrucao' },
+    { titulo: 'Solicitações', rota: 'Solicitacoes' },
     { titulo: 'Avisos', rota: 'EmConstrucao' },
   ];
 

@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import {
   Alert,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -18,6 +19,13 @@ import pedidosPrefeitura from '../../data/pedidosPrefeituraDI.json';
 // Rascunhos temporários, mantidos durante a execução do aplicativo.
 // Não são gravados permanentemente no JSON.
 const rascunhos = {};
+function mostrarMensagem(titulo, mensagem) {
+  if (Platform.OS === 'web') {
+    window.alert(`${titulo}\n\n${mensagem}`);
+  } else {
+    Alert.alert(titulo, mensagem);
+  }
+}
 
 function formatarData(data) {
   if (!data) return 'Não informada';
@@ -100,7 +108,7 @@ export default function DetalhePortariaDI({ navigation, route }) {
 
   function salvarRascunho() {
     if (!numero.trim()) {
-      Alert.alert(
+      mostrarMensagem(
         'Campo obrigatório',
         'Informe o número da portaria.'
       );
@@ -108,7 +116,7 @@ export default function DetalhePortariaDI({ navigation, route }) {
     }
 
     if (!/^\d{4}-\d{2}-\d{2}$/.test(data.trim())) {
-      Alert.alert(
+     mostrarMensagem(
         'Data inválida',
         'Informe a data no formato AAAA-MM-DD.'
       );
@@ -121,7 +129,7 @@ export default function DetalhePortariaDI({ navigation, route }) {
       Number.isNaN(dataInformada.getTime()) ||
       dataInformada.toISOString().slice(0, 10) !== data.trim()
     ) {
-      Alert.alert(
+      mostrarMensagem(
         'Data inválida',
         'Informe uma data existente.'
       );
@@ -129,7 +137,7 @@ export default function DetalhePortariaDI({ navigation, route }) {
     }
 
     if (!texto.trim()) {
-      Alert.alert(
+      mostrarMensagem(
         'Campo obrigatório',
         'Escreva o texto da portaria.'
       );
@@ -142,7 +150,7 @@ export default function DetalhePortariaDI({ navigation, route }) {
       texto: texto.trim(),
     };
 
-    Alert.alert(
+    mostrarMensagem(
       'Rascunho guardado',
       'O documento foi guardado temporariamente nesta execução do aplicativo. Ele não foi publicado nem salvo no servidor.'
     );

@@ -1,7 +1,7 @@
 import React, { useCallback, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -264,20 +264,49 @@ export default function DetalhePedidoEscolaDI({ navigation, route }) {
   );
 
   async function decidirPedido(decisao) {
-    if (decisao === 'negado' && !motivo.trim()) {
+    const motivoEnviado = String(motivo ?? '').trim();
+
+    if (decisao === 'negado' && !motivoEnviado) {
       Alert.alert('Motivo obrigatório', 'Escreva o motivo da negação antes de continuar.');
       return;
     }
 
+    if (!pedido?.id || salvando) return;
+
+    Keyboard.dismiss();
+    setSalvando(true);
+
     try {
-      setSalvando(true);
-      const atualizado = await registrarDecisaoPedidoDI(pedidosIniciais, pedido.id, decisao, motivo);
+      const atualizado = await registrarDecisaoPedidoDI(
+        pedidosIniciais,
+        pedido.id,
+        decisao,
+        motivoEnviado
+      );
+
+      if (!atualizado) {
+        throw new Error('O pedido não foi encontrado no armazenamento.');
+      }
+
       const associado = montarPedidosEscolasDI(escolas, [atualizado])[0];
+      if (!associado) {
+        throw new Error('Não foi possível atualizar os dados da escola.');
+      }
+
       setPedido(associado);
       setMotivo('');
-      Alert.alert('Decisão salva', decisao === 'aprovado' ? 'O projeto foi aprovado.' : 'O projeto foi negado e o motivo foi registrado.');
+      Alert.alert(
+        'Decisão salva',
+        decisao === 'aprovado'
+          ? 'O projeto foi aprovado.'
+          : 'O projeto foi negado e o motivo foi registrado.'
+      );
     } catch (erro) {
-      Alert.alert('Não foi possível salvar', erro.message || 'Tente novamente.');
+      console.error('Erro ao registrar decisão do pedido:', erro);
+      Alert.alert(
+        'Não foi possível salvar',
+        erro?.message || 'Verifique o armazenamento do aplicativo e tente novamente.'
+      );
     } finally {
       setSalvando(false);
     }
@@ -357,6 +386,8 @@ export default function DetalhePedidoEscolaDI({ navigation, route }) {
         style={styles.rolagem}
         contentContainerStyle={styles.conteudo}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="always"
+        keyboardDismissMode="none"
       >
         {abaAtiva === 'resumo' && <Resumo pedido={pedido} />}
         {abaAtiva === 'portaria' && <Portaria pedido={pedido} />}
@@ -381,6 +412,8 @@ export default function DetalhePedidoEscolaDI({ navigation, route }) {
               multiline
               textAlignVertical="top"
               editable={!salvando}
+              blurOnSubmit={false}
+              scrollEnabled
             />
             <View style={styles.botoesDecisao}>
               <Pressable
@@ -388,6 +421,7 @@ export default function DetalhePedidoEscolaDI({ navigation, route }) {
                 disabled={salvando}
                 style={[styles.botaoNegar, salvando && styles.botaoDesabilitado]}
                 onPress={() => decidirPedido('negado')}
+                hitSlop={8}
               >
                 <Ionicons name="close-circle-outline" size={18} color="#B42318" />
                 <Text style={styles.textoBotaoNegar}>Negar</Text>
@@ -397,6 +431,7 @@ export default function DetalhePedidoEscolaDI({ navigation, route }) {
                 disabled={salvando}
                 style={[styles.botaoAprovar, salvando && styles.botaoDesabilitado]}
                 onPress={() => decidirPedido('aprovado')}
+                hitSlop={8}
               >
                 <Ionicons name="checkmark-circle-outline" size={18} color="#FFFFFF" />
                 <Text style={styles.textoBotaoAprovar}>{salvando ? 'Salvando...' : 'Aprovar'}</Text>

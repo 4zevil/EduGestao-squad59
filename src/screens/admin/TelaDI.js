@@ -60,6 +60,12 @@ const atalhos = [
     descricao: 'Acesse solicitações de portarias',
     icone: '▥',
   },
+  {
+    id: 'documento',
+    titulo: 'Documento de criação',
+    descricao: 'Solicitação negada: revise e reenvie',
+    icone: '▦',
+  },
 ];
 
 export default function TelaDI({ route, navigation }) {
@@ -114,6 +120,11 @@ export default function TelaDI({ route, navigation }) {
   // Abre a lista de pedidos de escolas quando o atalho for selecionado.
   if (atalho.id === 'escolas') {
     navigation.navigate('PedidosEscolasDI');
+    return;
+  }
+
+  if (atalho.id === 'documento') {
+    navigation.navigate('DocumentoCriacaoEscolaDI');
     return;
   }
 

@@ -35,6 +35,7 @@ import DetalheDiarioConsultado from '../screens/professor/DetalheDiarioConsultad
 import PlaceholderNovoDiario from '../screens/professor/PlaceholderNovoDiario';
 import PedidosEscolasDI from '../screens/admin/PedidosEscolasDI';
 import DetalhePedidoEscolaDI from '../screens/admin/DetalhePedidoEscolaDI';
+import DocumentoCriacaoEscolaDI from '../screens/admin/DocumentoCriacaoEscolaDI';
 
 // Telas Escolas
 import TelaEscolas from '../screens/admin/TelaEscolas';
@@ -181,6 +182,13 @@ export default function AppNavigator({
 <Stack.Screen
   name="DetalhePedidoEscolaDI"
   component={DetalhePedidoEscolaDI}
+  options={{ headerShown: false }}
+/>
+
+{/* Documento de criação de uma nova escola do D.I. */}
+<Stack.Screen
+  name="DocumentoCriacaoEscolaDI"
+  component={DocumentoCriacaoEscolaDI}
   options={{ headerShown: false }}
 />
 

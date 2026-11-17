@@ -1,43 +1,91 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as FileSystem from 'expo-file-system/legacy';
 
-const CHAVE_PEDIDOS_DI = '@edugestao/pedidos-escolas-di-v1';
+const NOME_ARQUIVO = 'pedidosEscolasDI.json';
 
-// O JSON incluído no aplicativo serve como base inicial. As decisões feitas
-// pelo administrador são salvas como JSON no armazenamento local do aparelho.
+const CAMINHO_ARQUIVO = `${FileSystem.documentDirectory}${NOME_ARQUIVO}`;
+
+// Cria o arquivo JSON caso ele ainda não exista.
+async function garantirArquivo(pedidosIniciais = []) {
+  const arquivo = await FileSystem.getInfoAsync(CAMINHO_ARQUIVO);
+
+  if (!arquivo.exists) {
+    await FileSystem.writeAsStringAsync(
+      CAMINHO_ARQUIVO,
+      JSON.stringify(pedidosIniciais, null, 2),
+      { encoding: FileSystem.EncodingType.UTF8 }
+    );
+  }
+}
+
+// Carrega os pedidos salvos no arquivo JSON.
 export async function carregarPedidosDI(pedidosIniciais = []) {
   try {
-    const salvo = await AsyncStorage.getItem(CHAVE_PEDIDOS_DI);
-    if (!salvo) return pedidosIniciais;
+    await garantirArquivo(pedidosIniciais);
 
-    const pedidosSalvos = JSON.parse(salvo);
-    if (!Array.isArray(pedidosSalvos)) return pedidosIniciais;
+    const conteudo = await FileSystem.readAsStringAsync(
+      CAMINHO_ARQUIVO,
+      { encoding: FileSystem.EncodingType.UTF8 }
+    );
 
-    const alteracoes = new Map(pedidosSalvos.map((pedido) => [pedido.id, pedido]));
-    return pedidosIniciais.map((pedido) => alteracoes.get(pedido.id) ?? pedido);
+    const pedidosSalvos = JSON.parse(conteudo);
+
+    if (!Array.isArray(pedidosSalvos)) {
+      return pedidosIniciais;
+    }
+
+    const alteracoes = new Map(
+      pedidosSalvos.map((pedido) => [pedido.id, pedido])
+    );
+
+    return pedidosIniciais.map(
+      (pedido) => alteracoes.get(pedido.id) ?? pedido
+    );
   } catch (erro) {
-    console.warn('Não foi possível carregar os pedidos do D.I.:', erro);
+    console.warn('Erro ao carregar pedidos do D.I.:', erro);
     return pedidosIniciais;
   }
 }
 
-export async function registrarDecisaoPedidoDI(pedidosIniciais, pedidoId, decisao, motivo = '') {
+// Registra a aprovação ou negação no arquivo JSON.
+export async function registrarDecisaoPedidoDI(
+  pedidosIniciais,
+  pedidoId,
+  decisao,
+  motivo = ''
+) {
   if (!['aprovado', 'negado'].includes(decisao)) {
     throw new Error('Decisão inválida.');
   }
 
   const motivoLimpo = String(motivo).trim();
+
   if (decisao === 'negado' && !motivoLimpo) {
     throw new Error('Informe o motivo da negação.');
   }
 
   const pedidosAtuais = await carregarPedidosDI(pedidosIniciais);
-  const existe = pedidosAtuais.some((pedido) => pedido.id === pedidoId);
-  if (!existe) throw new Error('Pedido não encontrado.');
+
+  const existe = pedidosAtuais.some(
+    (pedido) => pedido.id === pedidoId
+  );
+
+  if (!existe) {
+    throw new Error('Pedido não encontrado.');
+  }
 
   const hoje = new Date();
-  const data = [hoje.getFullYear(), String(hoje.getMonth() + 1).padStart(2, '0'), String(hoje.getDate()).padStart(2, '0')].join('-');
+
+  const data = [
+    hoje.getFullYear(),
+    String(hoje.getMonth() + 1).padStart(2, '0'),
+    String(hoje.getDate()).padStart(2, '0')
+  ].join('-');
+
   const atualizados = pedidosAtuais.map((pedido) => {
-    if (pedido.id !== pedidoId) return pedido;
+    if (pedido.id !== pedidoId) {
+      return pedido;
+    }
+
     return {
       ...pedido,
       status: decisao,
@@ -51,6 +99,11 @@ export async function registrarDecisaoPedidoDI(pedidosIniciais, pedidoId, decisa
     };
   });
 
-  await AsyncStorage.setItem(CHAVE_PEDIDOS_DI, JSON.stringify(atualizados));
+  await FileSystem.writeAsStringAsync(
+    CAMINHO_ARQUIVO,
+    JSON.stringify(atualizados, null, 2),
+    { encoding: FileSystem.EncodingType.UTF8 }
+  );
+
   return atualizados.find((pedido) => pedido.id === pedidoId);
 }

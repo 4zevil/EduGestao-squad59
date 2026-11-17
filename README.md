@@ -69,3 +69,31 @@ Após a autenticação, o professor poderá acessar sua área e sair da sessão.
 - `src/utils/` — funções auxiliares e regras de negócio.
 - `src/styles/` — tema visual e estilos compartilhados.
 - `tests/` — testes automatizados.
+
+
+## Criação de novas escolas pelo D.I.
+
+Foram adicionadas duas telas ao painel da Diretoria de Inspeção:
+
+- `NovaEscolaDI`: formulário para abertura de solicitação de criação de uma escola.
+- `SolicitacaoNegadaDI`: formulário equivalente, com o parecer de negativa em destaque e opção de reenviar após correções.
+- `FormularioEscolaDI`: componente compartilhado pelas duas telas, com identificação, endereço, rede de ensino, diretoria regional, turnos, capacidade, séries, disciplinas, professores e observações.
+
+A tela de pedidos existente permite abrir o detalhe de uma solicitação negada e usar **Corrigir dados e reenviar**. O painel do D.I. também oferece atalhos para iniciar uma nova solicitação ou abrir o formulário de revisão.
+
+As novas solicitações são salvas no armazenamento local do dispositivo (`AsyncStorage`, chave `@edugestao/solicitacoes-novas-escolas`). Isso permite demonstrar o fluxo sem alterar os JSONs de pedidos existentes. **O envio ainda não chega a um serviço oficial**: a integração com a API/backend do D.I. deverá ser conectada quando o endpoint estiver disponível. Os registros de demonstração existentes continuam sendo tratados como simulações.
+
+### Branches sugeridas
+
+O ZIP recebido não contém a pasta `.git`, portanto não foi possível preservar o histórico nem criar branches Git reais dentro do repositório original. Depois de extrair o projeto e inicializar/recuperar o repositório Git, use:
+
+```bash
+git switch -c feature/nova-escola-di
+# Desenvolver/validar a tela NovaEscolaDI
+
+git switch main
+git switch -c feature/solicitacao-negada-di
+# Desenvolver/validar a tela SolicitacaoNegadaDI
+```
+
+Os dois componentes já estão implementados e integrados no código entregue; os comandos acima criam branches locais para organizar revisão e commits separados.

@@ -1,11 +1,13 @@
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import escolas from '../../data/escolas.json';
 import pedidosJSON from '../../data/pedidosEscolasDI.json';
+import { carregarPedidosDI, registrarDecisaoPedidoDI } from '../../utils/pedidosEscolasDIStorage';
 import StatusPedidoDI from '../../components/StatusPedidoDI';
 import {
   CATEGORIAS_DI,
@@ -14,7 +16,7 @@ import {
   obterHistoricoPedidoDI,
 } from '../../utils/pedidosEscolasDI';
 
-const pedidos = montarPedidosEscolasDI(escolas, pedidosJSON);
+const pedidosIniciais = pedidosJSON;
 const ABAS = [
   { id: 'resumo', titulo: 'Resumo' },
   { id: 'portaria', titulo: 'Portaria' },
@@ -215,8 +217,81 @@ function Historico({ pedido }) {
 }
 
 export default function DetalhePedidoEscolaDI({ navigation, route }) {
-  const pedido = pedidos.find((item) => item.id === route.params?.pedidoId);
+  const [pedido, setPedido] = useState(null);
   const [abaAtiva, setAbaAtiva] = useState('resumo');
+  const [motivo, setMotivo] = useState('');
+  const [salvando, setSalvando] = useState(false);
+  const [carregandoPedido, setCarregandoPedido] = useState(true);
+  
+  useFocusEffect(
+    useCallback(() => {
+      let ativo = true;
+  
+      async function buscarPedido() {
+        try {
+          setCarregandoPedido(true);
+  
+          const dados = await carregarPedidosDI(pedidosIniciais);
+          const associados = montarPedidosEscolasDI(escolas, dados);
+  
+          if (ativo) {
+            const encontrado = associados.find(
+              (item) => item.id === route.params?.pedidoId
+            );
+  
+            setPedido(encontrado ?? null);
+          }
+        } catch (erro) {
+          console.error('Erro ao carregar pedido:', erro);
+  
+          Alert.alert(
+            'Erro',
+            'Não foi possível carregar os dados da escola.'
+          );
+        } finally {
+          if (ativo) {
+            setCarregandoPedido(false);
+          }
+        }
+      }
+  
+      buscarPedido();
+  
+      return () => {
+        ativo = false;
+      };
+    }, [route.params?.pedidoId]),
+  );
+
+  async function decidirPedido(decisao) {
+    if (decisao === 'negado' && !motivo.trim()) {
+      Alert.alert('Motivo obrigatório', 'Escreva o motivo da negação antes de continuar.');
+      return;
+    }
+
+    try {
+      setSalvando(true);
+      const atualizado = await registrarDecisaoPedidoDI(pedidosIniciais, pedido.id, decisao, motivo);
+      const associado = montarPedidosEscolasDI(escolas, [atualizado])[0];
+      setPedido(associado);
+      setMotivo('');
+      Alert.alert('Decisão salva', decisao === 'aprovado' ? 'O projeto foi aprovado.' : 'O projeto foi negado e o motivo foi registrado.');
+    } catch (erro) {
+      Alert.alert('Não foi possível salvar', erro.message || 'Tente novamente.');
+    } finally {
+      setSalvando(false);
+    }
+  }
+
+  if (carregandoPedido) {
+    return (
+      <SafeAreaView style={styles.tela} edges={['top', 'bottom']}>
+        <View style={styles.conteudoNaoEncontrado}>
+          <Text style={styles.tituloCartao}>Carregando pedido...</Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   if (!pedido) {
     return (
@@ -286,6 +361,49 @@ export default function DetalhePedidoEscolaDI({ navigation, route }) {
         {abaAtiva === 'resumo' && <Resumo pedido={pedido} />}
         {abaAtiva === 'portaria' && <Portaria pedido={pedido} />}
         {abaAtiva === 'historico' && <Historico pedido={pedido} />}
+
+        {['nova', 'pendente'].includes(
+  pedido.status?.toLowerCase()
+) && (
+          <View style={styles.areaDecisao}>
+            <CabecalhoSecao titulo="Resposta do D.I." />
+            <Text style={styles.textoAjudaDecisao}>
+              Aprove o projeto ou negue informando o motivo para a escola realizar os ajustes.
+            </Text>
+            <Text style={styles.rotuloMotivo}>Motivo / observação (obrigatório para negar)</Text>
+            <TextInput
+              accessibilityLabel="Motivo da decisão"
+              style={styles.campoMotivo}
+              value={motivo}
+              onChangeText={setMotivo}
+              placeholder="Descreva o motivo da negação ou uma observação..."
+              placeholderTextColor="#97A4B4"
+              multiline
+              textAlignVertical="top"
+              editable={!salvando}
+            />
+            <View style={styles.botoesDecisao}>
+              <Pressable
+                accessibilityRole="button"
+                disabled={salvando}
+                style={[styles.botaoNegar, salvando && styles.botaoDesabilitado]}
+                onPress={() => decidirPedido('negado')}
+              >
+                <Ionicons name="close-circle-outline" size={18} color="#B42318" />
+                <Text style={styles.textoBotaoNegar}>Negar</Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                disabled={salvando}
+                style={[styles.botaoAprovar, salvando && styles.botaoDesabilitado]}
+                onPress={() => decidirPedido('aprovado')}
+              >
+                <Ionicons name="checkmark-circle-outline" size={18} color="#FFFFFF" />
+                <Text style={styles.textoBotaoAprovar}>{salvando ? 'Salvando...' : 'Aprovar'}</Text>
+              </Pressable>
+            </View>
+          </View>
+        )}
       </ScrollView>
     </SafeAreaView>
   );
@@ -372,4 +490,32 @@ const styles = StyleSheet.create({
   textoAvisoAndamento: { flex: 1, color: '#8D6C25', fontSize: 12.5, lineHeight: 19 },
   conteudoNaoEncontrado: { flex: 1, padding: 24, justifyContent: 'center', alignItems: 'center', gap: 12 },
   textoVoltar: { color: '#2457C5', fontWeight: '800', padding: 12 },
+  areaDecisao: {
+    marginTop: 22,
+    padding: 16,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 15,
+    borderWidth: 1,
+    borderColor: '#E4EAF2',
+  },
+  textoAjudaDecisao: { color: '#60728C', fontSize: 12.5, lineHeight: 19, marginBottom: 14 },
+  rotuloMotivo: { color: '#405570', fontSize: 12, fontWeight: '700', marginBottom: 7 },
+  campoMotivo: {
+    minHeight: 94, borderWidth: 1, borderColor: '#DCE4EE', borderRadius: 11,
+    padding: 12, color: '#263C58', fontSize: 13, backgroundColor: '#FBFCFE',
+  },
+  botoesDecisao: { flexDirection: 'row', gap: 10, marginTop: 13 },
+  botaoNegar: {
+    flex: 1, minHeight: 46, borderRadius: 11, borderWidth: 1,
+    borderColor: '#E9B9B5', backgroundColor: '#FFF5F4',
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7,
+  },
+  textoBotaoNegar: { color: '#B42318', fontSize: 13, fontWeight: '800' },
+  botaoAprovar: {
+    flex: 1, minHeight: 46, borderRadius: 11, backgroundColor: '#19734C',
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7,
+  },
+  textoBotaoAprovar: { color: '#FFFFFF', fontSize: 13, fontWeight: '800' },
+  botaoDesabilitado: { opacity: 0.55 },
+
 });

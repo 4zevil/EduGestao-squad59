@@ -1,0 +1,33 @@
+
+[
+  {
+    "id": "PREF-001",
+    "municipio": "Aracaju",
+    "uf": "SE",
+    "assunto": "Solicitação de criação de escola municipal",
+    "nomeEscolaProposta": "Escola Municipal Nova Esperança",
+    "dataSolicitacao": "2026-11-10",
+    "status": "aguardando_portaria",
+    "textoPrefeitura": "A Prefeitura Municipal de Aracaju solicita à Diretoria de Inspeção a análise e autorização para criação da Escola Municipal Nova Esperança, visando ampliar o atendimento educacional na região."
+  },
+  {
+    "id": "PREF-002",
+    "municipio": "Nossa Senhora do Socorro",
+    "uf": "SE",
+    "assunto": "Solicitação de criação de unidade escolar",
+    "nomeEscolaProposta": "Escola Municipal Caminhos do Saber",
+    "dataSolicitacao": "2026-11-08",
+    "status": "aguardando_portaria",
+    "textoPrefeitura": "A Prefeitura Municipal de Nossa Senhora do Socorro encaminha solicitação de autorização para criação da Escola Municipal Caminhos do Saber, destinada à ampliação da oferta de vagas na rede pública de ensino."
+  },
+  {
+    "id": "PREF-003",
+    "municipio": "São Cristóvão",
+    "uf": "SE",
+    "assunto": "Pedido de autorização para nova escola",
+    "nomeEscolaProposta": "Escola Municipal Futuro Brilhante",
+    "dataSolicitacao": "2026-11-05",
+    "status": "aguardando_portaria",
+    "textoPrefeitura": "A Prefeitura Municipal de São Cristóvão solicita autorização para criação da Escola Municipal Futuro Brilhante, com o objetivo de atender à crescente demanda educacional do município."
+  }
+]

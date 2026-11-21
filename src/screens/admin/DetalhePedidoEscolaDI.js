@@ -222,28 +222,28 @@ export default function DetalhePedidoEscolaDI({ navigation, route }) {
   const [motivo, setMotivo] = useState('');
   const [salvando, setSalvando] = useState(false);
   const [carregandoPedido, setCarregandoPedido] = useState(true);
-  
+
   useFocusEffect(
     useCallback(() => {
       let ativo = true;
-  
+
       async function buscarPedido() {
         try {
           setCarregandoPedido(true);
-  
+
           const dados = await carregarPedidosDI(pedidosIniciais);
           const associados = montarPedidosEscolasDI(escolas, dados);
-  
+
           if (ativo) {
             const encontrado = associados.find(
               (item) => item.id === route.params?.pedidoId
             );
-  
+
             setPedido(encontrado ?? null);
           }
         } catch (erro) {
           console.error('Erro ao carregar pedido:', erro);
-  
+
           Alert.alert(
             'Erro',
             'Não foi possível carregar os dados da escola.'
@@ -254,9 +254,9 @@ export default function DetalhePedidoEscolaDI({ navigation, route }) {
           }
         }
       }
-  
+
       buscarPedido();
-  
+
       return () => {
         ativo = false;
       };

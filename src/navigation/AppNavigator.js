@@ -35,6 +35,7 @@ import DetalheDiarioConsultado from '../screens/professor/DetalheDiarioConsultad
 import PlaceholderNovoDiario from '../screens/professor/PlaceholderNovoDiario';
 import PedidosEscolasDI from '../screens/admin/PedidosEscolasDI';
 import DetalhePedidoEscolaDI from '../screens/admin/DetalhePedidoEscolaDI';
+import EscolasEmAnaliseDI from '../screens/admin/EscolasEmAnaliseDI';
 import DocumentoCriacaoEscolaDI from '../screens/admin/DocumentoCriacaoEscolaDI';
 import PedidosPrefeituraDI from '../screens/admin/PedidosPrefeituraDI';
 import PedidoPrefeituraDI from '../screens/admin/PedidoPrefeituraDI';
@@ -192,10 +193,10 @@ export default function AppNavigator({
   options={{ headerShown: false }}
 />
 
-{/* Documento de criação de uma nova escola do D.I. */}
+{/* Escolas em análise criadas pelo GUE (User Story #162) */}
 <Stack.Screen
-  name="DocumentoCriacaoEscolaDI"
-  component={DocumentoCriacaoEscolaDI}
+  name="EscolasEmAnaliseDI"
+  component={EscolasEmAnaliseDI}
   options={{ headerShown: false }}
 />
 

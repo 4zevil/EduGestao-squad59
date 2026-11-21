@@ -128,6 +128,11 @@ export default function TelaDI({ route, navigation }) {
     return;
   }
 
+  // Abre os pedidos da prefeitura para redação das portarias.
+  if (atalho.id === 'portarias') {
+    navigation.navigate('PedidosPrefeituraDI');
+    return;
+  }
   // Mantém os demais atalhos direcionados à tela provisória.
   abrirArea();
 }}

@@ -122,7 +122,7 @@ export default function TelaDI({ route, navigation }) {
               styles.cardAtalho,
               pressed && styles.cardPressionado,
             ]}
-            onPress={() => {
+onPress={() => {
   // US #162: Abre a lista de projetos de escolas criadas pelo GUE em análise
   if (atalho.id === 'escolas') {
     navigation.navigate('EscolasEmAnaliseDI');
@@ -140,12 +140,12 @@ export default function TelaDI({ route, navigation }) {
     return;
   }
 
-  // Abre os pedidos da prefeitura para redação das portarias.
+  // Abre a lista de pedidos da prefeitura para redação das portarias.
   if (atalho.id === 'portarias') {
-    navigation.navigate('PedidosPrefeituraDI');
+    navigation.navigate('PortariasDI');
     return;
   }
-  // Mantém os demais atalhos direcionados à tela provisória.
+
   abrirArea();
 }}
           >

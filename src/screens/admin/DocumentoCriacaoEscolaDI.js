@@ -75,6 +75,7 @@ const DEPENDENCIAS = [
 ];
 
 const MOTIVO_NEGACAO = 'Projeto não aprovado. É necessário revisar o cronograma e detalhar a distribuição de recursos antes de reenviar.';
+
 function alternar(lista, valor) {
   return lista.includes(valor)
     ? lista.filter((item) => item !== valor)
@@ -140,7 +141,6 @@ export default function DocumentoCriacaoEscolaDI({ navigation }) {
       return;
     }
 
-   
     Alert.alert(
       'Solicitação reenviada',
       'O reenvio é apenas demonstrativo e não altera os pedidos salvos do D.I.',
@@ -193,6 +193,7 @@ export default function DocumentoCriacaoEscolaDI({ navigation }) {
           <Text style={styles.textoNegacao}>{MOTIVO_NEGACAO}</Text>
           <Text style={styles.dataNegacao}>Parecer do D.I. em 05/11/2026 · processo ilustrativo</Text>
         </View>
+
         <Secao titulo="Nome" dica="Selecione o nome da nova escola">
           {NOMES.map((item) => (
             <Opcao

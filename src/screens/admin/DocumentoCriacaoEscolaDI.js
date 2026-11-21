@@ -74,6 +74,7 @@ const DEPENDENCIAS = [
   'Acessibilidade',
 ];
 
+const MOTIVO_NEGACAO = 'Projeto não aprovado. É necessário revisar o cronograma e detalhar a distribuição de recursos antes de reenviar.';
 function alternar(lista, valor) {
   return lista.includes(valor)
     ? lista.filter((item) => item !== valor)
@@ -139,9 +140,10 @@ export default function DocumentoCriacaoEscolaDI({ navigation }) {
       return;
     }
 
+   
     Alert.alert(
-      'Documento enviado',
-      'O envio é apenas demonstrativo e não altera os pedidos salvos do D.I.',
+      'Solicitação reenviada',
+      'O reenvio é apenas demonstrativo e não altera os pedidos salvos do D.I.',
     );
   }
 
@@ -159,7 +161,7 @@ export default function DocumentoCriacaoEscolaDI({ navigation }) {
           <Ionicons name="chevron-back" size={22} color="#456186" />
         </Pressable>
         <View style={styles.cabecalhoTextos}>
-          <Text style={styles.cabecalhoTitulo}>Nova solicitação</Text>
+          <Text style={styles.cabecalhoTitulo}>Solicitação negada</Text>
           <Text style={styles.cabecalhoSubtitulo}>Criação de escola</Text>
         </View>
       </View>
@@ -183,6 +185,14 @@ export default function DocumentoCriacaoEscolaDI({ navigation }) {
           </Text>
         </View>
 
+        <View style={styles.negacao}>
+          <View style={styles.linhaNegacao}>
+            <Ionicons name="alert-circle-outline" size={20} color="#B42318" />
+            <Text style={styles.tituloNegacao}>Motivo da negação</Text>
+          </View>
+          <Text style={styles.textoNegacao}>{MOTIVO_NEGACAO}</Text>
+          <Text style={styles.dataNegacao}>Parecer do D.I. em 05/11/2026 · processo ilustrativo</Text>
+        </View>
         <Secao titulo="Nome" dica="Selecione o nome da nova escola">
           {NOMES.map((item) => (
             <Opcao
@@ -356,6 +366,18 @@ const styles = StyleSheet.create({
   },
   metaDocumento: { color: '#8B9BAD', fontSize: 12, marginTop: 8 },
   textoDocumento: { color: '#50637E', fontSize: 13.5, lineHeight: 21, marginTop: 12 },
+  negacao: {
+    backgroundColor: '#FDE9E7',
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: '#F3C7C3',
+    padding: 16,
+    marginTop: 12,
+  },
+  linhaNegacao: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  tituloNegacao: { color: '#B42318', fontSize: 14, fontWeight: '800' },
+  textoNegacao: { color: '#7A2E28', fontSize: 13.5, lineHeight: 21, marginTop: 10 },
+  dataNegacao: { color: '#A15B55', fontSize: 12, marginTop: 8 },
   secao: { marginTop: 18 },
   tituloSecao: { color: '#293A52', fontSize: 15, fontWeight: '800' },
   dicaSecao: { color: '#8290A2', fontSize: 12, marginTop: 3, marginBottom: 10 },

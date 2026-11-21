@@ -38,7 +38,6 @@ import DetalhePedidoEscolaDI from '../screens/admin/DetalhePedidoEscolaDI';
 import DocumentoCriacaoEscolaDI from '../screens/admin/DocumentoCriacaoEscolaDI';
 import PedidosPrefeituraDI from '../screens/admin/PedidosPrefeituraDI';
 import PedidoPrefeituraDI from '../screens/admin/PedidoPrefeituraDI';
-
 // Telas Escolas
 import TelaEscolas from '../screens/admin/TelaEscolas';
 import TelaEscolaEspecifica from '../screens/admin/TelaEscolasEspecificas';
@@ -186,6 +185,13 @@ export default function AppNavigator({
   component={DetalhePedidoEscolaDI}
   options={{ headerShown: false }}
 />
+{/* Documento de criação de uma nova escola do D.I. */}
+<Stack.Screen
+  name="DocumentoCriacaoEscolaDI"
+  component={DocumentoCriacaoEscolaDI}
+  options={{ headerShown: false }}
+/>
+
 {/* Documento de criação de uma nova escola do D.I. */}
 <Stack.Screen
   name="DocumentoCriacaoEscolaDI"

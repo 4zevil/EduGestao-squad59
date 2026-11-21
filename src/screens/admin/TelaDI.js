@@ -63,7 +63,7 @@ const atalhos = [
   {
     id: 'documento',
     titulo: 'Documento de criação',
-    descricao: 'Preencha os dados de uma nova escola',
+    descricao: 'Solicitação negada: revise e reenvie',
     icone: '▦',
   },
 ];
@@ -133,7 +133,6 @@ export default function TelaDI({ route, navigation }) {
     navigation.navigate('PedidosPrefeituraDI');
     return;
   }
-
   // Mantém os demais atalhos direcionados à tela provisória.
   abrirArea();
 }}

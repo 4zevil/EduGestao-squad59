@@ -1,0 +1,20 @@
+{
+  "departamento": "DI",
+  "etapaAtual": 3,
+  "totalEtapas": 4,
+  "status": "AGUARDANDO_REVISAO",
+  "criadoEm": "2026-11-18T02:24:00.000Z",
+  "dadosPortaria": {
+    "processoRelacionado": "Processo Administrativo 2026/00481",
+    "numero": "184/2026",
+    "orgaoEmissor": "Departamento de Inspeção (DI)",
+    "datas": {
+      "emissao": "29/09/2026",
+      "vigencia": "01/01/2027"
+    },
+    "conteudo": {
+      "ementa": "Autoriza o funcionamento da Escola Municipal Jardim das Flores e dá outras providências.",
+      "textoLegalIntegral": "O DEPARTAMENTO DE INSPEÇÃO, no uso das suas atribuições legais..."
+    }
+  }
+}

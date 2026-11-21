@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import {
@@ -14,6 +15,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import escolas from '../../data/escolas.json';
 import pedidosJSON from '../../data/pedidosEscolasDI.json';
+import { carregarPedidosDI } from '../../utils/pedidosEscolasDIStorage';
 import StatusPedidoDI from '../../components/StatusPedidoDI';
 import {
   CATEGORIAS_DI,
@@ -22,7 +24,7 @@ import {
   montarPedidosEscolasDI,
 } from '../../utils/pedidosEscolasDI';
 
-const pedidos = montarPedidosEscolasDI(escolas, pedidosJSON);
+const pedidosIniciais = montarPedidosEscolasDI(escolas, pedidosJSON);
 
 function CardPedido({ pedido, onAbrir }) {
   const { escola, portaria } = pedido;
@@ -67,6 +69,17 @@ function CardPedido({ pedido, onAbrir }) {
 export default function PedidosEscolasDI({ navigation }) {
   const [pesquisa, setPesquisa] = useState('');
   const [categoriaAtiva, setCategoriaAtiva] = useState('todas');
+  const [pedidos, setPedidos] = useState(pedidosIniciais);
+
+  useFocusEffect(
+    useCallback(() => {
+      let ativo = true;
+      carregarPedidosDI(pedidosJSON).then((dados) => {
+        if (ativo) setPedidos(montarPedidosEscolasDI(escolas, dados));
+      });
+      return () => { ativo = false; };
+    }, []),
+  );
 
   const filtrados = useMemo(
     () => filtrarPedidosEscolasDI(pedidos, pesquisa, categoriaAtiva),
@@ -78,7 +91,7 @@ export default function PedidosEscolasDI({ navigation }) {
       categoria.id,
       pedidos.filter((pedido) => pedido.status === categoria.id).length,
     ])),
-    [],
+    [pedidos],
   );
 
   const filtrosAtivos = pesquisa.trim().length > 0 || categoriaAtiva !== 'todas';

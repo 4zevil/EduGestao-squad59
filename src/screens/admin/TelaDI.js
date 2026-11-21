@@ -66,6 +66,12 @@ const atalhos = [
     descricao: 'Acesse solicitações de portarias',
     icone: '▥',
   },
+  {
+    id: 'documento',
+    titulo: 'Documento de criação',
+    descricao: 'Solicitação negada: revise e reenvie',
+    icone: '▦',
+  },
 ];
 
 export default function TelaDI({ route, navigation }) {
@@ -129,6 +135,16 @@ export default function TelaDI({ route, navigation }) {
     return;
   }
 
+  if (atalho.id === 'documento') {
+    navigation.navigate('DocumentoCriacaoEscolaDI');
+    return;
+  }
+
+  // Abre os pedidos da prefeitura para redação das portarias.
+  if (atalho.id === 'portarias') {
+    navigation.navigate('PedidosPrefeituraDI');
+    return;
+  }
   // Mantém os demais atalhos direcionados à tela provisória.
   abrirArea();
 }}

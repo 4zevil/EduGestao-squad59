@@ -11,6 +11,7 @@ const path = require('path');
 // Define o caminho do JSON que será atualizado.
 const caminhoDiarios = path.join(__dirname, 'src', 'data', 'diarios.json');
 const caminhoTurmas = path.join(__dirname, 'src', 'data', 'turmas.json');
+const caminhoSolicitacoes = path.join(__dirname, 'src', 'data', 'solicitacoes.json');
 const caminhoPortarias = path.join(__dirname,'src','data','portarias.json');
 
 // Define a porta utilizada pelo servidor.
@@ -70,6 +71,19 @@ if (tokenRecebido !== `Bearer ${TOKEN_API}`) {
       return res.end(JSON.stringify({ erro: 'Não foi possível ler os diários.' }));
     }
   }
+
+  // Disponibiliza a rota de consulta das solicitações.
+if (req.url === '/solicitacoes' && req.method === 'GET') {
+  try {
+    const conteudo = await fs.promises.readFile(caminhoSolicitacoes, 'utf8');
+
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    return res.end(conteudo);
+  } catch (erro) {
+    res.writeHead(500, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify({ erro: 'Não foi possível ler as solicitações.' }));
+  }
+}
 
   // Disponibiliza a rota de atualização das turmas.
   if (req.url === "/turmas" && req.method === "PUT") {
@@ -144,6 +158,38 @@ if (tokenRecebido !== `Bearer ${TOKEN_API}`) {
     }
   }
 
+  // Disponibiliza a rota de atualização das solicitações.
+if (req.url === '/solicitacoes' && req.method === 'PUT') {
+  try {
+    let corpo = '';
+
+    for await (const parte of req) {
+      corpo += parte;
+    }
+
+    const solicitacoesRecebidas = JSON.parse(corpo);
+
+    if (!Array.isArray(solicitacoesRecebidas)) {
+      res.writeHead(400, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify({ erro: 'Os dados devem ser uma lista.' }));
+    }
+
+    await fs.promises.writeFile(
+      caminhoSolicitacoes,
+      JSON.stringify(solicitacoesRecebidas, null, 2),
+      'utf8'
+    );
+
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify({
+      mensagem: 'Solicitações atualizadas com sucesso.',
+      total: solicitacoesRecebidas.length
+    }));
+  } catch (erro) {
+    res.writeHead(500, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify({ erro: 'Não foi possível atualizar as solicitações.' }));
+  }
+}
       // Recebe e salva uma nova portaria.
   if (req.url === '/portarias' && req.method === 'POST') {
     try {

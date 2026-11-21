@@ -45,8 +45,14 @@ const atalhos = [
   {
     id: 'escolas',
     titulo: 'Escolas em análise',
-    descricao: 'Acompanhe solicitações das unidades',
+    descricao: 'Projetos de escolas criadas pelo G.U.E',
     icone: '▣',
+  },
+  {
+    id: 'pedidos',
+    titulo: 'Pedidos de escolas',
+    descricao: 'Portarias encaminhadas pelo D.I.',
+    icone: '🏛',
   },
   {
     id: 'mudancas',
@@ -59,6 +65,12 @@ const atalhos = [
     titulo: 'Portarias',
     descricao: 'Acesse solicitações de portarias',
     icone: '▥',
+  },
+  {
+    id: 'documento',
+    titulo: 'Documento de criação',
+    descricao: 'Solicitação negada: revise e reenvie',
+    icone: '▦',
   },
 ];
 
@@ -110,14 +122,30 @@ export default function TelaDI({ route, navigation }) {
               styles.cardAtalho,
               pressed && styles.cardPressionado,
             ]}
-            onPress={() => {
-  // Abre a lista de pedidos de escolas quando o atalho for selecionado.
+onPress={() => {
+  // US #162: Abre a lista de projetos de escolas criadas pelo GUE em análise
   if (atalho.id === 'escolas') {
+    navigation.navigate('EscolasEmAnaliseDI');
+    return;
+  }
+
+  // Abre a lista de pedidos de escolas quando o atalho for selecionado.
+  if (atalho.id === 'pedidos') {
     navigation.navigate('PedidosEscolasDI');
     return;
   }
 
-  // Mantém os demais atalhos direcionados à tela provisória.
+  if (atalho.id === 'documento') {
+    navigation.navigate('DocumentoCriacaoEscolaDI');
+    return;
+  }
+
+  // Abre a lista de pedidos da prefeitura para redação das portarias.
+  if (atalho.id === 'portarias') {
+    navigation.navigate('PortariasDI');
+    return;
+  }
+
   abrirArea();
 }}
           >

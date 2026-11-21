@@ -1,3 +1,5 @@
+// Carrega as variáveis do arquivo .env
+require('dotenv').config();
 
 // Importa o módulo HTTP nativo do Node.js para criar o servidor.
 const http = require('http');
@@ -10,6 +12,8 @@ const path = require('path');
 const caminhoDiarios = path.join(__dirname, 'src', 'data', 'diarios.json');
 const caminhoTurmas = path.join(__dirname, 'src', 'data', 'turmas.json');
 const caminhoSolicitacoes = path.join(__dirname, 'src', 'data', 'solicitacoes.json');
+const caminhoPortarias = path.join(__dirname,'src','data','portarias.json');
+
 // Define a porta utilizada pelo servidor.
 const PORTA = 3001;
 // Recupera o token configurado no ambiente local.
@@ -25,7 +29,7 @@ if (!TOKEN_API) {
 const servidor = http.createServer(async (req, res) => {
   // Permite que o aplicativo faça requisições ao servidor.
   res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, PUT, OPTIONS');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, PUT, POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
 
   // Responde às verificações de comunicação do navegador.
@@ -186,6 +190,68 @@ if (req.url === '/solicitacoes' && req.method === 'PUT') {
     return res.end(JSON.stringify({ erro: 'Não foi possível atualizar as solicitações.' }));
   }
 }
+      // Recebe e salva uma nova portaria.
+  if (req.url === '/portarias' && req.method === 'POST') {
+    try {
+      let corpo = '';
+
+    // Recebe os dados enviados pelo aplicativo.
+      for await (const parte of req) {
+        corpo += parte;
+      }
+
+    // Converte os dados recebidos em objeto JavaScript.
+      const novaPortaria = JSON.parse(corpo);
+
+    // Verifica se o documento foi preenchido.
+      if (!novaPortaria.documento || !novaPortaria.documento.trim()) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({
+          erro: 'O documento da portaria é obrigatório.'
+        }));
+      }
+
+    // Lê as portarias já cadastradas.
+      const conteudo = await fs.promises.readFile(
+        caminhoPortarias,
+        'utf8'
+      );
+
+      const portarias = JSON.parse(conteudo);
+
+    // Verifica se o arquivo contém uma lista.
+      if (!Array.isArray(portarias)) {
+        res.writeHead(500, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({
+          erro: 'O arquivo de portarias possui formato inválido.'
+        }));
+      }
+
+    // Adiciona a nova portaria à lista.
+      portarias.push(novaPortaria);
+
+    // Salva a lista atualizada no arquivo JSON.
+      await fs.promises.writeFile(
+        caminhoPortarias,
+        JSON.stringify(portarias, null, 2),
+        'utf8'
+      );
+
+      res.writeHead(201, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify({
+        mensagem: 'Portaria salva com sucesso!',
+        portaria: novaPortaria
+      }));
+
+    } catch (erro) {
+      console.error('Erro ao salvar portaria:', erro);
+
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify({
+        erro: 'Não foi possível salvar a portaria.'
+      }));
+    }
+  }
 
   // Informa quando uma rota não existe.
   res.writeHead(404, { 'Content-Type': 'application/json' });

@@ -35,7 +35,9 @@ import DetalheDiarioConsultado from '../screens/professor/DetalheDiarioConsultad
 import PlaceholderNovoDiario from '../screens/professor/PlaceholderNovoDiario';
 import PedidosEscolasDI from '../screens/admin/PedidosEscolasDI';
 import DetalhePedidoEscolaDI from '../screens/admin/DetalhePedidoEscolaDI';
-
+import DocumentoCriacaoEscolaDI from '../screens/admin/DocumentoCriacaoEscolaDI';
+import PedidosPrefeituraDI from '../screens/admin/PedidosPrefeituraDI';
+import PedidoPrefeituraDI from '../screens/admin/PedidoPrefeituraDI';
 // Telas Escolas
 import TelaEscolas from '../screens/admin/TelaEscolas';
 import TelaEscolaEspecifica from '../screens/admin/TelaEscolasEspecificas';
@@ -183,7 +185,33 @@ export default function AppNavigator({
   component={DetalhePedidoEscolaDI}
   options={{ headerShown: false }}
 />
+{/* Documento de criação de uma nova escola do D.I. */}
+<Stack.Screen
+  name="DocumentoCriacaoEscolaDI"
+  component={DocumentoCriacaoEscolaDI}
+  options={{ headerShown: false }}
+/>
 
+{/* Documento de criação de uma nova escola do D.I. */}
+<Stack.Screen
+  name="DocumentoCriacaoEscolaDI"
+  component={DocumentoCriacaoEscolaDI}
+  options={{ headerShown: false }}
+/>
+
+{/* Pedidos de criação de escolas enviados pela prefeitura. */}
+<Stack.Screen
+  name="PedidosPrefeituraDI"
+  component={PedidosPrefeituraDI}
+  options={{ headerShown: false }}
+/>
+
+{/* Tela provisória que mostra o pedido da prefeitura selecionado. */}
+<Stack.Screen
+  name="PedidoPrefeituraDI"
+  component={PedidoPrefeituraDI}
+  options={{ headerShown: false }}
+/>
           <Stack.Screen
             name="GUE"
             component={TelaAdministrativa}

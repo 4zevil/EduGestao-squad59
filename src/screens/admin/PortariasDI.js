@@ -1,5 +1,4 @@
-
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import {
@@ -11,47 +10,62 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useFocusEffect } from '@react-navigation/native';
 
-import pedidosPrefeitura from '../../data/pedidosPrefeituraDI.json';
-
-function formatarData(data) {
-  if (!data) return 'Não informada';
-
-  const partes = data.split('-');
-
-  if (partes.length !== 3) return data;
-
-  return `${partes[2]}/${partes[1]}/${partes[0]}`;
-}
+import pedidosPrefeituraInicial from '../../data/pedidosPrefeituraDI.json';
+import { carregarPedidosPrefeitura, carregarPortarias } from '../../utils/portariasStorage';
+import { filtrarPedidosPrefeituraDI, formatarDataPrefeituraDI, ordenarPedidosPrefeituraDI } from '../../utils/pedidosPrefeituraDI';
 
 export default function PortariasDI({ navigation }) {
   const [pesquisa, setPesquisa] = useState('');
+  const [pedidos, setPedidos] = useState(pedidosPrefeituraInicial);
+  const [portarias, setPortarias] = useState([]);
+  const [carregando, setCarregando] = useState(true);
+
+  // Recarrega sempre que a tela ganha foco
+  useFocusEffect(
+    useCallback(() => {
+      let ativo = true;
+
+      async function carregar() {
+        try {
+          setCarregando(true);
+          const [listaPedidos, listaPortarias] = await Promise.all([
+            carregarPedidosPrefeitura(),
+            carregarPortarias(),
+          ]);
+
+          if (ativo) {
+            setPedidos(Array.isArray(listaPedidos) && listaPedidos.length > 0 ? listaPedidos : pedidosPrefeituraInicial);
+            setPortarias(Array.isArray(listaPortarias) ? listaPortarias : []);
+          }
+        } catch (e) {
+          console.warn('Erro ao carregar dados em PortariasDI:', e.message);
+        } finally {
+          if (ativo) setCarregando(false);
+        }
+      }
+
+      carregar();
+      return () => { ativo = false; };
+    }, [])
+  );
+
+  // Mapa de portaria emitida por id do pedido da prefeitura
+  const mapaPortariasPorPedido = useMemo(() => {
+    const mapa = {};
+    for (const portaria of portarias) {
+      if (portaria.pedidoPrefeituraId) {
+        mapa[portaria.pedidoPrefeituraId] = portaria;
+      }
+    }
+    return mapa;
+  }, [portarias]);
 
   const pedidosFiltrados = useMemo(() => {
-    const termo = pesquisa.trim().toLowerCase();
-
-    const pedidos = [...pedidosPrefeitura].sort((a, b) =>
-      b.dataSolicitacao.localeCompare(a.dataSolicitacao)
-    );
-
-    if (!termo) return pedidos;
-
-    return pedidos.filter((pedido) => {
-      const conteudo = [
-        pedido.id,
-        pedido.municipio,
-        pedido.uf,
-        pedido.assunto,
-        pedido.nomeEscolaProposta,
-        pedido.textoPrefeitura,
-      ]
-        .filter(Boolean)
-        .join(' ')
-        .toLowerCase();
-
-      return conteudo.includes(termo);
-    });
-  }, [pesquisa]);
+    const ordenados = ordenarPedidosPrefeituraDI(pedidos);
+    return filtrarPedidosPrefeituraDI(ordenados, pesquisa);
+  }, [pedidos, pesquisa]);
 
   function abrirPedido(pedido) {
     navigation.navigate('DetalhePortariaDI', {
@@ -60,6 +74,9 @@ export default function PortariasDI({ navigation }) {
   }
 
   function renderizarPedido({ item }) {
+    const portariaEmitida = mapaPortariasPorPedido[item.id] || item.portariaEmitida;
+    const jaEmitida = Boolean(portariaEmitida || item.status === 'portaria_emitida');
+
     return (
       <Pressable
         accessibilityRole="button"
@@ -71,16 +88,25 @@ export default function PortariasDI({ navigation }) {
         ]}
       >
         <View style={styles.cardCabecalho}>
-          <View style={styles.iconeCard}>
+          <View style={[styles.iconeCard, jaEmitida && styles.iconeCardEmitida]}>
             <Ionicons
-              name="document-text-outline"
+              name={jaEmitida ? 'shield-checkmark' : 'document-text-outline'}
               size={23}
-              color="#5877A5"
+              color={jaEmitida ? '#166534' : '#5877A5'}
             />
           </View>
 
           <View style={styles.cardIdentificacao}>
-            <Text style={styles.codigo}>{item.id}</Text>
+            <View style={styles.linhaCodigo}>
+              <Text style={styles.codigo}>{item.id}</Text>
+              {jaEmitida && (
+                <View style={styles.miniBadge}>
+                  <Text style={styles.miniBadgeTexto}>
+                    {portariaEmitida?.numero || 'Portaria Emitida'}
+                  </Text>
+                </View>
+              )}
+            </View>
             <Text style={styles.nomeEscola}>
               {item.nomeEscolaProposta}
             </Text>
@@ -107,19 +133,19 @@ export default function PortariasDI({ navigation }) {
         </View>
 
         <View style={styles.cardRodape}>
-          <View style={styles.status}>
+          <View style={[styles.status, jaEmitida ? styles.statusAprovada : styles.statusPendente]}>
             <Ionicons
-              name="time-outline"
+              name={jaEmitida ? 'checkmark-circle-outline' : 'time-outline'}
               size={14}
-              color="#9B7520"
+              color={jaEmitida ? '#166534' : '#9B7520'}
             />
-            <Text style={styles.statusTexto}>
-              Aguardando portaria
+            <Text style={[styles.statusTexto, jaEmitida ? styles.statusTextoAprovada : styles.statusTextoPendente]}>
+              {jaEmitida ? `Portaria ${portariaEmitida?.numero || ''} salva` : 'Aguardando portaria'}
             </Text>
           </View>
 
           <Text style={styles.data}>
-            {formatarData(item.dataSolicitacao)}
+            {formatarDataPrefeituraDI(item.dataSolicitacao)}
           </Text>
         </View>
       </Pressable>
@@ -135,9 +161,10 @@ export default function PortariasDI({ navigation }) {
 
       <View style={styles.cabecalho}>
         <View style={styles.cabecalhoTextos}>
+          <Text style={styles.identificacao}>DIRETORIA DE INSPEÇÃO · D.I.</Text>
           <Text style={styles.titulo}>Portarias</Text>
           <Text style={styles.subtitulo}>
-            Solicitações recebidas das prefeituras
+            Emissão de atos normativos para criação de novas escolas
           </Text>
         </View>
 
@@ -158,14 +185,14 @@ export default function PortariasDI({ navigation }) {
       <View style={styles.pesquisa}>
         <Ionicons
           name="search-outline"
-          size={21}
+          size={20}
           color="#8998A9"
         />
 
         <TextInput
           style={styles.campoPesquisa}
           accessibilityLabel="Pesquisar pedidos da prefeitura"
-          placeholder="Pesquisar escola, município ou pedido"
+          placeholder="Pesquisar escola, município ou processo..."
           placeholderTextColor="#97A2B1"
           value={pesquisa}
           onChangeText={setPesquisa}
@@ -193,12 +220,12 @@ export default function PortariasDI({ navigation }) {
         <Text style={styles.contagem}>
           {pedidosFiltrados.length}{' '}
           {pedidosFiltrados.length === 1
-            ? 'pedido encontrado'
-            : 'pedidos encontrados'}
+            ? 'solicitação encontrada'
+            : 'solicitações encontradas'}
         </Text>
 
         <Text style={styles.ordenacao}>
-          Mais recentes primeiro
+          {portarias.length} {portarias.length === 1 ? 'portaria emitida' : 'portarias emitidas'}
         </Text>
       </View>
 
@@ -243,8 +270,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 20,
-    paddingTop: 15,
-    paddingBottom: 19,
+    paddingTop: 14,
+    paddingBottom: 16,
+    backgroundColor: '#FFFFFF',
+    borderBottomWidth: 1,
+    borderBottomColor: '#E2E8F0',
   },
 
   cabecalhoTextos: {
@@ -252,36 +282,45 @@ const styles = StyleSheet.create({
     paddingRight: 12,
   },
 
+  identificacao: {
+    fontSize: 10,
+    fontWeight: '800',
+    color: '#2457C5',
+    letterSpacing: 1.2,
+    marginBottom: 2,
+  },
+
   titulo: {
-    fontSize: 25,
+    fontSize: 24,
     fontWeight: '800',
     color: '#1A2B43',
   },
 
   subtitulo: {
-    fontSize: 13,
+    fontSize: 12,
     color: '#8290A2',
-    marginTop: 4,
+    marginTop: 2,
   },
 
   botaoVoltar: {
-    width: 41,
-    height: 41,
-    borderRadius: 13,
+    width: 40,
+    height: 40,
+    borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E9EEF5',
-    backgroundColor: '#FFFFFF',
+    borderColor: '#E2E8F0',
+    backgroundColor: '#F8FAFC',
     alignItems: 'center',
     justifyContent: 'center',
   },
 
   pesquisa: {
-    height: 51,
-    borderRadius: 14,
+    height: 48,
+    borderRadius: 12,
     borderWidth: 1,
     borderColor: '#DEE6F0',
     backgroundColor: '#FFFFFF',
     marginHorizontal: 20,
+    marginTop: 14,
     paddingHorizontal: 14,
     flexDirection: 'row',
     alignItems: 'center',
@@ -291,14 +330,14 @@ const styles = StyleSheet.create({
   campoPesquisa: {
     flex: 1,
     height: '100%',
-    fontSize: 14,
+    fontSize: 13,
     color: '#1C304A',
   },
 
   resumo: {
     paddingHorizontal: 20,
-    paddingTop: 20,
-    paddingBottom: 12,
+    paddingTop: 16,
+    paddingBottom: 10,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -307,13 +346,14 @@ const styles = StyleSheet.create({
 
   contagem: {
     color: '#4C607B',
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: '700',
   },
 
   ordenacao: {
-    color: '#96A2B2',
+    color: '#166534',
     fontSize: 11,
+    fontWeight: '700',
   },
 
   lista: {
@@ -330,7 +370,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
     borderColor: '#E3E9F1',
-    borderRadius: 16,
+    borderRadius: 14,
     padding: 15,
     marginBottom: 11,
     elevation: 1,
@@ -347,23 +387,46 @@ const styles = StyleSheet.create({
   },
 
   iconeCard: {
-    width: 48,
-    height: 48,
-    borderRadius: 13,
+    width: 44,
+    height: 44,
+    borderRadius: 12,
     backgroundColor: '#EEF3FC',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+
+  iconeCardEmitida: {
+    backgroundColor: '#DCFCE7',
   },
 
   cardIdentificacao: {
     flex: 1,
   },
 
+  linhaCodigo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginBottom: 4,
+  },
+
   codigo: {
     fontSize: 11,
     color: '#7E90A8',
-    marginBottom: 4,
     fontWeight: '700',
+  },
+
+  miniBadge: {
+    backgroundColor: '#DCFCE7',
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 6,
+  },
+
+  miniBadgeTexto: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: '#166534',
   },
 
   nomeEscola: {
@@ -375,16 +438,16 @@ const styles = StyleSheet.create({
 
   assunto: {
     color: '#50637E',
-    fontSize: 13,
-    marginTop: 12,
-    lineHeight: 19,
+    fontSize: 12,
+    marginTop: 10,
+    lineHeight: 18,
   },
 
   localizacao: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    marginTop: 9,
+    marginTop: 8,
   },
 
   municipio: {
@@ -395,8 +458,8 @@ const styles = StyleSheet.create({
   cardRodape: {
     borderTopWidth: 1,
     borderTopColor: '#F0F3F8',
-    marginTop: 14,
-    paddingTop: 12,
+    marginTop: 12,
+    paddingTop: 10,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -406,16 +469,30 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
+    paddingHorizontal: 9,
+    paddingVertical: 5,
+    borderRadius: 12,
+  },
+
+  statusPendente: {
     backgroundColor: '#FFF3D6',
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 15,
+  },
+
+  statusAprovada: {
+    backgroundColor: '#DCFCE7',
   },
 
   statusTexto: {
     fontSize: 11,
-    color: '#9B7520',
     fontWeight: '700',
+  },
+
+  statusTextoPendente: {
+    color: '#9B7520',
+  },
+
+  statusTextoAprovada: {
+    color: '#166534',
   },
 
   data: {

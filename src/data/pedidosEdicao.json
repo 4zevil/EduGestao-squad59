@@ -1,0 +1,59 @@
+[
+  {
+    "id": "PED-ED-001",
+    "tipo": "alteracao_curricular",
+    "acao": "editar_curriculo",
+    "escolaId": "SE-28017838",
+    "escolaNome": "Centro de Excelência de Educação em Tempo Integral Atheneu Sergipense",
+    "dados": {
+      "series": "Ensino Fundamental II (6º ao 9º ano) e Ensino Médio Integral",
+      "materias": "Língua Portuguesa, Matemática, História, Geografia, Ciências, Robótica e Programação",
+      "ementas": "Inclusão da ementa de Robótica Educacional com foco em pensamento computacional e oficinas práticas no contraturno."
+    },
+    "motivo": "Modernização da matriz curricular com introdução de tecnologia e robótica para o ano letivo de 2027.",
+    "status": "pendente",
+    "dataCriacao": "23/11/2026",
+    "parecer": null,
+    "dataResposta": null
+  },
+  {
+    "id": "PED-ED-002",
+    "tipo": "edicao_turma",
+    "acao": "editar_turma",
+    "escolaId": "SE-28019164",
+    "escolaNome": "Centro de Excelência de Educação em Tempo Integral John Kennedy",
+    "turmaId": "TUR002",
+    "dadosTurma": {
+      "turma": "7º Ano B",
+      "sala": "Sala 04",
+      "alunos": 32,
+      "turno": "Tarde"
+    },
+    "motivo": "Remanejamento de sala para o bloco térreo por motivos de acessibilidade e adequação da capacidade física.",
+    "status": "pendente",
+    "dataCriacao": "23/11/2026",
+    "parecer": null,
+    "dataResposta": null
+  },
+  {
+    "id": "PED-ED-003",
+    "tipo": "criacao_turma",
+    "acao": "criar_turma",
+    "escolaId": "SE-28018451",
+    "escolaNome": "Centro de Excelência de Educação em Tempo Integral Dom Luciano José Cabral Duarte",
+    "turmaId": "TUR-NOVA-9C",
+    "dadosTurma": {
+      "id": "TUR-NOVA-9C",
+      "escolaId": "SE-28018451",
+      "turma": "9º Ano C",
+      "sala": "Sala 12",
+      "alunos": 35,
+      "turno": "Manhã"
+    },
+    "motivo": "Abertura de nova turma matutina devido à alta procura e demanda de matrículas no bairro São José.",
+    "status": "pendente",
+    "dataCriacao": "23/11/2026",
+    "parecer": null,
+    "dataResposta": null
+  }
+]

@@ -12,7 +12,12 @@ const path = require('path');
 const caminhoDiarios = path.join(__dirname, 'src', 'data', 'diarios.json');
 const caminhoTurmas = path.join(__dirname, 'src', 'data', 'turmas.json');
 const caminhoSolicitacoes = path.join(__dirname, 'src', 'data', 'solicitacoes.json');
+const caminhoAulas = path.join(__dirname, 'src', 'data', 'aulas.json');
+const caminhoEscolas = path.join(__dirname, 'src', 'data', 'escolas.json');
 const caminhoPortarias = path.join(__dirname,'src','data','portarias.json');
+const caminhoPedidosPrefeitura = path.join(__dirname, 'src', 'data', 'pedidosPrefeituraDI.json');
+const caminhoPedidosEscolasDI = path.join(__dirname, 'src', 'data', 'pedidosEscolasDI.json');
+const caminhoPedidosEdicao = path.join(__dirname, 'src', 'data', 'pedidosEdicao.json');
 
 // Define a porta utilizada pelo servidor.
 const PORTA = 3001;
@@ -72,6 +77,33 @@ if (tokenRecebido !== `Bearer ${TOKEN_API}`) {
     }
   }
 
+  // Disponibiliza a rota de consulta dos pedidos do D.I.
+  if (req.url === '/pedidosEscolasDI' && req.method === 'GET') {
+    try {
+      const conteudo = await fs.promises.readFile(caminhoPedidosEscolasDI, 'utf8');
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      return res.end(conteudo);
+    } catch (erro) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify({ erro: 'Não foi possível ler os pedidos do D.I.' }));
+    }
+  }
+
+  // Disponibiliza a rota de consulta dos pedidos de edição (escolas, turmas, currículo).
+  if (req.url === '/pedidosEdicao' && req.method === 'GET') {
+    try {
+      if (!fs.existsSync(caminhoPedidosEdicao)) {
+        await fs.promises.writeFile(caminhoPedidosEdicao, '[]', 'utf8');
+      }
+      const conteudo = await fs.promises.readFile(caminhoPedidosEdicao, 'utf8');
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      return res.end(conteudo);
+    } catch (erro) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify({ erro: 'Não foi possível ler os pedidos de edição.' }));
+    }
+  }
+
   // Disponibiliza a rota de consulta das solicitações.
 if (req.url === '/solicitacoes' && req.method === 'GET') {
   try {
@@ -82,6 +114,19 @@ if (req.url === '/solicitacoes' && req.method === 'GET') {
   } catch (erro) {
     res.writeHead(500, { 'Content-Type': 'application/json' });
     return res.end(JSON.stringify({ erro: 'Não foi possível ler as solicitações.' }));
+  }
+}
+
+  // Disponibiliza a rota de consulta das aulas.
+if (req.url === '/aulas' && req.method === 'GET') {
+  try {
+    const conteudo = await fs.promises.readFile(caminhoAulas, 'utf8');
+
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    return res.end(conteudo);
+  } catch (erro) {
+    res.writeHead(500, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify({ erro: 'Não foi possível ler as aulas.' }));
   }
 }
 
@@ -190,36 +235,146 @@ if (req.url === '/solicitacoes' && req.method === 'PUT') {
     return res.end(JSON.stringify({ erro: 'Não foi possível atualizar as solicitações.' }));
   }
 }
-      // Recebe e salva uma nova portaria.
-  if (req.url === '/portarias' && req.method === 'POST') {
+
+  // Disponibiliza a rota de atualização das aulas.
+if (req.url === '/aulas' && req.method === 'PUT') {
+  try {
+    let corpo = '';
+
+    for await (const parte of req) {
+      corpo += parte;
+    }
+
+    const aulasRecebidas = JSON.parse(corpo);
+
+    if (!Array.isArray(aulasRecebidas)) {
+      res.writeHead(400, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify({ erro: 'Os dados devem ser uma lista.' }));
+    }
+
+    await fs.promises.writeFile(
+      caminhoAulas,
+      JSON.stringify(aulasRecebidas, null, 2),
+      'utf8'
+    );
+
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify({
+      mensagem: 'Aulas atualizadas com sucesso.',
+      total: aulasRecebidas.length
+    }));
+  } catch (erro) {
+    res.writeHead(500, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify({ erro: 'Não foi possível atualizar as aulas.' }));
+  }
+}
+
+  // Disponibiliza a rota de atualização dos pedidos do D.I.
+  if (req.url === '/pedidosEscolasDI' && req.method === 'PUT') {
     try {
       let corpo = '';
 
-    // Recebe os dados enviados pelo aplicativo.
       for await (const parte of req) {
         corpo += parte;
       }
 
-    // Converte os dados recebidos em objeto JavaScript.
+      const pedidosRecebidos = JSON.parse(corpo);
+
+      if (!Array.isArray(pedidosRecebidos)) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ erro: 'Os dados devem ser uma lista.' }));
+      }
+
+      await fs.promises.writeFile(
+        caminhoPedidosEscolasDI,
+        JSON.stringify(pedidosRecebidos, null, 2),
+        'utf8'
+      );
+
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify({
+        mensagem: 'Pedidos do D.I. atualizados com sucesso.',
+        total: pedidosRecebidos.length
+      }));
+    } catch (erro) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify({ erro: 'Não foi possível atualizar os pedidos do D.I.' }));
+    }
+  }
+
+  // Disponibiliza a rota de atualização dos pedidos de edição.
+  if (req.url === '/pedidosEdicao' && req.method === 'PUT') {
+    try {
+      let corpo = '';
+
+      for await (const parte of req) {
+        corpo += parte;
+      }
+
+      const pedidosRecebidos = JSON.parse(corpo);
+
+      if (!Array.isArray(pedidosRecebidos)) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ erro: 'Os dados devem ser uma lista.' }));
+      }
+
+      await fs.promises.writeFile(
+        caminhoPedidosEdicao,
+        JSON.stringify(pedidosRecebidos, null, 2),
+        'utf8'
+      );
+
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify({
+        mensagem: 'Pedidos de edição atualizados com sucesso.',
+        total: pedidosRecebidos.length
+      }));
+    } catch (erro) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify({ erro: 'Não foi possível atualizar os pedidos de edição.' }));
+    }
+  }
+
+  // Disponibiliza a rota de consulta das portarias.
+  if (req.url === '/portarias' && req.method === 'GET') {
+    try {
+      if (!fs.existsSync(caminhoPortarias)) {
+        await fs.promises.writeFile(caminhoPortarias, '[]', 'utf8');
+      }
+      const conteudo = await fs.promises.readFile(caminhoPortarias, 'utf8');
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      return res.end(conteudo);
+    } catch (erro) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify({ erro: 'Não foi possível ler as portarias.' }));
+    }
+  }
+
+  // Recebe e salva uma nova portaria.
+  if (req.url === '/portarias' && req.method === 'POST') {
+    try {
+      let corpo = '';
+
+      for await (const parte of req) {
+        corpo += parte;
+      }
+
       const novaPortaria = JSON.parse(corpo);
 
-    // Verifica se o documento foi preenchido.
-      if (!novaPortaria.documento || !novaPortaria.documento.trim()) {
+      if (!novaPortaria.documento && !novaPortaria.texto) {
         res.writeHead(400, { 'Content-Type': 'application/json' });
         return res.end(JSON.stringify({
           erro: 'O documento da portaria é obrigatório.'
         }));
       }
 
-    // Lê as portarias já cadastradas.
-      const conteudo = await fs.promises.readFile(
-        caminhoPortarias,
-        'utf8'
-      );
+      if (!fs.existsSync(caminhoPortarias)) {
+        await fs.promises.writeFile(caminhoPortarias, '[]', 'utf8');
+      }
 
-      const portarias = JSON.parse(conteudo);
+      const conteudo = await fs.promises.readFile(caminhoPortarias, 'utf8');
+      const portarias = JSON.parse(conteudo || '[]');
 
-    // Verifica se o arquivo contém uma lista.
       if (!Array.isArray(portarias)) {
         res.writeHead(500, { 'Content-Type': 'application/json' });
         return res.end(JSON.stringify({
@@ -227,13 +382,15 @@ if (req.url === '/solicitacoes' && req.method === 'PUT') {
         }));
       }
 
-    // Adiciona a nova portaria à lista.
-      portarias.push(novaPortaria);
+      // Evita duplicar se já existir o mesmo número ou id
+      const filtradas = portarias.filter(
+        (p) => p.id !== novaPortaria.id && p.numero !== novaPortaria.numero
+      );
+      filtradas.unshift(novaPortaria);
 
-    // Salva a lista atualizada no arquivo JSON.
       await fs.promises.writeFile(
         caminhoPortarias,
-        JSON.stringify(portarias, null, 2),
+        JSON.stringify(filtradas, null, 2),
         'utf8'
       );
 
@@ -242,14 +399,116 @@ if (req.url === '/solicitacoes' && req.method === 'PUT') {
         mensagem: 'Portaria salva com sucesso!',
         portaria: novaPortaria
       }));
-
     } catch (erro) {
       console.error('Erro ao salvar portaria:', erro);
-
       res.writeHead(500, { 'Content-Type': 'application/json' });
       return res.end(JSON.stringify({
         erro: 'Não foi possível salvar a portaria.'
       }));
+    }
+  }
+
+  // Atualiza a lista completa de portarias.
+  if (req.url === '/portarias' && req.method === 'PUT') {
+    try {
+      let corpo = '';
+      for await (const parte of req) {
+        corpo += parte;
+      }
+      const portariasRecebidas = JSON.parse(corpo);
+      if (!Array.isArray(portariasRecebidas)) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ erro: 'Os dados devem ser uma lista.' }));
+      }
+      await fs.promises.writeFile(
+        caminhoPortarias,
+        JSON.stringify(portariasRecebidas, null, 2),
+        'utf8'
+      );
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify({
+        mensagem: 'Portarias atualizadas com sucesso.',
+        total: portariasRecebidas.length
+      }));
+    } catch (erro) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify({ erro: 'Não foi possível atualizar as portarias.' }));
+    }
+  }
+
+  // Consulta solicitações de prefeituras
+  if (req.url === '/pedidosPrefeitura' && req.method === 'GET') {
+    try {
+      if (!fs.existsSync(caminhoPedidosPrefeitura)) {
+        await fs.promises.writeFile(caminhoPedidosPrefeitura, '[]', 'utf8');
+      }
+      const conteudo = await fs.promises.readFile(caminhoPedidosPrefeitura, 'utf8');
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      return res.end(conteudo);
+    } catch (erro) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify({ erro: 'Não foi possível ler os pedidos da prefeitura.' }));
+    }
+  }
+
+  // Atualiza solicitações de prefeituras
+  if (req.url === '/pedidosPrefeitura' && req.method === 'PUT') {
+    try {
+      let corpo = '';
+      for await (const parte of req) {
+        corpo += parte;
+      }
+      const pedidosRecebidos = JSON.parse(corpo);
+      if (!Array.isArray(pedidosRecebidos)) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ erro: 'Os dados devem ser uma lista.' }));
+      }
+      await fs.promises.writeFile(
+        caminhoPedidosPrefeitura,
+        JSON.stringify(pedidosRecebidos, null, 2),
+        'utf8'
+      );
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify({
+        mensagem: 'Pedidos de prefeitura atualizados com sucesso.',
+        total: pedidosRecebidos.length
+      }));
+    } catch (erro) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify({ erro: 'Não foi possível atualizar os pedidos de prefeitura.' }));
+    }
+  }
+
+  // Disponibiliza a rota de consulta das escolas.
+  if (req.url === '/escolas' && req.method === 'GET') {
+    try {
+      const conteudo = await fs.promises.readFile(caminhoEscolas, 'utf8');
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      return res.end(conteudo);
+    } catch (erro) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify({ erro: 'Não foi possível ler as escolas.' }));
+    }
+  }
+
+  // Disponibiliza a rota de atualização das escolas.
+  if (req.url === '/escolas' && req.method === 'PUT') {
+    try {
+      let corpo = '';
+      for await (const parte of req) {
+        corpo += parte;
+      }
+      const escolasRecebidas = JSON.parse(corpo);
+      if (!Array.isArray(escolasRecebidas)) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ erro: 'Os dados devem ser uma lista.' }));
+      }
+      await fs.promises.writeFile(caminhoEscolas, JSON.stringify(escolasRecebidas, null, 2), 'utf8');
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify({ mensagem: 'Escolas atualizadas com sucesso.', total: escolasRecebidas.length }));
+    } catch (erro) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify({ erro: 'Não foi possível atualizar as escolas.' }));
     }
   }
 

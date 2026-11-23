@@ -39,7 +39,10 @@
     "cidade": "Aracaju",
     "estado": "SE",
     "cep": "49015-180",
-    "fonte": "https://site.seduc.se.gov.br/redeEstadual/Escola.asp?cdestrutura=16&chkAno=2025"
+    "fonte": "https://site.seduc.se.gov.br/redeEstadual/Escola.asp?cdestrutura=16&chkAno=2025",
+    "seriesOfertadas": "Ensino Fundamental II (6º ao 9º ano) e Ensino Médio Integral",
+    "materiasOfertadas": "Língua Portuguesa, Matemática, História, Geografia, Ciências, Robótica e Programação",
+    "ementas": "Inclusão da ementa de Robótica Educacional com foco em pensamento computacional e oficinas práticas no contraturno."
   },
   {
     "id": "SE-28019164",

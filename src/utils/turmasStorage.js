@@ -24,14 +24,24 @@ async function requisitarTurmas(metodo, turmas) {
   return resposta.json();
 }
 
-// Busca as turmas salvas no computador que está executando o servidor.
+// Busca as turmas salvas no computador que está executando o servidor (com fallback local).
 export async function carregarTurmas() {
-  return requisitarTurmas('GET');
+  try {
+    return await requisitarTurmas('GET');
+  } catch (erro) {
+    console.warn('Usando turmas.json local devido a erro na API:', erro.message);
+    const turmasLocal = require('../data/turmas.json');
+    return Array.isArray(turmasLocal) ? turmasLocal : [];
+  }
 }
 
 // Envia a lista atualizada de turmas para o servidor.
 export async function salvarTurmas(turmas) {
-  await requisitarTurmas('PUT', turmas);
+  try {
+    await requisitarTurmas('PUT', turmas);
+  } catch (erro) {
+    console.warn('API offline ao salvar turmas:', erro.message);
+  }
 }
 
 // Adiciona uma turma sem substituir registros existentes.

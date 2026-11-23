@@ -1,150 +1,235 @@
 [
   {
     "id": "PED-DI-001",
-    "simulado": true,
+    "tipo": "projeto_nova_escola",
+    "portariaId": "PED-DI-001",
+    "numeroPortaria": "DI-101/2026",
     "escolaId": "SE-28017838",
-    "status": "nova",
-    "atualizadoEm": "2026-11-09",
+    "escolaNome": "Centro de Excelência de Educação em Tempo Integral Atheneu Sergipense",
+    "dados": {
+      "titulo": "Projeto de Criação de Escola - Portaria DI-101/2026",
+      "municipio": "Aracaju",
+      "bairro": "São José",
+      "series": "Ensino Fundamental II (6º ao 9º ano)",
+      "turmas": [
+        {
+          "id": "1",
+          "nome": "6º Ano A",
+          "sala": "Sala 01",
+          "alunos": "35",
+          "turno": "Manhã"
+        },
+        {
+          "id": "2",
+          "nome": "7º Ano A",
+          "sala": "Sala 02",
+          "alunos": "35",
+          "turno": "Manhã"
+        },
+        {
+          "id": "3",
+          "nome": "8º Ano A",
+          "sala": "Sala 03",
+          "alunos": "30",
+          "turno": "Tarde"
+        }
+      ],
+      "totalTurmas": 3,
+      "totalAlunos": 100,
+      "disciplinas": "Matemática, Língua Portuguesa, História, Geografia"
+    },
+    "motivo": "Atendimento aos termos da Portaria DI-101/2026. Planejamento estrutural de salas, abertura de múltiplas turmas e corpo docente para submissão e homologação pela Diretoria de Inspeção (D.I.).",
+    "status": "pendente",
+    "dataCriacao": "23/11/2026",
+    "atualizadoEm": "2026-11-23",
     "portaria": {
       "numero": "DI-101/2026",
-      "data": "2026-11-09",
+      "data": "2026-11-20",
       "texto": "Portaria de solicitação de projeto escolar para revisão da estrutura pedagógica e do planejamento de turmas. A escola deverá encaminhar sua proposta ao D.I."
     },
-    "projeto": null,
+    "projeto": {
+      "titulo": "Projeto de Criação de Escola - Portaria DI-101/2026",
+      "enviadoEm": "2026-11-23",
+      "resumo": "Atendimento aos termos da Portaria DI-101/2026. Planejamento estrutural de salas, abertura de múltiplas turmas e corpo docente para submissão e homologação pela Diretoria de Inspeção (D.I.).",
+      "totalTurmas": 3,
+      "totalCapacidade": 100,
+      "detalhes": {
+        "nomeEscola": "Centro de Excelência de Educação em Tempo Integral Atheneu Sergipense",
+        "municipio": "Aracaju",
+        "bairro": "São José",
+        "series": "Ensino Fundamental II (6º ao 9º ano)",
+        "turmas": [
+          {
+            "id": "1",
+            "nome": "6º Ano A",
+            "sala": "Sala 01",
+            "alunos": "35",
+            "turno": "Manhã"
+          },
+          {
+            "id": "2",
+            "nome": "7º Ano A",
+            "sala": "Sala 02",
+            "alunos": "35",
+            "turno": "Manhã"
+          },
+          {
+            "id": "3",
+            "nome": "8º Ano A",
+            "sala": "Sala 03",
+            "alunos": "30",
+            "turno": "Tarde"
+          }
+        ],
+        "disciplinas": "Matemática, Língua Portuguesa, História, Geografia"
+      }
+    },
     "parecer": null
   },
   {
     "id": "PED-DI-002",
-    "simulado": true,
+    "tipo": "projeto_nova_escola",
+    "portariaId": "PED-DI-002",
+    "numeroPortaria": "DI-098/2026",
     "escolaId": "SE-28019164",
-    "status": "nova",
-    "atualizadoEm": "2026-11-07",
+    "escolaNome": "Escola Estadual Governador João Alves Filho",
+    "dados": {
+      "titulo": "Projeto Pedagógico e Estrutural - Portaria DI-098/2026",
+      "municipio": "Aracaju",
+      "bairro": "Getúlio Vargas",
+      "series": "Ensino Fundamental (1º ao 5º Ano)",
+      "turmas": [
+        {
+          "id": "1",
+          "nome": "1º Ano A",
+          "sala": "Sala 01",
+          "alunos": "25",
+          "turno": "Manhã"
+        },
+        {
+          "id": "2",
+          "nome": "2º Ano A",
+          "sala": "Sala 02",
+          "alunos": "25",
+          "turno": "Tarde"
+        }
+      ],
+      "totalTurmas": 2,
+      "totalAlunos": 50,
+      "disciplinas": "Língua Portuguesa, Matemática, Ciências, Arte"
+    },
+    "motivo": "Projeto estruturado pelo G.U.E. em cumprimento à Portaria DI-098/2026 para abertura de unidade de anos iniciais.",
+    "status": "pendente",
+    "dataCriacao": "23/11/2026",
+    "atualizadoEm": "2026-11-23",
     "portaria": {
       "numero": "DI-098/2026",
-      "data": "2026-11-07",
-      "texto": "Portaria solicitando a elaboração do projeto de reorganização das salas e adequação do plano de atendimento escolar."
+      "data": "2026-11-18",
+      "texto": "Portaria solicitando a elaboração do projeto de organização das salas e plano de atendimento escolar para criação da unidade."
     },
-    "projeto": null,
+    "projeto": {
+      "titulo": "Projeto Pedagógico e Estrutural - Portaria DI-098/2026",
+      "enviadoEm": "2026-11-23",
+      "resumo": "Projeto estruturado pelo G.U.E. em cumprimento à Portaria DI-098/2026 para abertura de unidade de anos iniciais.",
+      "totalTurmas": 2,
+      "totalCapacidade": 50,
+      "detalhes": {
+        "nomeEscola": "Escola Estadual Governador João Alves Filho",
+        "municipio": "Aracaju",
+        "bairro": "Getúlio Vargas",
+        "series": "Ensino Fundamental (1º ao 5º Ano)",
+        "turmas": [
+          {
+            "id": "1",
+            "nome": "1º Ano A",
+            "sala": "Sala 01",
+            "alunos": "25",
+            "turno": "Manhã"
+          },
+          {
+            "id": "2",
+            "nome": "2º Ano A",
+            "sala": "Sala 02",
+            "alunos": "25",
+            "turno": "Tarde"
+          }
+        ],
+        "disciplinas": "Língua Portuguesa, Matemática, Ciências, Arte"
+      }
+    },
     "parecer": null
   },
   {
     "id": "PED-DI-003",
-    "simulado": true,
+    "tipo": "projeto_nova_escola",
+    "portariaId": "PED-DI-003",
+    "numeroPortaria": "DI-089/2026",
     "escolaId": "SE-28018451",
+    "escolaNome": "Centro Estadual de Ensino Médio Professora Maria Santos",
+    "dados": {
+      "titulo": "Projeto de Criação de Ensino Médio - Portaria DI-089/2026",
+      "municipio": "Aracaju",
+      "bairro": "São José",
+      "series": "Ensino Médio Integral (1ª à 3ª série)",
+      "turmas": [
+        {
+          "id": "1",
+          "nome": "1ª Série A",
+          "sala": "Sala 10",
+          "alunos": "40",
+          "turno": "Integral"
+        },
+        {
+          "id": "2",
+          "nome": "2ª Série A",
+          "sala": "Sala 11",
+          "alunos": "38",
+          "turno": "Integral"
+        }
+      ],
+      "totalTurmas": 2,
+      "totalAlunos": 78,
+      "disciplinas": "Língua Portuguesa, Matemática, Física, Química, Biologia, Filosofia"
+    },
+    "motivo": "Elaboração de plano escolar para atendimento em tempo integral conforme Portaria DI-089/2026.",
     "status": "pendente",
-    "atualizadoEm": "2026-11-06",
+    "dataCriacao": "23/11/2026",
+    "atualizadoEm": "2026-11-23",
     "portaria": {
       "numero": "DI-089/2026",
-      "data": "2026-10-28",
-      "texto": "Portaria requisitando o projeto de ampliação de vagas para o próximo período letivo."
+      "data": "2026-11-15",
+      "texto": "Portaria requisitando projeto de criação de escola de ensino médio com oferta de vagas em tempo integral."
     },
     "projeto": {
-      "titulo": "Ampliação de vagas e distribuição de turmas",
-      "enviadoEm": "2026-11-06",
-      "resumo": "Proposta encaminhada pela escola ao D.I. com planejamento de novas vagas e turmas."
+      "titulo": "Projeto de Criação de Ensino Médio - Portaria DI-089/2026",
+      "enviadoEm": "2026-11-23",
+      "resumo": "Elaboração de plano escolar para atendimento em tempo integral conforme Portaria DI-089/2026.",
+      "totalTurmas": 2,
+      "totalCapacidade": 78,
+      "detalhes": {
+        "nomeEscola": "Centro Estadual de Ensino Médio Professora Maria Santos",
+        "municipio": "Aracaju",
+        "bairro": "São José",
+        "series": "Ensino Médio Integral (1ª à 3ª série)",
+        "turmas": [
+          {
+            "id": "1",
+            "nome": "1ª Série A",
+            "sala": "Sala 10",
+            "alunos": "40",
+            "turno": "Integral"
+          },
+          {
+            "id": "2",
+            "nome": "2ª Série A",
+            "sala": "Sala 11",
+            "alunos": "38",
+            "turno": "Integral"
+          }
+        ],
+        "disciplinas": "Língua Portuguesa, Matemática, Física, Química, Biologia, Filosofia"
+      }
     },
     "parecer": null
-  },
-  {
-    "id": "PED-DI-004",
-    "simulado": true,
-    "escolaId": "SE-28018435",
-    "status": "pendente",
-    "atualizadoEm": "2026-11-03",
-    "portaria": {
-      "numero": "DI-084/2026",
-      "data": "2026-10-22",
-      "texto": "Portaria solicitando revisão do projeto de organização pedagógica da unidade."
-    },
-    "projeto": {
-      "titulo": "Organização pedagógica 2027",
-      "enviadoEm": "2026-11-03",
-      "resumo": "Projeto entregue ao D.I. e aguardando análise e resposta."
-    },
-    "parecer": null
-  },
-  {
-    "id": "PED-DI-005",
-    "simulado": true,
-    "escolaId": "SE-28007166",
-    "status": "aprovado",
-    "atualizadoEm": "2026-11-04",
-    "portaria": {
-      "numero": "DI-074/2026",
-      "data": "2026-10-10",
-      "texto": "Portaria requisitando projeto de adaptação dos espaços pedagógicos."
-    },
-    "projeto": {
-      "titulo": "Adaptação de espaços de aprendizagem",
-      "enviadoEm": "2026-10-27",
-      "resumo": "Plano de adequação dos espaços e distribuição de atividades educativas."
-    },
-    "parecer": {
-      "data": "2026-11-04",
-      "texto": "Projeto aceito pelo D.I. e autorizado para execução conforme o planejamento apresentado."
-    }
-  },
-  {
-    "id": "PED-DI-006",
-    "simulado": true,
-    "escolaId": "SE-28011082",
-    "status": "aprovado",
-    "atualizadoEm": "2026-10-31",
-    "portaria": {
-      "numero": "DI-068/2026",
-      "data": "2026-10-06",
-      "texto": "Portaria solicitando projeto de inclusão de atividades no contraturno."
-    },
-    "projeto": {
-      "titulo": "Atividades complementares no contraturno",
-      "enviadoEm": "2026-10-23",
-      "resumo": "Projeto de oficinas educativas no horário complementar."
-    },
-    "parecer": {
-      "data": "2026-10-31",
-      "texto": "Proposta avaliada e aprovada pelo D.I."
-    }
-  },
-  {
-    "id": "PED-DI-007",
-    "simulado": true,
-    "escolaId": "SE-28021223",
-    "status": "negado",
-    "atualizadoEm": "2026-11-05",
-    "portaria": {
-      "numero": "DI-071/2026",
-      "data": "2026-10-08",
-      "texto": "Portaria solicitando projeto de atualização do planejamento escolar."
-    },
-    "projeto": {
-      "titulo": "Atualização do planejamento escolar",
-      "enviadoEm": "2026-10-30",
-      "resumo": "Revisão de metas, cronograma e uso de recursos pedagógicos."
-    },
-    "parecer": {
-      "data": "2026-11-05",
-      "texto": "Projeto não aprovado. É necessário revisar o cronograma e detalhar a distribuição de recursos antes de reenviar."
-    }
-  },
-  {
-    "id": "PED-DI-008",
-    "simulado": true,
-    "escolaId": "SE-28020871",
-    "status": "negado",
-    "atualizadoEm": "2026-11-02",
-    "portaria": {
-      "numero": "DI-066/2026",
-      "data": "2026-10-03",
-      "texto": "Portaria solicitando projeto para reorganização de espaços de convivência."
-    },
-    "projeto": {
-      "titulo": "Reorganização de espaços de convivência",
-      "enviadoEm": "2026-10-25",
-      "resumo": "Plano de reorganização das áreas comuns da escola."
-    },
-    "parecer": {
-      "data": "2026-11-02",
-      "texto": "Projeto negado pelo D.I. Devolver para edição com adequações de acessibilidade e segurança."
-    }
   }
 ]

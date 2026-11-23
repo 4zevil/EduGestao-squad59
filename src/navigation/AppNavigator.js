@@ -13,6 +13,7 @@ import TelaAdministrativa from '../screens/admin/TelaAdministrativa';
 import TelaDI from '../screens/admin/TelaDI';
 import TelaRecursoAdministrativo from '../screens/admin/TelaRecursoAdministrativo';
 import TelaTurmasGUE from '../screens/admin/TelaTurmasGUE';
+import SolicitacoesAdministrativas from '../screens/admin/SolicitacoesAdministrativas';
 
 // Telas de turmas e alunos.
 import MinhasTurmas from '../screens/professor/MinhasTurmas';
@@ -43,8 +44,11 @@ import DocumentoCriacaoEscolaDI from '../screens/admin/DocumentoCriacaoEscolaDI'
 import PedidosPrefeituraDI from '../screens/admin/PedidosPrefeituraDI';
 import PedidoPrefeituraDI from '../screens/admin/PedidoPrefeituraDI';
 // Telas Escolas
-import TelaEscolas from '../screens/admin/TelaEscolas';
+import EscolasScreen from '../screens/admin/Escolas';
 import TelaEscolaEspecifica from '../screens/admin/TelaEscolasEspecificas';
+import AcompanharSolicitacoesGUE from '../screens/admin/AcompanharSolicitacoesGUE';
+import NovasEscolasPortarias from '../screens/admin/NovasEscolasPortarias';
+import MudancasAcademicasDI from '../screens/admin/MudancasAcademicasDI';
 
 const Stack = createStackNavigator();
 
@@ -240,13 +244,6 @@ export default function AppNavigator({
   options={{ headerShown: false }}
 />
 
-{/* Escolas em análise criadas pelo GUE (User Story #162) */}
-<Stack.Screen
-  name="EscolasEmAnaliseDI"
-  component={EscolasEmAnaliseDI}
-  options={{ headerShown: false }}
-/>
-
 {/* Pedidos de criação de escolas enviados pela prefeitura. */}
 <Stack.Screen
   name="PedidosPrefeituraDI"
@@ -273,28 +270,39 @@ export default function AppNavigator({
           />
 
           <Stack.Screen
-            name="EscolasAdministrativas"
-            component={TelaRecursoAdministrativo}
+            name="Escolas"
+            component={EscolasScreen}
             options={{ title: 'Escolas' }}
           />
 
           <Stack.Screen
             name="SolicitacoesAdministrativas"
-            component={TelaRecursoAdministrativo}
+            component={SolicitacoesAdministrativas}
             options={{ title: 'Solicitações' }}
+          />
+
+          <Stack.Screen
+            name="AcompanharSolicitacoesGUE"
+            component={AcompanharSolicitacoesGUE}
+            options={{ title: 'Pedidos de Edição' }}
+          />
+
+          <Stack.Screen
+            name="NovasEscolasPortarias"
+            component={NovasEscolasPortarias}
+            options={{ title: 'Novas Escolas · Portarias' }}
+          />
+
+          <Stack.Screen
+            name="MudancasAcademicasDI"
+            component={MudancasAcademicasDI}
+            options={{ headerShown: false }}
           />
 
           <Stack.Screen
             name="DadosAcademicos"
             component={TelaRecursoAdministrativo}
             options={{ title: 'Dados acadêmicos' }}
-          />
-
-          {/* Tela que apresenta a lista de escolas. */}
-          <Stack.Screen
-            name="Escolas"
-            component={TelaEscolas}
-            options={{ title: 'Escolas existentes' }}
           />
 
           {/* Tela com os detalhes da escola selecionada. */}

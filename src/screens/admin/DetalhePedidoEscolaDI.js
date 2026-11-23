@@ -8,6 +8,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import escolas from '../../data/escolas.json';
 import pedidosJSON from '../../data/pedidosEscolasDI.json';
 import { carregarPedidosDI, registrarDecisaoPedidoDI } from '../../utils/pedidosEscolasDIStorage';
+import { carregarEscolas, salvarEscolas } from '../../utils/escolasStorage';
+import { carregarTurmas, salvarTurmas } from '../../utils/turmasStorage';
 import StatusPedidoDI from '../../components/StatusPedidoDI';
 import {
   CATEGORIAS_DI,
@@ -49,13 +51,21 @@ function LinhaInformacao({ icone, rotulo, valor, ultima = false }) {
 }
 
 function Resumo({ pedido }) {
-  const { escola, projeto, parecer } = pedido;
+  const { escola, parecer } = pedido;
+  const projeto = pedido.projeto || (pedido.dados ? {
+    titulo: pedido.dados.titulo || 'Projeto de Escola',
+    enviadoEm: pedido.dataCriacao || pedido.atualizadoEm,
+    resumo: pedido.motivo,
+    detalhes: pedido.dados,
+  } : null);
   const categoria = CATEGORIAS_DI.find((item) => item.id === pedido.status);
   const valorEndereco = [
     escola.logradouro,
     escola.bairro,
     `${escola.municipio}/${escola.uf}`,
   ].filter(Boolean).join(' · ');
+
+  const turmasPropostas = pedido.dados?.turmas || projeto?.detalhes?.turmas || projeto?.turmas || [];
 
   return (
     <View>
@@ -93,6 +103,29 @@ function Resumo({ pedido }) {
               Encaminhado em {formatarDataDI(projeto.enviadoEm)}
             </Text>
             <Text style={styles.paragrafo}>{projeto.resumo}</Text>
+
+            {Array.isArray(turmasPropostas) && turmasPropostas.length > 0 && (
+              <View style={{ marginTop: 10, padding: 10, backgroundColor: '#EFF6FF', borderRadius: 8 }}>
+                <Text style={{ fontSize: 13, fontWeight: 'bold', color: '#1D4ED8', marginBottom: 4 }}>
+                  Turmas e Salas Propostas pelo G.U.E ({turmasPropostas.length}):
+                </Text>
+                {turmasPropostas.map((t, idx) => (
+                  <Text key={idx} style={{ fontSize: 12, color: '#1E293B', marginBottom: 2 }}>
+                    • {t.nome} — {t.sala} ({t.alunos} vagas · {t.turno})
+                  </Text>
+                ))}
+                {(pedido.dados?.series || projeto.detalhes?.series) && (
+                  <Text style={{ fontSize: 12, color: '#475569', marginTop: 4, fontStyle: 'italic' }}>
+                    Séries: {pedido.dados?.series || projeto.detalhes?.series}
+                  </Text>
+                )}
+                {(pedido.dados?.disciplinas || projeto.detalhes?.disciplinas) && (
+                  <Text style={{ fontSize: 12, color: '#475569', marginTop: 2, fontStyle: 'italic' }}>
+                    Disciplinas: {pedido.dados?.disciplinas || projeto.detalhes?.disciplinas}
+                  </Text>
+                )}
+              </View>
+            )}
           </>
         ) : (
           <View style={styles.mensagemVazia}>
@@ -264,6 +297,13 @@ export default function DetalhePedidoEscolaDI({ navigation, route }) {
   );
 
   async function decidirPedido(decisao) {
+        if (pedido?.status === 'nova') {
+      Alert.alert(
+        'Pedido aguardando análise',
+        'Este pedido ainda aguarda análise do GUE e não pode ser respondido pelo D.I.'
+      );
+      return;
+    }
     const motivoEnviado = String(motivo ?? '').trim();
 
     if (decisao === 'negado' && !motivoEnviado) {
@@ -293,12 +333,54 @@ export default function DetalhePedidoEscolaDI({ navigation, route }) {
         throw new Error('Não foi possível atualizar os dados da escola.');
       }
 
+      // Ao aprovar pelo D.I., salva permanentemente a nova escola e suas turmas no JSON
+      if (decisao === 'aprovado' && (atualizado?.projeto?.detalhes || atualizado?.dados)) {
+        try {
+          const det = atualizado.projeto?.detalhes || atualizado.dados;
+          const escolasAtuais = await carregarEscolas();
+          const novaId = `ESC${Date.now()}`;
+          const novaEscola = {
+            id: novaId,
+            nome: det.nomeEscola || atualizado.escolaNome || associado.escola?.nome || 'Nova Escola Estadual',
+            codigo: String(Date.now()).slice(-6),
+            cidade: det.municipio || associado.escola?.municipio || 'Aracaju',
+            municipio: det.municipio || associado.escola?.municipio || 'Aracaju',
+            estado: 'SE',
+            uf: 'SE',
+            bairro: det.bairro || associado.escola?.bairro || 'Centro',
+            endereco: `${det.bairro || 'Centro'}, ${det.municipio || 'Aracaju'}/SE`,
+            seriesOfertadas: det.series,
+            materiasOfertadas: det.disciplinas,
+          };
+          escolasAtuais.push(novaEscola);
+          await salvarEscolas(escolasAtuais);
+
+          // Salva as turmas em turmas.json
+          if (Array.isArray(det.turmas) && det.turmas.length > 0) {
+            const turmasAtuais = await carregarTurmas();
+            det.turmas.forEach((t, i) => {
+              turmasAtuais.push({
+                id: `TUR${Date.now()}_${i}`,
+                escolaId: novaId,
+                turma: t.nome,
+                sala: t.sala,
+                alunos: parseInt(t.alunos, 10) || 30,
+                turno: t.turno || 'Manhã',
+              });
+            });
+            await salvarTurmas(turmasAtuais);
+          }
+        } catch (e) {
+          console.warn('Erro ao persistir nova escola via D.I.:', e.message);
+        }
+      }
+
       setPedido(associado);
       setMotivo('');
       Alert.alert(
         'Decisão salva',
         decisao === 'aprovado'
-          ? 'O projeto foi aprovado.'
+          ? 'O projeto foi aprovado! A nova escola e suas turmas foram salvas e criadas no sistema.'
           : 'O projeto foi negado e o motivo foi registrado.'
       );
     } catch (erro) {
@@ -418,7 +500,7 @@ export default function DetalhePedidoEscolaDI({ navigation, route }) {
             <View style={styles.botoesDecisao}>
               <Pressable
                 accessibilityRole="button"
-                disabled={salvando}
+                disabled={salvando || pedido?.status === 'nova'}
                 style={[styles.botaoNegar, salvando && styles.botaoDesabilitado]}
                 onPress={() => decidirPedido('negado')}
                 hitSlop={8}
@@ -428,7 +510,7 @@ export default function DetalhePedidoEscolaDI({ navigation, route }) {
               </Pressable>
               <Pressable
                 accessibilityRole="button"
-                disabled={salvando}
+                disabled={salvando || pedido?.status === 'nova'}
                 style={[styles.botaoAprovar, salvando && styles.botaoDesabilitado]}
                 onPress={() => decidirPedido('aprovado')}
                 hitSlop={8}

@@ -38,7 +38,7 @@ As oito escolas exibidas na tela são instituições reais de Sergipe. Seus nome
 
 O registro original `ESC001` ("Escola Estadual Modelo") foi mantido no JSON por compatibilidade com `src/data/professores.json`, mas **não aparece nos pedidos do D.I.**.
 
-**Atenção:** os pedidos, as portarias, os projetos, as datas de movimentação, as aprovações e as negativas em `src/data/pedidosEscolasDI.json` são **simulações para teste de interface**, não documentos oficiais nem decisões reais sobre essas escolas. Cada solicitação traz `simulado: true`. A tela apenas consulta os arquivos JSON; não envia projetos nem altera seus status.
+**Atenção:** os pedidos, as portarias, os projetos, as datas de movimentação, as aprovações e as negativas em `src/data/pedidosEscolasDI.json` são **simulações para teste de interface**, não documentos oficiais nem decisões reais sobre essas escolas. Cada solicitação traz `simulado: true`. A tela consulta os dados simulados dos arquivos JSON e permite registrar decisões de aprovação ou negação no armazenamento local do aplicativo, sem modificar os arquivos JSON originais nem enviar dados ao servidor.
 
 ## Login do professor
 

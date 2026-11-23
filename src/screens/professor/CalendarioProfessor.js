@@ -1,5 +1,5 @@
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Pressable,
   ScrollView,
@@ -12,6 +12,7 @@ import {
 import aulas from '../../data/aulas.json';
 import turmas from '../../data/turmas.json';
 import disciplinas from '../../data/disciplinas.json';
+import { carregarAulas } from '../../utils/aulasStorage';
 
 import {
   colors,
@@ -32,7 +33,20 @@ const DIAS_SEMANA = [
   'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado',
 ];
 
+function normalizarData(dataString) {
+  if (!dataString) return '';
+  const limpa = String(dataString).trim();
+  if (limpa.includes('/')) {
+    const partes = limpa.split('/');
+    if (partes.length === 3) {
+      return `${partes[2]}-${partes[1].padStart(2, '0')}-${partes[0].padStart(2, '0')}`;
+    }
+  }
+  return limpa;
+}
+
 export default function CalendarioProfessor({
+    navigation,
     professorId = 'PROF123',
     onAbrirAula,
   }) {
@@ -40,18 +54,42 @@ export default function CalendarioProfessor({
   const isTabletOrDesktop = width >= breakpoints.tablet;
   const hoje = new Date();
 
+  const [listaAulas, setListaAulas] = useState(aulas);
   const [mes, setMes] = useState(hoje.getMonth());
   const [ano, setAno] = useState(hoje.getFullYear());
   const [dataSelecionada, setDataSelecionada] = useState(
     `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-${String(hoje.getDate()).padStart(2, '0')}`
   );
 
+  useEffect(() => {
+    async function buscarAulas() {
+      try {
+        const dados = await carregarAulas();
+        if (Array.isArray(dados)) {
+          setListaAulas(dados);
+        }
+      } catch (e) {
+        // Fallback em memória
+      }
+    }
+
+    buscarAulas();
+
+    const unsubscribe = navigation?.addListener
+      ? navigation.addListener('focus', buscarAulas)
+      : null;
+
+    return () => {
+      if (unsubscribe) unsubscribe();
+    };
+  }, [navigation]);
+
   const primeiroDia = new Date(ano, mes, 1).getDay();
   const quantidadeDias = new Date(ano, mes + 1, 0).getDate();
 
-  const aulasDoProfessor = aulas.filter(
-    (aula) => aula.professorId === professorId && aula.status === 'agendada'
-  );
+  const aulasDoProfessor = listaAulas
+    .filter((aula) => aula.professorId === professorId && aula.status === 'agendada')
+    .map((aula) => ({ ...aula, data: normalizarData(aula.data) }));
 
   const aulasDaData = aulasDoProfessor.filter(
     (aula) => aula.data === dataSelecionada

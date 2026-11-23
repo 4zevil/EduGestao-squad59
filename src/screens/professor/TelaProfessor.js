@@ -1,5 +1,5 @@
 // Importa os recursos necessários do React e React Native.
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Pressable,
   ScrollView,
@@ -22,13 +22,27 @@ import aulas from '../../data/aulas.json';
 import turmas from '../../data/turmas.json';
 import disciplinas from '../../data/disciplinas.json';
 import diarios from '../../data/diarios.json';
+import { carregarAulas } from '../../utils/aulasStorage';
+
+// Normaliza data para o padrão AAAA-MM-DD
+function normalizarData(dataString) {
+  if (!dataString) return '';
+  const limpa = String(dataString).trim();
+  if (limpa.includes('/')) {
+    const partes = limpa.split('/');
+    if (partes.length === 3) {
+      return `${partes[2]}-${partes[1].padStart(2, '0')}-${partes[0].padStart(2, '0')}`;
+    }
+  }
+  return limpa;
+}
 
 // Procura a próxima aula agendada para o professor.
-function obterProximaAula(codigoProfessor) {
+function obterProximaAula(codigoProfessor, listaAulas = aulas) {
   const agora = new Date();
 
   // Filtra somente as aulas futuras e agendadas do professor autenticado.
-  const aulasFuturas = aulas
+  const aulasFuturas = listaAulas
     .filter((aula) => {
       if (aula.professorId !== codigoProfessor) {
         return false;
@@ -38,15 +52,15 @@ function obterProximaAula(codigoProfessor) {
         return false;
       }
 
+      const dataLimpa = normalizarData(aula.data);
       // Combina a data e o horário para comparar com o momento atual.
-      const dataAula = new Date(`${aula.data}T${aula.horario}`);
+      const dataAula = new Date(`${dataLimpa}T${aula.horario}`);
 
       return !Number.isNaN(dataAula.getTime()) && dataAula > agora;
     })
     .sort((a, b) => {
-      // Ordena as aulas da mais próxima para a mais distante.
-      const dataA = new Date(`${a.data}T${a.horario}`);
-      const dataB = new Date(`${b.data}T${b.horario}`);
+      const dataA = new Date(`${normalizarData(a.data)}T${a.horario}`);
+      const dataB = new Date(`${normalizarData(b.data)}T${b.horario}`);
 
       return dataA - dataB;
     });
@@ -123,9 +137,28 @@ const isTabletOrDesktop = width >= breakpoints.tablet;
 
   // Controla a exibição da tela provisória de notificações.
   const [mostrarNotificacoes, setMostrarNotificacoes] = useState(false);
+  const [listaAulas, setListaAulas] = useState(aulas);
+
+  useEffect(() => {
+    async function buscarAulas() {
+      try {
+        const dados = await carregarAulas();
+        if (Array.isArray(dados)) {
+          setListaAulas(dados);
+        }
+      } catch (e) {
+        // Mantém as aulas em memória se falhar a requisição
+      }
+    }
+
+    buscarAulas();
+
+    const unsubscribe = navigation.addListener('focus', buscarAulas);
+    return unsubscribe;
+  }, [navigation]);
 
   // Obtém a próxima aula do professor.
-  const proximaAula = obterProximaAula(codigoProfessor);
+  const proximaAula = obterProximaAula(codigoProfessor, listaAulas);
 
   // Complementa os dados da próxima aula, quando existir.
   const dadosProximaAula = proximaAula
@@ -142,10 +175,10 @@ const isTabletOrDesktop = width >= breakpoints.tablet;
   ].join('-');
 
   // Filtra as aulas agendadas para hoje.
-  const aulasDeHoje = aulas.filter((aula) => {
+  const aulasDeHoje = listaAulas.filter((aula) => {
     return (
       aula.professorId === codigoProfessor &&
-      aula.data === hoje &&
+      normalizarData(aula.data) === hoje &&
       aula.status === 'agendada'
     );
   });

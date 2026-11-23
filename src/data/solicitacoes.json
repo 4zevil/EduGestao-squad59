@@ -4,9 +4,35 @@
     "professorId": "PROF123",
     "tipo": "reposicao",
     "aulaId": "AUL001",
-    "novaData": "15/11/2026",
+    "novaData": "28/11/2026",
     "novoHorario": "15:30",
-    "motivo": "Sla",
-    "status": "pendente"
+    "motivo": "Reposição da aula de Matemática referente ao feriado para cumprimento integral da carga horária.",
+    "status": "pendente",
+    "parecer": null,
+    "dataResposta": null
+  },
+  {
+    "id": "SOL002",
+    "professorId": "PROF123",
+    "tipo": "antecipacao",
+    "aulaId": "AUL002",
+    "novaData": "30/11/2026",
+    "novoHorario": "10:30",
+    "motivo": "Antecipação de aula devido a participação em reunião de alinhamento pedagógico e formação continuada.",
+    "status": "pendente",
+    "parecer": null,
+    "dataResposta": null
+  },
+  {
+    "id": "SOL003",
+    "professorId": "PROF123",
+    "tipo": "reposicao",
+    "aulaId": "AUL003",
+    "novaData": "02/12/2026",
+    "novoHorario": "14:00",
+    "motivo": "Reposição de aula prática de laboratório para revisão final dos conteúdos bimestrais.",
+    "status": "pendente",
+    "parecer": null,
+    "dataResposta": null
   }
 ]

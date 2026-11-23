@@ -1,4 +1,3 @@
-
 [
   {
     "id": "AUL001",
@@ -38,6 +37,16 @@
     "data": "2026-10-21",
     "horario": "13:30",
     "sala": "201",
+    "status": "agendada"
+  },
+  {
+    "id": "AUL005",
+    "professorId": "PROF123",
+    "turmaId": "TUR001",
+    "disciplinaId": "DIS001",
+    "data": "2026-11-27",
+    "horario": "11:11",
+    "sala": "101",
     "status": "agendada"
   }
 ]

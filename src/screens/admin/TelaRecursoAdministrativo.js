@@ -1,6 +1,6 @@
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import escolas from '../../data/escolas.json';
-import solicitacoes from '../../data/solicitacoes.json';
+import { normalizarData, normalizarHorario } from '../../utils/dateUtils.js';
 import turmas from '../../data/turmas.json';
 
 const recursos = {
@@ -23,16 +23,6 @@ const recursos = {
       detalhe: escola.id,
     })),
     vazio: 'Nenhuma escola cadastrada.',
-  },
-  SolicitacoesAdministrativas: {
-    titulo: 'Solicitações',
-    descricao: 'Acompanhe os pedidos enviados à gestão.',
-    itens: solicitacoes.map((solicitacao) => ({
-      id: solicitacao.id,
-      titulo: solicitacao.titulo,
-      detalhe: solicitacao.status,
-    })),
-    vazio: 'Não há solicitações cadastradas.',
   },
 };
 

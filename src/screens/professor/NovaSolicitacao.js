@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 
 import aulas from '../../data/aulas.json';
+import { formatarDataEntrada, formatarHorarioEntrada } from '../../utils/inputMask';
 import turmas from '../../data/turmas.json';
 import disciplinas from '../../data/disciplinas.json';
 
@@ -165,7 +166,7 @@ export default function NovaSolicitacao({ navigation, professor }) {
   placeholder="AAAA-MM-DD"
   placeholderTextColor={colors.textSecondary}
   value={novaData}
-  onChangeText={setNovaData}
+  onChangeText={text => setNovaData(formatarDataEntrada(text))}
 />
 
 <Text style={styles.label}>Novo horário</Text>
@@ -174,7 +175,7 @@ export default function NovaSolicitacao({ navigation, professor }) {
   placeholder="HH:MM"
   placeholderTextColor={colors.textSecondary}
   value={novoHorario}
-  onChangeText={setNovoHorario}
+  onChangeText={text => setNovoHorario(formatarHorarioEntrada(text))}
 />
 
 <Text style={styles.label}>Motivo da solicitação</Text>

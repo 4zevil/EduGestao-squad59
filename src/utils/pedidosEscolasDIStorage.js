@@ -1,52 +1,61 @@
-import * as FileSystem from 'expo-file-system/legacy';
+// Recupera o endereço e o token do servidor.
+const API_URL = process.env.EXPO_PUBLIC_API_URL;
+const API_TOKEN = process.env.EXPO_PUBLIC_API_TOKEN;
 
-const NOME_ARQUIVO = 'pedidosEscolasDI.json';
-
-const CAMINHO_ARQUIVO = `${FileSystem.documentDirectory}${NOME_ARQUIVO}`;
-
-// Cria o arquivo JSON caso ele ainda não exista.
-async function garantirArquivo(pedidosIniciais = []) {
-  const arquivo = await FileSystem.getInfoAsync(CAMINHO_ARQUIVO);
-
-  if (!arquivo.exists) {
-    await FileSystem.writeAsStringAsync(
-      CAMINHO_ARQUIVO,
-      JSON.stringify(pedidosIniciais, null, 2),
-      { encoding: FileSystem.EncodingType.UTF8 }
-    );
-  }
-}
-
-// Carrega os pedidos salvos no arquivo JSON.
+// Consulta os pedidos armazenados no servidor (com fallback para pedidosJSON local se API offline).
 export async function carregarPedidosDI(pedidosIniciais = []) {
   try {
-    await garantirArquivo(pedidosIniciais);
+    const resposta = await fetch(`${API_URL}/pedidosEscolasDI`, {
+      headers: {
+        Authorization: `Bearer ${API_TOKEN}`,
+      },
+    });
 
-    const conteudo = await FileSystem.readAsStringAsync(
-      CAMINHO_ARQUIVO,
-      { encoding: FileSystem.EncodingType.UTF8 }
-    );
+    if (!resposta.ok) {
+      throw new Error('Não foi possível carregar os pedidos do D.I.');
+    }
 
-    const pedidosSalvos = JSON.parse(conteudo);
+    const pedidosSalvos = await resposta.json();
 
-    if (!Array.isArray(pedidosSalvos)) {
+    if (!Array.isArray(pedidosSalvos) || pedidosSalvos.length === 0) {
       return pedidosIniciais;
     }
 
-    const alteracoes = new Map(
-      pedidosSalvos.map((pedido) => [pedido.id, pedido])
-    );
-
-    return pedidosIniciais.map(
-      (pedido) => alteracoes.get(pedido.id) ?? pedido
-    );
+    const idsSalvos = new Set(pedidosSalvos.map((p) => p.id));
+    const faltantes = (pedidosIniciais || []).filter((p) => !idsSalvos.has(p.id));
+    return [...pedidosSalvos, ...faltantes];
   } catch (erro) {
     console.warn('Erro ao carregar pedidos do D.I.:', erro);
-    return pedidosIniciais;
+    try {
+      return pedidosIniciais && pedidosIniciais.length > 0
+        ? pedidosIniciais
+        : require('../data/pedidosEscolasDI.json');
+    } catch {
+      return pedidosIniciais;
+    }
   }
 }
 
-// Registra a aprovação ou negação no arquivo JSON.
+// Salva a lista de pedidos no servidor ou storage
+export async function salvarPedidosDI(pedidosNovos) {
+  try {
+    const resposta = await fetch(`${API_URL}/pedidosEscolasDI`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${API_TOKEN}`,
+      },
+      body: JSON.stringify(pedidosNovos),
+    });
+    if (!resposta.ok) {
+      throw new Error('Falha ao sincronizar pedidos com servidor.');
+    }
+  } catch (erro) {
+    console.warn('API offline ao salvar pedidos DI:', erro.message);
+  }
+}
+
+// Registra a aprovação ou negação e envia os pedidos ao servidor.
 export async function registrarDecisaoPedidoDI(
   pedidosIniciais,
   pedidoId,
@@ -65,13 +74,19 @@ export async function registrarDecisaoPedidoDI(
 
   const pedidosAtuais = await carregarPedidosDI(pedidosIniciais);
 
-  const existe = pedidosAtuais.some(
+    const pedidoEncontrado = pedidosAtuais.find(
     (pedido) => pedido.id === pedidoId
   );
 
-  if (!existe) {
+  if (!pedidoEncontrado) {
     throw new Error('Pedido não encontrado.');
   }
+
+  if (pedidoEncontrado.status === 'nova') {
+    throw new Error('Este pedido ainda aguarda análise do GUE e não pode ser respondido pelo D.I.');
+  }
+
+
 
   const hoje = new Date();
 
@@ -99,11 +114,18 @@ export async function registrarDecisaoPedidoDI(
     };
   });
 
-  await FileSystem.writeAsStringAsync(
-    CAMINHO_ARQUIVO,
-    JSON.stringify(atualizados, null, 2),
-    { encoding: FileSystem.EncodingType.UTF8 }
-  );
+  const resposta = await fetch(`${API_URL}/pedidosEscolasDI`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${API_TOKEN}`,
+    },
+    body: JSON.stringify(atualizados),
+  });
+
+  if (!resposta.ok) {
+    throw new Error('Não foi possível salvar a decisão no servidor.');
+  }
 
   return atualizados.find((pedido) => pedido.id === pedidoId);
 }

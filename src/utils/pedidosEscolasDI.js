@@ -8,30 +8,51 @@ export const CATEGORIAS_DI = [
 export function montarPedidosEscolasDI(escolas, pedidos) {
   const escolasPorId = new Map(escolas.map((escola) => [escola.id, escola]));
 
-  return pedidos
-    .filter((pedido) => escolasPorId.has(pedido.escolaId) && CATEGORIAS_DI.some((categoria) => categoria.id === pedido.status))
-    .map((pedido) => ({ ...pedido, escola: escolasPorId.get(pedido.escolaId) }))
-    .sort((a, b) => b.atualizadoEm.localeCompare(a.atualizadoEm));
+  return (Array.isArray(pedidos) ? pedidos : [])
+    .filter((pedido) => CATEGORIAS_DI.some((categoria) => categoria.id === pedido.status))
+    .map((pedido) => {
+      const escolaEncontrada = escolasPorId.get(pedido.escolaId);
+      const escolaFallback = {
+        id: pedido.escolaId || pedido.id,
+        nome: pedido.escolaNome || pedido.projeto?.detalhes?.nomeEscola || pedido.dados?.nomeEscola || 'Nova Unidade Escolar',
+        municipio: pedido.dados?.municipio || pedido.projeto?.detalhes?.municipio || 'Aracaju',
+        uf: 'SE',
+        bairro: pedido.dados?.bairro || pedido.projeto?.detalhes?.bairro || 'Centro',
+        codigoInep: escolaEncontrada?.codigoInep || 'Em análise',
+        codigoSiga: escolaEncontrada?.codigoSiga || 'Em análise',
+        rede: escolaEncontrada?.rede || 'Estadual',
+        diretoriaRegional: escolaEncontrada?.diretoriaRegional || 'DRE 01',
+      };
+      return {
+        ...pedido,
+        escola: escolaEncontrada ? { ...escolaFallback, ...escolaEncontrada } : escolaFallback,
+      };
+    })
+    .sort((a, b) => (b.atualizadoEm || '').localeCompare(a.atualizadoEm || ''));
 }
 
 export function filtrarPedidosEscolasDI(pedidos, pesquisa, categoria = 'todas') {
   const normalizar = (valor) => String(valor ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const termo = normalizar(pesquisa).trim();
 
-  return pedidos.filter((pedido) => {
+  return (Array.isArray(pedidos) ? pedidos : []).filter((pedido) => {
     if (categoria !== 'todas' && pedido.status !== categoria) return false;
     if (!termo) return true;
 
     const texto = [
-      pedido.escola.nome,
-      pedido.escola.id,
-      pedido.escola.codigoInep,
-      pedido.escola.codigoSiga,
-      pedido.escola.logradouro,
-      pedido.escola.municipio,
-      pedido.escola.bairro,
+      pedido.escola?.nome,
+      pedido.escolaNome,
+      pedido.escola?.id,
+      pedido.escola?.codigoInep,
+      pedido.escola?.codigoSiga,
+      pedido.escola?.logradouro,
+      pedido.escola?.municipio,
+      pedido.escola?.bairro,
+      pedido.numeroPortaria,
       pedido.portaria?.numero,
       pedido.portaria?.texto,
+      pedido.motivo,
+      pedido.dados?.titulo,
       pedido.projeto?.titulo,
       pedido.projeto?.resumo,
       pedido.parecer?.texto,
@@ -42,9 +63,13 @@ export function filtrarPedidosEscolasDI(pedidos, pesquisa, categoria = 'todas') 
 }
 
 export function formatarDataDI(data) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(data ?? '')) return 'Não informada';
-  const [ano, mes, dia] = data.split('-');
-  return `${dia}/${mes}/${ano}`;
+  if (!data) return 'Não informada';
+  if (/^\d{2}\/\d{2}\/\d{4}$/.test(data)) return data;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(data)) {
+    const [ano, mes, dia] = data.split('-');
+    return `${dia}/${mes}/${ano}`;
+  }
+  return data;
 }
 
 export function obterHistoricoPedidoDI(pedido) {

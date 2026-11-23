@@ -1,20 +1,34 @@
 [
   {
     "id": "TUR001",
+    "escolaId": "SE-28017838",
     "turma": "8º A",
     "alunos": 32,
-    "sala": "Sala 12"
+    "sala": "Sala 12",
+    "turno": "Manhã"
   },
   {
     "id": "TUR002",
+    "escolaId": "SE-28019164",
     "turma": "8º B",
     "alunos": 28,
-    "sala": "Sala 14"
+    "sala": "Sala 14",
+    "turno": "Tarde"
   },
   {
     "id": "TUR003",
+    "escolaId": "SE-28018451",
     "turma": "9º A",
     "alunos": 30,
-    "sala": "Sala 08"
+    "sala": "Sala 08",
+    "turno": "Manhã"
+  },
+  {
+    "id": "TUR004",
+    "escolaId": "SE-28018435",
+    "turma": "8º C",
+    "alunos": 30,
+    "sala": "Sala 05",
+    "turno": "Tarde"
   }
 ]

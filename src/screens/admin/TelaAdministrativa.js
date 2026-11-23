@@ -1,18 +1,44 @@
+import React, { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import solicitacoes from '../../data/solicitacoes.json';
+import { useFocusEffect } from '@react-navigation/native';
+import { carregarSolicitacoes } from '../../utils/solicitacoesStorage';
 
 const atalhos = [
-  { titulo: 'Turmas', descricao: 'Consultar turmas', rota: 'TurmasAdministrativas', icone: '▦' },
-  { titulo: 'Escolas', descricao: 'Consultar escolas', rota: 'EscolasAdministrativas', icone: '⌂' },
-  { titulo: 'Solicitações', descricao: 'Acompanhar pedidos', rota: 'SolicitacoesAdministrativas', icone: '▤' },
-  { titulo: 'Dados acadêmicos', descricao: 'Editar informações', rota: 'DadosAcademicos', icone: '✎' },
+  { titulo: 'Escolas', descricao: 'Gerenciar escolas e turmas', rota: 'Escolas', icone: '⌂' },
+  { titulo: 'Solicitações', descricao: 'Apenas aulas (solicitação dos professores)', rota: 'SolicitacoesAdministrativas', icone: '▤' },
+  { titulo: 'Pedidos', descricao: 'Apenas solicitações de edição', rota: 'AcompanharSolicitacoesGUE', icone: '✎' },
+  { titulo: 'Novas escolas', descricao: 'Portarias D.I. de novas escolas', rota: 'NovasEscolasPortarias', icone: '🏛' },
 ];
 
 export default function TelaAdministrativa({ route, navigation }) {
   const nome = route.params?.nome ?? 'Administrador';
-  const quantidadePendentes = solicitacoes.filter(
-    (solicitacao) => solicitacao.status === 'pendente',
-  ).length;
+  const [quantidadePendentes, setQuantidadePendentes] = useState(0);
+
+  useFocusEffect(
+    useCallback(() => {
+      let ativo = true;
+
+      async function atualizarPendentes() {
+        try {
+          const dados = await carregarSolicitacoes();
+          if (ativo && Array.isArray(dados)) {
+            const pendentes = dados.filter(
+              (solicitacao) => solicitacao.status === 'pendente'
+            ).length;
+            setQuantidadePendentes(pendentes);
+          }
+        } catch (erro) {
+          console.error('Erro ao atualizar contagem de pendências:', erro);
+        }
+      }
+
+      atualizarPendentes();
+
+      return () => {
+        ativo = false;
+      };
+    }, [])
+  );
 
   if (route.name !== 'GUE') {
     return (
@@ -103,12 +129,12 @@ export default function TelaAdministrativa({ route, navigation }) {
       <Pressable
         accessibilityRole="button"
         style={styles.cardPrioridade}
-        onPress={() => navigation.navigate('DadosAcademicos')}
+        onPress={() => navigation.navigate('NovasEscolasPortarias')}
       >
         <View style={[styles.indicadorPrioridade, styles.indicadorAzul]} />
         <View style={styles.textoPrioridade}>
-          <Text style={styles.tituloPrioridade}>Revisar dados acadêmicos</Text>
-          <Text style={styles.descricaoAtalho}>Mantenha as informações atualizadas</Text>
+          <Text style={styles.tituloPrioridade}>Novas escolas e portarias</Text>
+          <Text style={styles.descricaoAtalho}>Consulte portarias e elabore projetos de novas escolas</Text>
         </View>
         <Text style={styles.seta}>→</Text>
       </Pressable>

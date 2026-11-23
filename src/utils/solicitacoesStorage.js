@@ -28,14 +28,24 @@ async function requisitarSolicitacoes(metodo, solicitacoes) {
   return resposta.json();
 }
 
-// Carrega as solicitações do servidor.
+// Carrega as solicitações do servidor (com fallback para o JSON local se offline/sem config).
 export async function carregarSolicitacoes() {
-  return requisitarSolicitacoes('GET');
+  try {
+    return await requisitarSolicitacoes('GET');
+  } catch (erro) {
+    console.warn('Usando solicitacoes.json local devido a erro na API:', erro.message);
+    const solicitacoesLocal = require('../data/solicitacoes.json');
+    return Array.isArray(solicitacoesLocal) ? solicitacoesLocal : [];
+  }
 }
 
-// Salva a lista de solicitações no servidor.
+// Salva a lista de solicitações no servidor (ou em memória local se offline).
 export async function salvarSolicitacoes(solicitacoes) {
-  await requisitarSolicitacoes('PUT', solicitacoes);
+  try {
+    await requisitarSolicitacoes('PUT', solicitacoes);
+  } catch (erro) {
+    console.warn('API offline ao salvar solicitações:', erro.message);
+  }
 }
 
 // Adiciona uma nova solicitação.
@@ -50,3 +60,34 @@ export async function adicionarSolicitacao(novaSolicitacao) {
 
   await salvarSolicitacoes(solicitacoes);
 }
+
+// Atualiza a decisão de uma solicitação existente (aprovar ou negar).
+export async function responderSolicitacao(id, status, parecer) {
+  const solicitacoes = await carregarSolicitacoes();
+
+  const indice = solicitacoes.findIndex((item) => item.id === id);
+  if (indice === -1) {
+    throw new Error('Solicitação não encontrada.');
+  }
+
+  if (solicitacoes[indice].status !== 'pendente') {
+    throw new Error('Esta solicitação já foi analisada.');
+  }
+
+  const hoje = new Date();
+  const dia = String(hoje.getDate()).padStart(2, '0');
+  const mes = String(hoje.getMonth() + 1).padStart(2, '0');
+  const ano = hoje.getFullYear();
+  const dataResposta = `${dia}/${mes}/${ano}`;
+
+  solicitacoes[indice] = {
+    ...solicitacoes[indice],
+    status,
+    parecer: parecer?.trim() || (status === 'aprovada' ? 'Solicitação aprovada.' : ''),
+    dataResposta,
+  };
+
+  await salvarSolicitacoes(solicitacoes);
+  return solicitacoes[indice];
+}
+

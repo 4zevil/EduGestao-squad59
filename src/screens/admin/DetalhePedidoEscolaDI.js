@@ -12,6 +12,7 @@ import { carregarEscolas, salvarEscolas } from '../../utils/escolasStorage';
 import { carregarTurmas, salvarTurmas } from '../../utils/turmasStorage';
 import StatusPedidoDI from '../../components/StatusPedidoDI';
 import {
+  aplicarProjetoAprovadoDI,
   CATEGORIAS_DI,
   formatarDataDI,
   montarPedidosEscolasDI,
@@ -333,43 +334,16 @@ export default function DetalhePedidoEscolaDI({ navigation, route }) {
         throw new Error('Não foi possível atualizar os dados da escola.');
       }
 
-      // Ao aprovar pelo D.I., salva permanentemente a nova escola e suas turmas no JSON
+      // Ao aprovar pelo D.I., salva a escola e suas turmas no JSON sem duplicar registros
       if (decisao === 'aprovado' && (atualizado?.projeto?.detalhes || atualizado?.dados)) {
         try {
-          const det = atualizado.projeto?.detalhes || atualizado.dados;
-          const escolasAtuais = await carregarEscolas();
-          const novaId = `ESC${Date.now()}`;
-          const novaEscola = {
-            id: novaId,
-            nome: det.nomeEscola || atualizado.escolaNome || associado.escola?.nome || 'Nova Escola Estadual',
-            codigo: String(Date.now()).slice(-6),
-            cidade: det.municipio || associado.escola?.municipio || 'Aracaju',
-            municipio: det.municipio || associado.escola?.municipio || 'Aracaju',
-            estado: 'SE',
-            uf: 'SE',
-            bairro: det.bairro || associado.escola?.bairro || 'Centro',
-            endereco: `${det.bairro || 'Centro'}, ${det.municipio || 'Aracaju'}/SE`,
-            seriesOfertadas: det.series,
-            materiasOfertadas: det.disciplinas,
-          };
-          escolasAtuais.push(novaEscola);
-          await salvarEscolas(escolasAtuais);
-
-          // Salva as turmas em turmas.json
-          if (Array.isArray(det.turmas) && det.turmas.length > 0) {
-            const turmasAtuais = await carregarTurmas();
-            det.turmas.forEach((t, i) => {
-              turmasAtuais.push({
-                id: `TUR${Date.now()}_${i}`,
-                escolaId: novaId,
-                turma: t.nome,
-                sala: t.sala,
-                alunos: parseInt(t.alunos, 10) || 30,
-                turno: t.turno || 'Manhã',
-              });
-            });
-            await salvarTurmas(turmasAtuais);
-          }
+          const resultado = aplicarProjetoAprovadoDI(
+            await carregarEscolas(),
+            await carregarTurmas(),
+            atualizado
+          );
+          await salvarEscolas(resultado.escolas);
+          await salvarTurmas(resultado.turmas);
         } catch (e) {
           console.warn('Erro ao persistir nova escola via D.I.:', e.message);
         }

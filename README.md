@@ -11,11 +11,28 @@ Instale as dependências:
 npm install
 ```
 
-Inicie o aplicativo:
+Crie o arquivo `.env.local` na raiz do projeto (ele não vai para o Git):
+
+```env
+EXPO_PUBLIC_API_URL=http://localhost:3001
+EXPO_PUBLIC_API_TOKEN=qualquer-token-local
+```
+
+Para testar no celular pelo Expo Go, troque `localhost` pelo IP do computador na rede Wi-Fi (por exemplo, `http://192.168.0.10:3001`). O celular e o computador precisam estar na mesma rede.
+
+Antes de abrir o Expo, inicie o servidor que lê e grava os arquivos JSON de `src/data/` e deixe esse terminal aberto:
+
+```bash
+npm run server
+```
+
+Em outro terminal, inicie o aplicativo:
 
 ```bash
 npm start
 ```
+
+Sem o servidor, o aplicativo mostra os dados dos arquivos JSON, mas as alterações (aprovações, portarias, pedidos) não são salvas.
 
 ## Login administrativo
 
@@ -27,8 +44,8 @@ As credenciais de demonstração estão em `src/data/administradores.json`.
 
 | Área | Código de teste | CPF de teste |
 | --- | --- | --- |
-| D.I | `ADM-DI-001` | `11144477735` |
-| G.U.E | `ADM-GUE-001` | `52998224725` |
+| D.I | `ADMDI001` | `11111111111` |
+| G.U.E | `ADMGUE001` | `22222222222` |
 
 Na tela inicial do Expo, toque em **Entrar como administrador**, use a conta do D.I. e abra **Pedidos de escolas**. A tela apresenta uma lista compacta, pesquisa por escola, município, portaria ou INEP e filtros **Todas**, **Novas**, **Pendentes**, **Aprovadas** e **Negadas**.
 
@@ -36,9 +53,9 @@ Ao tocar em um card, a tela **DetalhePedidoEscolaDI** abre o pedido em três aba
 
 As oito escolas exibidas na tela são instituições reais de Sergipe. Seus nomes, municípios, bairros, códigos INEP/MEC e códigos SIGA foram consultados no [cadastro público da SEDUC/SE](https://site.seduc.se.gov.br/redeEstadual/), e cada registro de `src/data/escolas.json` possui o link da ficha consultada no campo `fonte`.
 
-O registro original `ESC001` ("Escola Estadual Modelo") foi mantido no JSON por compatibilidade com `src/data/professores.json`, mas **não aparece nos pedidos do D.I.**.
+O registro `ESC001` foi mantido no JSON por compatibilidade com `src/data/professores.json`.
 
-**Atenção:** os pedidos, as portarias, os projetos, as datas de movimentação, as aprovações e as negativas em `src/data/pedidosEscolasDI.json` são **simulações para teste de interface**, não documentos oficiais nem decisões reais sobre essas escolas. Cada solicitação traz `simulado: true`. A tela consulta os dados simulados dos arquivos JSON e permite registrar decisões de aprovação ou negação no armazenamento local do aplicativo, sem modificar os arquivos JSON originais nem enviar dados ao servidor.
+**Atenção:** os pedidos, as portarias, os projetos, as datas de movimentação, as aprovações e as negativas em `src/data/pedidosEscolasDI.json` são **simulações para teste de interface**, não documentos oficiais nem decisões reais sobre essas escolas. As decisões de aprovação ou negação são gravadas nos arquivos JSON pelo servidor local (`npm run server`). Ao aprovar um projeto, a escola e as turmas são criadas em `escolas.json` e `turmas.json`; se a escola já estiver cadastrada, apenas as turmas que ainda não existem são adicionadas.
 
 ## Login do professor
 
@@ -69,31 +86,3 @@ Após a autenticação, o professor poderá acessar sua área e sair da sessão.
 - `src/utils/` — funções auxiliares e regras de negócio.
 - `src/styles/` — tema visual e estilos compartilhados.
 - `tests/` — testes automatizados.
-
-
-## Criação de novas escolas pelo D.I.
-
-Foram adicionadas duas telas ao painel da Diretoria de Inspeção:
-
-- `NovaEscolaDI`: formulário para abertura de solicitação de criação de uma escola.
-- `SolicitacaoNegadaDI`: formulário equivalente, com o parecer de negativa em destaque e opção de reenviar após correções.
-- `FormularioEscolaDI`: componente compartilhado pelas duas telas, com identificação, endereço, rede de ensino, diretoria regional, turnos, capacidade, séries, disciplinas, professores e observações.
-
-A tela de pedidos existente permite abrir o detalhe de uma solicitação negada e usar **Corrigir dados e reenviar**. O painel do D.I. também oferece atalhos para iniciar uma nova solicitação ou abrir o formulário de revisão.
-
-As novas solicitações são salvas no armazenamento local do dispositivo (`AsyncStorage`, chave `@edugestao/solicitacoes-novas-escolas`). Isso permite demonstrar o fluxo sem alterar os JSONs de pedidos existentes. **O envio ainda não chega a um serviço oficial**: a integração com a API/backend do D.I. deverá ser conectada quando o endpoint estiver disponível. Os registros de demonstração existentes continuam sendo tratados como simulações.
-
-### Branches sugeridas
-
-O ZIP recebido não contém a pasta `.git`, portanto não foi possível preservar o histórico nem criar branches Git reais dentro do repositório original. Depois de extrair o projeto e inicializar/recuperar o repositório Git, use:
-
-```bash
-git switch -c feature/nova-escola-di
-# Desenvolver/validar a tela NovaEscolaDI
-
-git switch main
-git switch -c feature/solicitacao-negada-di
-# Desenvolver/validar a tela SolicitacaoNegadaDI
-```
-
-Os dois componentes já estão implementados e integrados no código entregue; os comandos acima criam branches locais para organizar revisão e commits separados.

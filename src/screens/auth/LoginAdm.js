@@ -73,7 +73,7 @@ export default function LoginAdm({ navigation }) {
               setCodigo(valor);
               setErro('');
             }}
-            placeholder="Digite seu código (ex: ADM-DI-001)"
+            placeholder="Digite seu código (ex: ADMDI001)"
             placeholderTextColor="#777"
             autoCapitalize="characters"
             autoCorrect={false}

@@ -31,8 +31,57 @@ export function montarPedidosEscolasDI(escolas, pedidos) {
     .sort((a, b) => (b.atualizadoEm || '').localeCompare(a.atualizadoEm || ''));
 }
 
+const normalizar = (valor) => String(valor ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+// Aplica um projeto aprovado sem duplicar a escola nem as turmas j\u00e1 cadastradas.
+export function aplicarProjetoAprovadoDI(escolas, turmas, pedido, sufixoId = Date.now()) {
+  const detalhes = pedido?.projeto?.detalhes || pedido?.dados || {};
+  const nome = detalhes.nomeEscola || detalhes.escolaNome || pedido?.escolaNome || 'Nova Escola Estadual';
+  const listaEscolas = [...(Array.isArray(escolas) ? escolas : [])];
+  const listaTurmas = [...(Array.isArray(turmas) ? turmas : [])];
+
+  let escola = listaEscolas.find((item) => item.id === pedido?.escolaId)
+    || listaEscolas.find((item) => normalizar(item.nome).trim() === normalizar(nome).trim());
+
+  if (!escola) {
+    const municipio = detalhes.municipio || 'Aracaju';
+    const bairro = detalhes.bairro || 'Centro';
+    escola = {
+      id: `ESC${sufixoId}`,
+      nome,
+      codigo: String(sufixoId).slice(-6),
+      cidade: municipio,
+      municipio,
+      estado: 'SE',
+      uf: 'SE',
+      bairro,
+      endereco: `${bairro}, ${municipio}/SE`,
+      seriesOfertadas: detalhes.series,
+      materiasOfertadas: detalhes.disciplinas,
+    };
+    listaEscolas.push(escola);
+  }
+
+  (Array.isArray(detalhes.turmas) ? detalhes.turmas : []).forEach((turma, indice) => {
+    const jaExiste = listaTurmas.some(
+      (item) => item.escolaId === escola.id && normalizar(item.turma) === normalizar(turma.nome),
+    );
+    if (jaExiste) return;
+
+    listaTurmas.push({
+      id: `TUR${sufixoId}_${indice}`,
+      escolaId: escola.id,
+      turma: turma.nome,
+      sala: turma.sala,
+      alunos: parseInt(turma.alunos, 10) || 30,
+      turno: turma.turno || 'Manh\u00e3',
+    });
+  });
+
+  return { escolas: listaEscolas, turmas: listaTurmas, escolaId: escola.id };
+}
+
 export function filtrarPedidosEscolasDI(pedidos, pesquisa, categoria = 'todas') {
-  const normalizar = (valor) => String(valor ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const termo = normalizar(pesquisa).trim();
 
   return (Array.isArray(pedidos) ? pedidos : []).filter((pedido) => {

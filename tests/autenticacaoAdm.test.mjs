@@ -10,7 +10,7 @@ const { administradores } = JSON.parse(readFileSync(arquivo, 'utf8'));
 
 test('permite acesso com código, CPF e setor correspondentes', () => {
   const usuario = autenticarAdministrador(
-    { codigo: 'ADM-DI-001', cpf: '11144477735', setor: 'DI' },
+    { codigo: 'ADMDI001', cpf: '11111111111', setor: 'DI' },
     administradores,
   );
 
@@ -19,7 +19,7 @@ test('permite acesso com código, CPF e setor correspondentes', () => {
 
 test('encaminha o acesso válido para G.U.E', () => {
   const usuario = autenticarAdministrador(
-    { codigo: 'ADM-GUE-001', cpf: '529.982.247-25', setor: 'GUE' },
+    { codigo: 'ADMGUE001', cpf: '222.222.222-22', setor: 'GUE' },
     administradores,
   );
 
@@ -28,7 +28,7 @@ test('encaminha o acesso válido para G.U.E', () => {
 
 test('rejeita setor incompatível com as credenciais', () => {
   const usuario = autenticarAdministrador(
-    { codigo: 'ADM-DI-001', cpf: '11144477735', setor: 'GUE' },
+    { codigo: 'ADMDI001', cpf: '11111111111', setor: 'GUE' },
     administradores,
   );
 
@@ -38,14 +38,14 @@ test('rejeita setor incompatível com as credenciais', () => {
 test('rejeita código ou CPF incorretos', () => {
   assert.equal(
     autenticarAdministrador(
-      { codigo: 'ADM-DI-002', cpf: '11144477735', setor: 'DI' },
+      { codigo: 'ADMDI002', cpf: '11111111111', setor: 'DI' },
       administradores,
     ),
     null,
   );
   assert.equal(
     autenticarAdministrador(
-      { codigo: 'ADM-DI-001', cpf: '00000000000', setor: 'DI' },
+      { codigo: 'ADMDI001', cpf: '00000000000', setor: 'DI' },
       administradores,
     ),
     null,
@@ -54,10 +54,10 @@ test('rejeita código ou CPF incorretos', () => {
 
 test('rejeita campos vazios e opções inválidas', () => {
   for (const dados of [
-    { codigo: '', cpf: '11144477735', setor: 'DI' },
-    { codigo: 'ADM-DI-001', cpf: '', setor: 'DI' },
-    { codigo: 'ADM-DI-001', cpf: '11144477735', setor: '' },
-    { codigo: 'ADM-DI-001', cpf: '11144477735', setor: 'OUTRO' },
+    { codigo: '', cpf: '11111111111', setor: 'DI' },
+    { codigo: 'ADMDI001', cpf: '', setor: 'DI' },
+    { codigo: 'ADMDI001', cpf: '11111111111', setor: '' },
+    { codigo: 'ADMDI001', cpf: '11111111111', setor: 'OUTRO' },
   ]) {
     assert.equal(autenticarAdministrador(dados, administradores), null);
   }

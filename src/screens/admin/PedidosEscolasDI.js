@@ -83,7 +83,7 @@ export default function PedidosEscolasDI({ navigation }) {
 
   const filtrados = useMemo(
     () => filtrarPedidosEscolasDI(pedidos, pesquisa, categoriaAtiva),
-    [pesquisa, categoriaAtiva],
+    [pedidos, pesquisa, categoriaAtiva],
   );
 
   const contagens = useMemo(

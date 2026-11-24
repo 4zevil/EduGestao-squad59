@@ -262,8 +262,13 @@ export async function emitirPortariaDI({
     signatario,
   });
 
+  const listaPortarias = await carregarPortarias();
+  const portariaExistente = listaPortarias.find(
+    (p) => p.pedidoPrefeituraId === pedidoPrefeituraId
+  );
+
   const novaPortaria = {
-    id: `POR-${Date.now()}`,
+    id: portariaExistente?.id || `POR-${Date.now()}`,
     pedidoPrefeituraId,
     numero,
     data,
@@ -282,9 +287,13 @@ export async function emitirPortariaDI({
     criadoEm: new Date().toISOString(),
   };
 
-  // 1. Salva em portarias.json
-  const listaPortarias = await carregarPortarias();
-  const listaAtualizada = [novaPortaria, ...listaPortarias.filter((p) => p.numero !== numero)];
+  // 1. Salva em portarias.json (substitui a portaria anterior do mesmo pedido)
+  const listaAtualizada = [
+    novaPortaria,
+    ...listaPortarias.filter(
+      (p) => p.numero !== numero && p.pedidoPrefeituraId !== pedidoPrefeituraId
+    ),
+  ];
   await salvarPortarias(listaAtualizada);
 
   // 2. Atualiza pedidosPrefeituraDI.json para indicar que a portaria foi emitida
@@ -314,10 +323,43 @@ export async function emitirPortariaDI({
   // Assim o G.U.E. vê imediatamente na aba "Novas Escolas" para desenhar o projeto!
   try {
     const pedidosDI = await carregarPedidosDI(obterPedidosEscolasBase());
+    const dadosPortaria = {
+      numero,
+      data,
+      dataFormatada,
+      documento: textoUnicoDocumento,
+      texto: textoUnicoDocumento,
+    };
+
+    // Se a portaria já foi enviada ao G.U.E., atualiza o mesmo pedido em vez de criar outro
+    const pedidoExistente = pedidosDI.find(
+      (p) =>
+        p.pedidoPrefeituraId === pedidoPrefeituraId ||
+        (p.tipo === 'projeto_nova_escola' &&
+          p.escolaNome === nomeEscola &&
+          (p.numeroPortaria === numero || p.numeroPortaria === portariaExistente?.numero))
+    );
+
+    if (pedidoExistente) {
+      const pedidosAtualizados = pedidosDI.map((p) =>
+        p.id === pedidoExistente.id
+          ? {
+            ...p,
+            pedidoPrefeituraId,
+            numeroPortaria: numero,
+            portaria: { ...p.portaria, ...dadosPortaria },
+          }
+          : p
+      );
+      await salvarPedidosDI(pedidosAtualizados);
+      return novaPortaria;
+    }
+
     const idPedidoNovo = `PED-DI-${Date.now()}`;
     const novoPedidoEscola = {
       id: idPedidoNovo,
       tipo: 'projeto_nova_escola',
+      pedidoPrefeituraId,
       portariaId: novaPortaria.id,
       numeroPortaria: numero,
       escolaNome: nomeEscola,
@@ -337,13 +379,7 @@ export async function emitirPortariaDI({
       status: 'nova',
       dataCriacao: dataFormatada,
       atualizadoEm: data,
-      portaria: {
-        numero,
-        data,
-        dataFormatada,
-        documento: textoUnicoDocumento,
-        texto: textoUnicoDocumento,
-      },
+      portaria: dadosPortaria,
       projeto: null,
       parecer: null,
     };

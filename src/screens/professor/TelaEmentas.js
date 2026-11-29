@@ -3,21 +3,22 @@ import React, { useState } from 'react';
 import {
   View,
   Text,
-  TextInput,
   ScrollView,
   Pressable,
   StyleSheet
 } from 'react-native';
+import { CampoPesquisa } from '../../components/common/Campos';
 
 import { Picker } from '@react-native-picker/picker';
 
 import ementasData from '../../data/ementas.json';
-import turmasData from '../../data/turmas.json';
+import useDadosAcademicos from '../../utils/useDadosAcademicos';
 import disciplinasData from '../../data/disciplinas.json';
 import professoresData from '../../data/professores.json';
-import professorTurmasData from '../../data/professorTurmas.json';
+
 
 export default function MinhasEmentas({ navigation, route }) {
+  const { turmas: turmasData, professorTurmas: professorTurmasData } = useDadosAcademicos();
 
   const nomeProfessorLogado = route.params?.nomeProfessor;
   const [pesquisa, setPesquisa] = useState('');
@@ -98,24 +99,8 @@ export default function MinhasEmentas({ navigation, route }) {
   return (
 
     <View style={styles.container}>
-
-      {/* Título */}
-      <Text style={styles.titulo}>
-        Minhas Ementas
-      </Text>
-
-      <Text style={styles.descricao}>
-        Consulte suas ementas cadastradas
-      </Text>
-
       {/* Barra de pesquisa */}
-      <TextInput
-        style={styles.pesquisa}
-        placeholder="Pesquisar por ementa"
-        placeholderTextColor="#888"
-        value={pesquisa}
-        onChangeText={setPesquisa}
-      />
+      <CampoPesquisa value={pesquisa} onChangeText={setPesquisa} placeholder="Pesquisar por ementa" style={{ marginBottom: 15 }} />
 
       {/* Filtros */}
       <View style={styles.filtros}>
@@ -246,8 +231,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#F4F6FA',
-    padding: 20,
-    paddingTop: 55
+    padding: 16,
   },
 
   titulo: {

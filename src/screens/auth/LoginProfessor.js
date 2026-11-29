@@ -6,10 +6,10 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View,
   useWindowDimensions,
 } from 'react-native';
+import { CampoTexto } from '../../components/common/Campos';
 
 import professores from '../../data/professores.json';
 import { autenticarProfessor } from '../../utils/autenticacaoProf';
@@ -61,36 +61,29 @@ export default function LoginProfessor({ onEntrar, onAcessoAdministrador, naviga
             Informe seus dados para continuar.
           </Text>
 
-          <Text style={styles.label}>Código do professor</Text>
-          <TextInput
-            accessibilityLabel="Código do professor"
-            style={styles.input}
+          <CampoTexto
+            rotulo="Código do professor"
+            maxLength={32}
             value={codigo}
             onChangeText={(valor) => {
               setCodigo(valor);
               setErro('');
             }}
             placeholder="Digite seu código (ex: PROF123)"
-            placeholderTextColor="#777"
             autoCapitalize="characters"
             autoCorrect={false}
             returnKeyType="next"
           />
 
-          <Text style={styles.label}>CPF</Text>
-          <TextInput
-            accessibilityLabel="CPF"
-            style={styles.input}
+          <CampoTexto
+            rotulo="CPF"
+            mascara="cpf"
             value={cpf}
             onChangeText={(valor) => {
               setCpf(valor);
               setErro('');
             }}
-            placeholder="Digite seu CPF (apenas números)"
-            placeholderTextColor="#777"
-            keyboardType="numeric"
             autoComplete="off"
-            maxLength={14}
             onSubmitEditing={entrar}
             returnKeyType="done"
           />

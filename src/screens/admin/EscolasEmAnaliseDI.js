@@ -7,9 +7,9 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from 'react-native';
+import { CampoPesquisa } from '../../components/common/Campos';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -125,25 +125,10 @@ export default function EscolasEmAnaliseDI({ navigation }) {
   }
 
   return (
-    <SafeAreaView style={styles.tela} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.tela} edges={['bottom']}>
       <StatusBar style="dark" />
 
       {/* Cabeçalho */}
-      <View style={styles.cabecalho}>
-        <View style={styles.cabecalhoTitulos}>
-          <Text style={styles.badgeModulo}>USER STORY #162 • EPIC #139 DI</Text>
-          <Text style={styles.titulo}>Escolas em Análise</Text>
-          <Text style={styles.subtitulo}>Projetos criados pelo G.U.E aguardando parecer</Text>
-        </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Voltar para a área do D.I."
-          style={styles.botaoVoltar}
-          onPress={() => navigation.goBack()}
-        >
-          <Text style={styles.textoBotaoVoltar}>‹ Voltar</Text>
-        </Pressable>
-      </View>
 
       {/* Lista com o conteúdo */}
       <FlatList
@@ -176,29 +161,7 @@ export default function EscolasEmAnaliseDI({ navigation }) {
             </View>
 
             {/* Barra de Pesquisa */}
-            <View style={styles.pesquisaContainer}>
-              <Ionicons name="search-outline" size={18} color="#64748B" style={styles.iconePesquisa} />
-              <TextInput
-                accessibilityLabel="Barra de pesquisa de escolas em análise"
-                style={styles.inputPesquisa}
-                value={pesquisa}
-                onChangeText={setPesquisa}
-                placeholder="Pesquisar por escola, código, município ou gestor GUE..."
-                placeholderTextColor="#94A3B8"
-                autoCapitalize="none"
-                autoCorrect={false}
-              />
-              {pesquisa.length > 0 && (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Limpar busca"
-                  onPress={() => setPesquisa('')}
-                  style={styles.botaoLimpar}
-                >
-                  <Ionicons name="close" size={16} color="#64748B" />
-                </Pressable>
-              )}
-            </View>
+            <CampoPesquisa value={pesquisa} onChangeText={setPesquisa} placeholder="Pesquisar por escola, código, município ou gestor GUE..." style={{ marginBottom: 12 }} />
 
             {/* Chips de Filtros de Status */}
             <ScrollView

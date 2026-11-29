@@ -122,10 +122,10 @@ export async function salvarPedidosPrefeitura(pedidos) {
     });
 
     if (!resposta.ok) {
-      console.warn('Não foi possível sincronizar pedidos de prefeitura com a API.');
+      throw new Error('Não foi possível atualizar o pedido da prefeitura.');
     }
   } catch (erro) {
-    console.warn('Erro ao salvar pedidosPrefeitura:', erro.message);
+    throw erro;
   }
 }
 
@@ -316,7 +316,7 @@ export async function emitirPortariaDI({
     });
     await salvarPedidosPrefeitura(prefAtualizados);
   } catch (e) {
-    console.warn('Erro ao atualizar status do pedido da prefeitura:', e.message);
+    throw e;
   }
 
   // 3. Registra a portaria como um pedido de nova escola em pedidosEscolasDI.json
@@ -387,7 +387,7 @@ export async function emitirPortariaDI({
     const pedidosAtualizados = [novoPedidoEscola, ...pedidosDI];
     await salvarPedidosDI(pedidosAtualizados);
   } catch (e) {
-    console.warn('Erro ao criar pedido de nova escola para o GUE:', e.message);
+    throw e;
   }
 
   return novaPortaria;

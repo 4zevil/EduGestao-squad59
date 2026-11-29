@@ -1,13 +1,7 @@
 import React from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import pedidos from '../../data/pedidosPrefeituraDI.json';
@@ -18,23 +12,9 @@ export default function PedidoPrefeituraDI({ route, navigation }) {
   const pedido = pedidos.find((item) => item.id === route.params?.pedidoId);
 
   return (
-    <SafeAreaView style={styles.tela} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.tela} edges={['bottom']}>
       <StatusBar style="dark" />
 
-      <View style={styles.cabecalho}>
-        <View style={styles.titulosCabecalho}>
-          <Text style={styles.titulo}>Pedido da prefeitura</Text>
-          <Text style={styles.subtitulo}>{pedido ? pedido.id : 'Pedido não encontrado'}</Text>
-        </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Voltar para os pedidos da prefeitura"
-          style={styles.botaoVoltar}
-          onPress={() => navigation.goBack()}
-        >
-          <Ionicons name="arrow-back" size={21} color="#456186" />
-        </Pressable>
-      </View>
 
       {!pedido ? (
         <View style={styles.vazio}>

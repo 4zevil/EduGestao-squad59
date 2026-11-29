@@ -51,6 +51,32 @@ if (tokenRecebido !== `Bearer ${TOKEN_API}`) {
   return res.end(JSON.stringify({ erro: 'Acesso não autorizado.' }));
 }
 
+  // Alunos e vínculos de professores acompanham as turmas aprovadas pelo D.I.
+  const recursosAcademicos = {
+    '/alunos': 'alunos.json',
+    '/professorTurmas': 'professorTurmas.json',
+  };
+  if (recursosAcademicos[req.url] && ['GET', 'PUT'].includes(req.method)) {
+    const arquivo = path.join(__dirname, 'src', 'data', recursosAcademicos[req.url]);
+    try {
+      if (req.method === 'GET') {
+        const dados = await fs.promises.readFile(arquivo, 'utf8');
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        return res.end(dados);
+      }
+      let corpo = '';
+      for await (const parte of req) corpo += parte;
+      const dados = JSON.parse(corpo);
+      if (!Array.isArray(dados)) throw new Error('Envie uma lista de registros.');
+      await fs.promises.writeFile(arquivo, JSON.stringify(dados, null, 2), 'utf8');
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify({ sucesso: true }));
+    } catch (erro) {
+      res.writeHead(400, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify({ erro: 'Não foi possível consultar ou salvar os dados acadêmicos.' }));
+    }
+  }
+
   // Disponibiliza a rota de consulta das turmas.
   if (req.url === '/turmas' && req.method === 'GET') {
     try {

@@ -8,9 +8,9 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from 'react-native';
+import { CampoTexto } from '../../components/common/Campos';
 import { mostrarAviso } from '../../utils/avisos';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -38,6 +38,10 @@ export default function DetalhePortariaDI({ navigation, route }) {
 
   const [pedidos, setPedidos] = useState(pedidosPrefeituraData);
   const [pedido, setPedido] = useState(null);
+
+  useEffect(() => {
+    if (pedido) navigation.setOptions({ title: pedido.nomeEscolaProposta });
+  }, [pedido, navigation]);
   const [carregando, setCarregando] = useState(true);
   const [salvando, setSalvando] = useState(false);
   const [abaAtiva, setAbaAtiva] = useState('redacao'); // 'pedido', 'redacao', 'documento'
@@ -255,34 +259,10 @@ export default function DetalhePortariaDI({ navigation, route }) {
   }
 
   return (
-    <SafeAreaView style={styles.tela} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.tela} edges={['bottom']}>
       <StatusBar style="dark" />
 
       {/* Cabeçalho */}
-      <View style={styles.cabecalho}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Voltar"
-          style={styles.botaoVoltar}
-          onPress={() => navigation.goBack()}
-        >
-          <Ionicons name="chevron-back" size={22} color="#456186" />
-        </Pressable>
-
-        <View style={styles.cabecalhoTextos}>
-          <Text style={styles.identificadorSuperior}>DIRETORIA DE INSPEÇÃO · PORTARIAS</Text>
-          <Text style={styles.titulo} numberOfLines={1}>
-            {pedido.nomeEscolaProposta}
-          </Text>
-        </View>
-
-        {portariaJaSalva && (
-          <View style={styles.badgeSalvo}>
-            <Ionicons name="checkmark-done" size={14} color="#166534" />
-            <Text style={styles.badgeSalvoTexto}>Salva</Text>
-          </View>
-        )}
-      </View>
 
       {/* Identificação da Escola */}
       <View style={styles.areaEscola}>
@@ -401,118 +381,73 @@ export default function DetalhePortariaDI({ navigation, route }) {
             {/* SEÇÃO 1: NÚMERO E DATA (AUTOMÁTICOS) */}
             <Text style={styles.tituloSecao}>1. Identificação do Ato (Automático)</Text>
             <View style={styles.cartao}>
-              <View style={styles.gradeDupla}>
-                <View style={styles.colunaMeio}>
-                  <Text style={styles.rotuloCampo}>Número da Portaria</Text>
-                  <View style={styles.campoAutomaticoBox}>
-                    <Ionicons name="barcode-outline" size={16} color="#2457C5" style={{ marginRight: 6 }} />
-                    <TextInput
-                      style={styles.inputAutomatico}
-                      value={numeroPortaria}
-                      onChangeText={setNumeroPortaria}
-                      placeholder="DI-XXX/2026"
-                      placeholderTextColor="#9AA8B9"
-                    />
-                  </View>
-                  <Text style={styles.dicaCampo}>Gerado sequencialmente</Text>
-                </View>
-
-                <View style={styles.colunaMeio}>
-                  <Text style={styles.rotuloCampo}>Data de Emissão</Text>
-                  <View style={styles.campoAutomaticoBox}>
-                    <Ionicons name="calendar-outline" size={16} color="#2457C5" style={{ marginRight: 6 }} />
-                    <TextInput
-                      style={styles.inputAutomatico}
-                      value={dataFormatada}
-                      onChangeText={setDataFormatada}
-                      placeholder="DD/MM/AAAA"
-                      placeholderTextColor="#9AA8B9"
-                    />
-                  </View>
-                  <Text style={styles.dicaCampo}>Data atual do sistema</Text>
-                </View>
-              </View>
+              <CampoTexto rotulo="Número da portaria" value={numeroPortaria} editable={false} />
+              <CampoTexto rotulo="Data de emissão" value={dataFormatada} editable={false} />
             </View>
 
             {/* SEÇÃO 2: EMENTA */}
             <Text style={styles.tituloSecao}>2. Ementa (Objeto Resumido)</Text>
             <View style={styles.cartao}>
-              <Text style={styles.dicaExplicativa}>
-                Resumo formal da decisão administrativa que autoriza a criação da escola.
-              </Text>
-              <TextInput
-                style={[styles.campo, styles.campoCurto]}
+              <CampoTexto
+                rotulo="Resumo formal da decisão administrativa que autoriza a criação da escola."
                 value={ementa}
                 onChangeText={setEmenta}
                 multiline
                 placeholder="Ex.: Dispõe sobre a autorização prévia para..."
-                placeholderTextColor="#9AA8B9"
               />
             </View>
 
             {/* SEÇÃO 3: PREÂMBULO E CONSIDERANDOS */}
             <Text style={styles.tituloSecao}>3. Preâmbulo e Motivação (Considerandos)</Text>
             <View style={styles.cartao}>
-              <Text style={styles.dicaExplicativa}>
-                Identificação da autoridade competente e os fundamentos jurídicos e fáticos que motivam a expedição do ato.
-              </Text>
-              <TextInput
-                style={[styles.campo, styles.campoMedio]}
+              <CampoTexto
+                rotulo="Identificação da autoridade competente e os fundamentos jurídicos e fáticos que motivam a expedição do ato."
                 value={preambulo}
                 onChangeText={setPreambulo}
                 multiline
                 placeholder="Ex.: A DIRETORIA DE INSPEÇÃO, considerando..."
-                placeholderTextColor="#9AA8B9"
               />
             </View>
 
             {/* SEÇÃO 4: ARTIGOS NORMATIVOS */}
             <Text style={styles.tituloSecao}>4. Disposições Normativas (Artigos)</Text>
             <View style={styles.cartao}>
-              <Text style={styles.rotuloCampo}>Artigo 1º · Objeto da Autorização</Text>
-              <TextInput
-                style={[styles.campo, styles.campoArtigo]}
+              <CampoTexto
+                rotulo="Artigo 1º · Objeto da Autorização"
                 value={artigo1}
                 onChangeText={setArtigo1}
                 multiline
                 placeholder="Art. 1º Autorizar a abertura..."
-                placeholderTextColor="#9AA8B9"
               />
 
               <View style={styles.espacoSeparador} />
 
-              <Text style={styles.rotuloCampo}>Artigo 2º · Determinação ao G.U.E.</Text>
-              <TextInput
-                style={[styles.campo, styles.campoArtigo]}
+              <CampoTexto
+                rotulo="Artigo 2º · Determinação ao G.U.E."
                 value={artigo2}
                 onChangeText={setArtigo2}
                 multiline
                 placeholder="Art. 2º Determinar ao G.U.E. o planejamento..."
-                placeholderTextColor="#9AA8B9"
               />
 
               <View style={styles.espacoSeparador} />
 
-              <Text style={styles.rotuloCampo}>Artigo 3º · Exigências e Homologação Técnica</Text>
-              <TextInput
-                style={[styles.campo, styles.campoArtigo]}
+              <CampoTexto
+                rotulo="Artigo 3º · Exigências e Homologação Técnica"
                 value={artigo3}
                 onChangeText={setArtigo3}
                 multiline
                 placeholder="Art. 3º O projeto elaborado pelo G.U.E. deverá..."
-                placeholderTextColor="#9AA8B9"
               />
 
               <View style={styles.espacoSeparador} />
 
-              <Text style={styles.rotuloCampo}>Artigo 4º · Cláusula de Vigência</Text>
-              <TextInput
-                style={[styles.campo, styles.campoArtigo]}
+              <CampoTexto
+                rotulo="Artigo 4º · Cláusula de Vigência"
                 value={artigo4}
                 onChangeText={setArtigo4}
                 multiline
                 placeholder="Art. 4º Esta Portaria entra em vigor..."
-                placeholderTextColor="#9AA8B9"
               />
             </View>
 
@@ -521,38 +456,32 @@ export default function DetalhePortariaDI({ navigation, route }) {
             <View style={styles.cartao}>
               <View style={styles.gradeDupla}>
                 <View style={styles.colunaMeio}>
-                  <Text style={styles.rotuloCampo}>Localidade</Text>
-                  <TextInput
-                    style={styles.campo}
+                  <CampoTexto
+                    rotulo="Localidade"
                     value={localidade}
                     onChangeText={setLocalidade}
                     placeholder="Aracaju/SE"
-                    placeholderTextColor="#9AA8B9"
                   />
                 </View>
 
                 <View style={styles.colunaMeio}>
-                  <Text style={styles.rotuloCampo}>Data por Extenso</Text>
-                  <TextInput
-                    style={styles.campo}
+                  <CampoTexto
+                    rotulo="Data por Extenso"
                     value={dataExtenso}
-                    onChangeText={setDataExtenso}
+                    editable={false}
                     placeholder="22 de novembro de 2026"
-                    placeholderTextColor="#9AA8B9"
                   />
                 </View>
               </View>
 
               <View style={styles.espacoSeparador} />
 
-              <Text style={styles.rotuloCampo}>Cargo / Órgão Signatário</Text>
-              <TextInput
-                style={[styles.campo, styles.campoCurto]}
+              <CampoTexto
+                rotulo="Cargo / Órgão Signatário"
                 value={signatario}
                 onChangeText={setSignatario}
                 multiline
                 placeholder="DIRETORIA DE INSPEÇÃO ESCOLAR (D.I.)..."
-                placeholderTextColor="#9AA8B9"
               />
             </View>
 
@@ -579,7 +508,7 @@ export default function DetalhePortariaDI({ navigation, route }) {
                   <Ionicons name="cloud-upload-outline" size={18} color="#FFFFFF" />
                 )}
                 <Text style={styles.botaoPrincipalTexto}>
-                  {salvando ? 'Salvando JSON...' : 'Salvar Portaria (JSON)'}
+                  {salvando ? 'Salvando...' : 'Emitir portaria'}
                 </Text>
               </Pressable>
             </View>
@@ -592,19 +521,12 @@ export default function DetalhePortariaDI({ navigation, route }) {
             <View style={styles.cabecalhoDocumento}>
               <Text style={styles.tituloSecao}>Texto Legal Unificado da Portaria</Text>
               <Text style={styles.descricaoSecao}>
-                Todos os campos separados foram consolidados neste documento oficial único, salvo em formato JSON no servidor.
+                Todos os campos separados foram consolidados neste documento oficial único, salvo no sistema.
               </Text>
             </View>
 
             {/* FOLHA OFICIAL SIMULADA */}
             <View style={styles.folhaOficial}>
-              <View style={styles.timbreOficial}>
-                <Ionicons name="shield-checkmark-outline" size={28} color="#1E3A8A" />
-                <Text style={styles.textoTimbreEstado}>ESTADO DE SERGIPE</Text>
-                <Text style={styles.textoTimbreSecretaria}>SECRETARIA DE ESTADO DA EDUCAÇÃO</Text>
-                <Text style={styles.textoTimbreDiretoria}>DIRETORIA DE INSPEÇÃO ESCOLAR — D.I.</Text>
-                <View style={styles.linhaDivisoriaTimbre} />
-              </View>
 
               <Text style={styles.textoDocumentoFinalSelectable} selectable>
                 {textoDocumentoUnificado}
@@ -633,7 +555,7 @@ export default function DetalhePortariaDI({ navigation, route }) {
                   <Ionicons name="save-outline" size={18} color="#FFFFFF" />
                 )}
                 <Text style={styles.botaoPrincipalTexto}>
-                  {salvando ? 'Salvando...' : portariaJaSalva ? 'Atualizar Portaria (JSON)' : 'Salvar Portaria (JSON)'}
+                  {salvando ? 'Salvando...' : portariaJaSalva ? 'Atualizar portaria' : 'Salvar Portaria (JSON)'}
                 </Text>
               </Pressable>
             </View>

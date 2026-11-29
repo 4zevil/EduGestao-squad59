@@ -1,14 +1,8 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
-import {
-  FlatList,
-  SafeAreaView,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { FlatList, SafeAreaView, StyleSheet, Text, TouchableOpacity } from 'react-native';
+import { CampoPesquisa } from '../../components/common/Campos';
+import { ItemLista } from '../../components/common/Painel';
 
 import { carregarDiarios } from '../../utils/diariosStorage';
 
@@ -121,126 +115,53 @@ useFocusEffect(
   }, [busca, diariosDoProfessor]);
 
   function renderCard({ item }) {
+    const concluido = item.status === 'concluido';
     const frequencia =
-      item.porcentagemFrequencia === null ||
-      item.porcentagemFrequencia === undefined
-        ? 'Pendente'
-        : `${item.porcentagemFrequencia}%`;
+      item.porcentagemFrequencia === null || item.porcentagemFrequencia === undefined
+        ? ''
+        : ` · Frequência ${item.porcentagemFrequencia}%`;
 
     return (
-  <TouchableOpacity
-    style={styles.card}
-    activeOpacity={0.8}
-    onPress={() => {
-      if (item.status === 'pendente') {
-        navigation.navigate('NovoDiario', { diario: item });
-      } else {
-        navigation.navigate('DetalheDiarioConsultado', { diario: item });
-      }
-    }}
-  >
-        <View style={styles.cardCabecalho}>
-          <Text style={styles.cardTitulo}>
-            {item.aula} - {item.turma}
-          </Text>
-
-          <View
-            style={[
-              styles.badge,
-              item.status === 'concluido'
-                ? styles.badgeConcluido
-                : styles.badgePendente,
-            ]}
-          >
-            <Text style={styles.badgeTexto}>
-              {formatarStatus(item.status)}
-            </Text>
-          </View>
-        </View>
-
-        <View style={styles.infoRow}>
-          <Text style={styles.label}>Professor:</Text>
-          <Text style={styles.valor}>{item.professor}</Text>
-        </View>
-
-        <View style={styles.infoRow}>
-          <Text style={styles.label}>Aula registrada:</Text>
-          <Text style={styles.valor}>{item.aulaId}</Text>
-        </View>
-
-        <View style={styles.infoRow}>
-          <Text style={styles.label}>Data e hora da aula:</Text>
-          <Text style={styles.valor}>
-            {formatarDataHora(item.dataAula, item.horarioAula)}
-          </Text>
-        </View>
-
-        <View style={styles.infoRow}>
-          <Text style={styles.label}>Conclusão do diário:</Text>
-          <Text style={styles.valor}>
-            {formatarDataHora(item.dataConclusao, item.horarioConclusao)}
-          </Text>
-        </View>
-
-        <View style={styles.infoColuna}>
-          <Text style={styles.label}>Conteúdo ministrado:</Text>
-          <Text style={styles.valor}>
-            {item.conteudoMinistrado || 'Ainda não preenchido'}
-          </Text>
-        </View>
-
-        <View style={styles.infoRow}>
-          <Text style={styles.label}>Frequência:</Text>
-          <Text style={styles.valor}>{frequencia}</Text>
-        </View>
-
-        <View style={styles.infoColuna}>
-          <Text style={styles.label}>Presentes:</Text>
-          <Text style={styles.valor}>
-            {formatarAlunos(item.alunosPresentes)}
-          </Text>
-        </View>
-
-        <View style={styles.infoColuna}>
-          <Text style={styles.label}>Ausentes:</Text>
-          <Text style={styles.valor}>
-            {formatarAlunos(item.alunosAusentes)}
-          </Text>
-        </View>
-       </TouchableOpacity>
+      <ItemLista
+        icone={concluido ? 'checkmark-done-outline' : 'create-outline'}
+        titulo={`${item.aula} · ${item.turma}`}
+        detalhe={`${formatarDataHora(item.dataAula, item.horarioAula)}${frequencia}`}
+        etiqueta={formatarStatus(item.status)}
+        corEtiqueta={concluido ? 'sucesso' : 'alerta'}
+        onPress={() =>
+          concluido
+            ? navigation.navigate('DetalheDiarioConsultado', { diario: item })
+            : navigation.navigate('NovoDiario', { diario: item })
+        }
+      />
     );
   }
 
   return (
     <SafeAreaView style={styles.container}>
-      <Text style={styles.titulo}>Diários</Text>
-
-      <TouchableOpacity
-        style={styles.botaoNovo}
-        activeOpacity={0.8}
-        onPress={() => navigation.navigate('NovoDiario')}
-      >
-        <Text style={styles.botaoNovoMais}>+</Text>
-        <Text style={styles.botaoNovoTexto}>Novo diário</Text>
-      </TouchableOpacity>
-
-      <TouchableOpacity
-        style={styles.botaoConsultados}
-        activeOpacity={0.8}
-        onPress={() => navigation.navigate('DiarioConsultado')}
-      >
-        <Text style={styles.botaoConsultadosTexto}>Ver diários consultados</Text>
-      </TouchableOpacity>
-
-      <TextInput
-        style={styles.inputBusca}
-        placeholder="Pesquisar diários..."
-        placeholderTextColor="#8e8e93"
-        value={busca}
-        onChangeText={setBusca}
-      />
-
       <FlatList
+        ListHeaderComponent={
+          <>
+            <TouchableOpacity
+              style={styles.botaoNovo}
+              activeOpacity={0.8}
+              onPress={() => navigation.navigate('NovoDiario')}
+            >
+              <Text style={styles.botaoNovoMais}>+</Text>
+              <Text style={styles.botaoNovoTexto}>Novo diário</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.botaoConsultados}
+              activeOpacity={0.8}
+              onPress={() => navigation.navigate('DiarioConsultado')}
+            >
+              <Text style={styles.botaoConsultadosTexto}>Ver diários concluídos</Text>
+            </TouchableOpacity>
+
+            <CampoPesquisa value={busca} onChangeText={setBusca} placeholder="Pesquisar diários..." style={{ marginBottom: 20 }} />
+          </>
+        }
         data={diariosFiltrados}
         keyExtractor={(item) => item.id}
         renderItem={renderCard}
@@ -315,6 +236,8 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   listaContainer: {
+    paddingHorizontal: 16,
+    paddingTop: 16,
     paddingBottom: 20,
     flexGrow: 1,
   },

@@ -103,11 +103,12 @@ export default function CalendarioProfessor({
 
   function formatarData(data) {
     const [anoData, mesData, diaData] = data.split('-').map(Number);
-    return new Date(anoData, mesData - 1, diaData).toLocaleDateString('pt-BR', {
+    const texto = new Date(anoData, mesData - 1, diaData).toLocaleDateString('pt-BR', {
       weekday: 'long',
       day: 'numeric',
       month: 'long',
     });
+    return texto.charAt(0).toUpperCase() + texto.slice(1);
   }
 
    return (
@@ -334,7 +335,6 @@ const styles = StyleSheet.create({
     fontSize: 21,
     fontWeight: 'bold',
     color: colors.textPrimary,
-    textTransform: 'capitalize',
     marginBottom: spacing.md,
   },
   vazio: {

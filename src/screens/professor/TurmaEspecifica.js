@@ -1,6 +1,7 @@
+import useDadosAcademicos from '../../utils/useDadosAcademicos';
 
 // Importa o React e o hook useState para controlar os dados da tela.
-import React, { useState } from 'react';
+import React from 'react';
 
 // Importa os componentes necessários para construir a interface.
 import {
@@ -12,18 +13,18 @@ import {
 } from 'react-native';
 
 // Importa os dados locais do projeto.
-import turmasData from '../../data/turmas.json';
-import alunosData from '../../data/alunos.json';
 import disciplinasData from '../../data/disciplinas.json';
-import professorTurmasData from '../../data/professorTurmas.json';
 
 // Define a tela que apresenta os detalhes de uma turma.
 export default function TurmaEspecifica({ route, navigation }) {
+  const { turmas: turmasData, alunos: alunosData, professorTurmas: professorTurmasData, escolas: escolasData } = useDadosAcademicos();
   // Recebe o ID da turma e o código do professor enviados pela tela anterior.
   const { turmaId, professorId } = route.params;
 
   // Procura a turma selecionada no arquivo JSON.
   const turma = turmasData.find((item) => item.id === turmaId);
+
+  const escola = escolasData.find((item) => item.id === turma?.escolaId);
 
   // Procura os alunos vinculados à turma selecionada.
   const alunosDaTurma = alunosData.filter(
@@ -74,16 +75,21 @@ export default function TurmaEspecifica({ route, navigation }) {
       {/* Exibe o nome da turma selecionada. */}
       <Text style={styles.titulo}>{turma.turma}</Text>
 
-      {/* Exibe a sala cadastrada no arquivo turmas.json. */}
-      <View style={styles.card}>
-        <Text style={styles.rotulo}>Sala</Text>
-        <Text style={styles.valor}>{turma.sala}</Text>
-      </View>
+      {escola ? <Text style={styles.escola}>{escola.nome}</Text> : null}
 
-      {/* Exibe a quantidade de alunos vinculados à turma nos dados locais. */}
-      <View style={styles.card}>
-        <Text style={styles.rotulo}>Alunos cadastrados</Text>
-        <Text style={styles.valor}>{alunosDaTurma.length}</Text>
+      <View style={styles.linhaInfo}>
+        <View style={styles.info}>
+          <Text style={styles.rotulo}>Turno</Text>
+          <Text style={styles.valor}>{turma.turno || 'Não informado'}</Text>
+        </View>
+        <View style={styles.info}>
+          <Text style={styles.rotulo}>Sala</Text>
+          <Text style={styles.valor}>{turma.sala}</Text>
+        </View>
+        <View style={styles.info}>
+          <Text style={styles.rotulo}>Alunos</Text>
+          <Text style={styles.valor}>{turma.alunos ?? alunosDaTurma.length}</Text>
+        </View>
       </View>
 
       {/* Lista as disciplinas associadas ao professor nessa turma. */}
@@ -128,14 +134,32 @@ export default function TurmaEspecifica({ route, navigation }) {
 const styles = StyleSheet.create({
   container: {
     flexGrow: 1,
-    padding: 20,
-    backgroundColor: '#F5F7FA',
+    padding: 16,
+    backgroundColor: '#F4F7FC',
   },
   titulo: {
-    fontSize: 26,
+    fontSize: 24,
     fontWeight: 'bold',
-    marginBottom: 20,
     color: '#1E293B',
+  },
+  escola: {
+    fontSize: 14,
+    color: '#5B6B84',
+    marginTop: 4,
+  },
+  linhaInfo: {
+    flexDirection: 'row',
+    gap: 10,
+    marginTop: 16,
+    marginBottom: 20,
+  },
+  info: {
+    flex: 1,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#E3E9F2',
+    padding: 12,
   },
   subtitulo: {
     fontSize: 20,

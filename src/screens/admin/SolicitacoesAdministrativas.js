@@ -4,10 +4,10 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View,
   useWindowDimensions,
 } from 'react-native';
+import { CampoPesquisa, CampoTexto } from '../../components/common/Campos';
 import { mostrarAviso } from '../../utils/avisos';
 
 import professores from '../../data/professores.json';
@@ -54,6 +54,8 @@ export default function SolicitacoesAdministrativas({ navigation }) {
 
   const [solicitacoes, setSolicitacoes] = useState([]);
   const [busca, setBusca] = useState('');
+  const [salvando, setSalvando] = useState(false);
+  const [tipoFiltro, setTipoFiltro] = useState('todas');
   const [carregando, setCarregando] = useState(true);
   const [pareceres, setPareceres] = useState({});
   const [aulas, setAulas] = useState(aulasIniciais);
@@ -108,6 +110,7 @@ export default function SolicitacoesAdministrativas({ navigation }) {
   }
 
   async function responder(id, decisao) {
+    if (salvando) return;
     const justificativa = (pareceres[id] || '').trim();
 
     if (decisao === 'negada' && !justificativa) {
@@ -115,9 +118,10 @@ export default function SolicitacoesAdministrativas({ navigation }) {
       return;
     }
 
+    setSalvando(true);
     try {
       const solicitacao = solicitacoes.find((s) => s.id === id);
-      await responderSolicitacao(id, decisao, justificativa);
+      if (!solicitacao || solicitacao.status !== 'pendente') throw new Error('Solicitação já analisada.');
 
       // Ao aprovar reposição ou antecipação, cria a nova aula no calendário do professor
       if (decisao === 'aprovada' && solicitacao) {
@@ -125,13 +129,10 @@ export default function SolicitacoesAdministrativas({ navigation }) {
           const todasAulas = await carregarAulas();
           const aulaOriginal = todasAulas.find((a) => a.id === solicitacao.aulaId);
 
-          const maiorNumero = todasAulas.reduce((maior, aula) => {
-            const num = Number(String(aula.id).replace('AUL', '')) || 0;
-            return Math.max(maior, num);
-          }, 0);
+          if (!aulaOriginal) throw new Error('Aula original não encontrada.');
 
           const novaAula = {
-            id: `AUL${String(maiorNumero + 1).padStart(3, '0')}`,
+            id: `AUL-${solicitacao.id}`,
             professorId: solicitacao.professorId,
             turmaId: aulaOriginal?.turmaId || 'TUR001',
             disciplinaId: aulaOriginal?.disciplinaId || 'DIS001',
@@ -141,10 +142,11 @@ export default function SolicitacoesAdministrativas({ navigation }) {
             status: 'agendada',
           };
 
-          await adicionarAula(novaAula);
+          if (!todasAulas.some((aula) => aula.id === novaAula.id)) await adicionarAula(novaAula);
         }
       }
 
+      await responderSolicitacao(id, decisao, justificativa);
       mostrarAviso(
         'Sucesso',
         decisao === 'aprovada'
@@ -157,12 +159,15 @@ export default function SolicitacoesAdministrativas({ navigation }) {
       carregarDados();
     } catch (erro) {
       mostrarAviso('Erro', erro.message);
+    } finally {
+      setSalvando(false);
     }
   }
 
   const pendentesCount = solicitacoes.filter((s) => s.status === 'pendente').length;
 
   const solicitacoesFiltradas = solicitacoes.filter((item) => {
+    if (tipoFiltro !== 'todas' && item.tipo !== tipoFiltro) return false;
     const termo = busca.toLowerCase().trim();
     const dados = obterDadosExtras(item);
 
@@ -179,8 +184,6 @@ export default function SolicitacoesAdministrativas({ navigation }) {
   return (
     <ScrollView style={styles.container}>
       <View style={[styles.conteudo, isTabletOrDesktop && styles.conteudoWide]}>
-        <Text style={styles.titulo}>Solicitações dos Professores</Text>
-
         <View style={styles.cardResumo}>
           <Text style={styles.textoResumo}>
             Pendentes de análise:{' '}
@@ -188,14 +191,15 @@ export default function SolicitacoesAdministrativas({ navigation }) {
           </Text>
         </View>
 
-        <TextInput
-          style={styles.inputBusca}
-          placeholder="Pesquisar por professor, disciplina, turma..."
-          placeholderTextColor="#8e8e93"
-          value={busca}
-          onChangeText={setBusca}
-        />
+        <CampoPesquisa value={busca} onChangeText={setBusca} placeholder="Pesquisar por professor, disciplina, turma..." style={{ marginBottom: spacing.lg }} />
 
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
+          {['todas', 'reposicao', 'antecipacao'].map((tipo) => (
+            <Pressable key={tipo} accessibilityRole="button" accessibilityState={{ selected: tipoFiltro === tipo }} onPress={() => setTipoFiltro(tipo)} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 10, backgroundColor: tipoFiltro === tipo ? '#2457C5' : '#E8EEFA' }}>
+              <Text style={{ color: tipoFiltro === tipo ? '#FFFFFF' : '#2457C5' }}>{tipo === 'todas' ? 'Todas' : tipo === 'reposicao' ? 'Reposição' : 'Antecipação'}</Text>
+            </Pressable>
+          ))}
+        </View>
         {carregando ? (
           <Text style={styles.textoVazio}>Carregando solicitações...</Text>
         ) : solicitacoesFiltradas.length === 0 ? (
@@ -325,14 +329,9 @@ export default function SolicitacoesAdministrativas({ navigation }) {
 
                 {ehPendente ? (
                   <View style={styles.areaAcoes}>
-                    <Text style={styles.labelParecer}>
-                      Parecer (obrigatório se for negar):
-                    </Text>
-
-                    <TextInput
-                      style={styles.inputParecer}
+                    <CampoTexto
+                      rotulo="Parecer (obrigatório se for negar)"
                       placeholder="Descreva o motivo ou observação..."
-                      placeholderTextColor="#8e8e93"
                       value={pareceres[item.id] || ''}
                       onChangeText={(texto) =>
                         setPareceres((prev) => ({ ...prev, [item.id]: texto }))
@@ -343,7 +342,7 @@ export default function SolicitacoesAdministrativas({ navigation }) {
                     <View style={styles.linhaBotoes}>
                       <Pressable
                         style={styles.botaoNegar}
-                        onPress={() => responder(item.id, 'negada')}
+                        disabled={salvando} onPress={() => responder(item.id, 'negada')}
                       >
                         <Text style={styles.textoBotao}>Negar</Text>
                       </Pressable>

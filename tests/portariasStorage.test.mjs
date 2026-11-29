@@ -16,11 +16,20 @@ test('data automática retorna formatos esperados', () => {
   assert.equal(data.ano, String(new Date().getFullYear()));
 });
 
-test('gerar próximo número da portaria retorna formato DI-XXX/ANO sequencial', async () => {
-  const proximo = await gerarProximoNumeroPortaria();
-  assert.ok(/^DI-\d{3}\/\d{4}$/.test(proximo));
+test('gerar próximo número considera portarias já existentes', async (t) => {
   const anoAtual = String(new Date().getFullYear());
-  assert.ok(proximo.endsWith(`/${anoAtual}`));
+  t.mock.method(globalThis, 'fetch', async () => new Response(JSON.stringify([{ numero: `DI-207/${anoAtual}` }]), { status: 200 }));
+  const proximo = await gerarProximoNumeroPortaria();
+  assert.equal(proximo, `DI-208/${anoAtual}`);
+});
+
+test('falha ao encaminhar portaria não é reportada como sucesso', async (t) => {
+  t.mock.method(globalThis, 'fetch', async (url, opcoes = {}) => {
+    const rota = String(url).split('/').pop();
+    if (opcoes.method === 'PUT' && rota === 'pedidosEscolasDI') return new Response('{}', { status: 503 });
+    return new Response('[]', { status: 200 });
+  });
+  await assert.rejects(emitirPortariaDI({ pedidoPrefeituraId: 'PREF-QA', numero: 'DI-102/2026', nomeEscola: 'Escola de teste', artigos: ['Art. 1º'] }), /salvar os pedidos/);
 });
 
 test('montarTextoDocumentoLegal une os campos separados em um documento oficial único', () => {

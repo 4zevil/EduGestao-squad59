@@ -1,14 +1,9 @@
+import ModalFormulario from '../../components/common/ModalFormulario';
 import React, { useState, useEffect } from 'react';
-import {
-  Modal,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { CampoPesquisa, CampoTexto } from '../../components/common/Campos';
 import { mostrarAviso } from '../../utils/avisos';
+import DetalhesRecolhiveis from '../../components/common/DetalhesRecolhiveis';
 
 import pedidosEscolasData from '../../data/pedidosEscolasDI.json';
 import escolasData from '../../data/escolas.json';
@@ -19,6 +14,7 @@ export default function NovasEscolasPortarias({ navigation }) {
   const [busca, setBusca] = useState('');
   const [filtro, setFiltro] = useState('todas');
   const [carregando, setCarregando] = useState(true);
+  const [enviando, setEnviando] = useState(false);
 
   // Modal para Elaborar / Criar o Projeto de Escola baseado na Portaria
   const [modalProjeto, setModalProjeto] = useState(false);
@@ -136,17 +132,18 @@ export default function NovasEscolasPortarias({ navigation }) {
     const bairroEsc = obterBairroEscola(pedido);
     const numPort = pedido.portaria?.numero || pedido.numeroPortaria || pedido.id;
 
+    const detalhes = pedido.projeto?.detalhes || pedido.dados || {};
     setPedidoSelecionado(pedido);
-    setTituloProjeto(`Projeto de Criação de Escola - Portaria ${numPort}`);
+    setTituloProjeto(pedido.projeto?.titulo || `Projeto de Criação de Escola - Portaria ${numPort}`);
     setNomeEscola(nomeEsc);
     setMunicipio(munEsc);
     setBairro(bairroEsc);
-    setSeriesOfertadas('Ensino Fundamental II (6º ao 9º ano)');
-    setProfessoresMateria('Matemática, Língua Portuguesa, História, Geografia');
+    setSeriesOfertadas(detalhes.series || 'Ensino Fundamental II (6º ao 9º ano)');
+    setProfessoresMateria(detalhes.disciplinas || 'Matemática, Língua Portuguesa, História, Geografia');
     setResumoJustificativa(
-      `Atendimento aos termos da Portaria ${numPort}. Planejamento estrutural de salas, abertura de múltiplas turmas e corpo docente para submissão e homologação pela Diretoria de Inspeção (D.I.).`
+      pedido.projeto?.resumo || `Atendimento aos termos da Portaria ${numPort}. Planejamento estrutural de salas, abertura de múltiplas turmas e corpo docente para submissão e homologação pela Diretoria de Inspeção (D.I.).`
     );
-    setTurmasPlanejadas([
+    setTurmasPlanejadas(detalhes.turmas?.length ? detalhes.turmas.map((t) => ({ ...t, alunos: String(t.alunos ?? '') })) : [
       { id: '1', nome: '6º Ano A', sala: 'Sala 01', alunos: '35', turno: 'Manhã' },
       { id: '2', nome: '7º Ano A', sala: 'Sala 02', alunos: '35', turno: 'Manhã' },
       { id: '3', nome: '8º Ano A', sala: 'Sala 03', alunos: '30', turno: 'Tarde' },
@@ -156,17 +153,19 @@ export default function NovasEscolasPortarias({ navigation }) {
 
   // Envia o projeto elaborado de volta ao DI para análise e decisão final (Aprovar/Negar)
   async function enviarProjetoAoDI() {
+    if (enviando) return;
     if (!tituloProjeto.trim() || !nomeEscola.trim() || !resumoJustificativa.trim()) {
       mostrarAviso('Atenção', 'Preencha o título do projeto, o nome da escola e o resumo/justificativa.');
       return;
     }
 
     const turmasValidas = turmasPlanejadas.filter((t) => t.nome && t.nome.trim());
-    if (turmasValidas.length === 0) {
+    if (turmasValidas.length !== turmasPlanejadas.length || turmasValidas.length === 0 || turmasValidas.some((t) => !t.sala?.trim() || !t.turno?.trim() || !Number.isInteger(Number(t.alunos)) || Number(t.alunos) <= 0)) {
       mostrarAviso('Atenção', 'Configure ao menos uma turma válida com sala e capacidade.');
       return;
     }
 
+    setEnviando(true);
     try {
       const hoje = new Date().toISOString().split('T')[0];
       const totalAlunos = turmasValidas.reduce(
@@ -179,7 +178,7 @@ export default function NovasEscolasPortarias({ navigation }) {
         ...pedidoSelecionado,
         id: pedidoSelecionado.id,
         tipo: 'projeto_nova_escola',
-        portariaId: pedidoSelecionado.id,
+        portariaId: pedidoSelecionado.portariaId || pedidoSelecionado.id,
         numeroPortaria: pedidoSelecionado.portaria?.numero || pedidoSelecionado.numeroPortaria || 'DI-101/2026',
         escolaId: pedidoSelecionado.escolaId,
         escolaNome: nomeEscola.trim(),
@@ -220,15 +219,16 @@ export default function NovasEscolasPortarias({ navigation }) {
         parecer: null,
       };
 
-      const atualizados = pedidos.map((p) => {
+      const listaAtual = await carregarPedidosDI(pedidosEscolasData);
+      const atualizados = listaAtual.map((p) => {
         if (p.id === pedidoSelecionado.id) {
           return pedidoAtualizado;
         }
         return p;
       });
 
-      setPedidos(atualizados);
       await salvarPedidosDI(atualizados);
+      setPedidos(atualizados);
 
       setModalProjeto(false);
 
@@ -238,6 +238,8 @@ export default function NovasEscolasPortarias({ navigation }) {
       );
     } catch (e) {
       mostrarAviso('Erro ao enviar projeto', e.message || 'Falha ao registrar.');
+    } finally {
+      setEnviando(false);
     }
   }
 
@@ -275,9 +277,8 @@ export default function NovasEscolasPortarias({ navigation }) {
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.conteudo}>
 
-      <Text style={styles.titulo}>Novas Escolas · Portarias do D.I.</Text>
       <Text style={styles.descricao}>
-        Aqui estão as portarias emitidas pelo D.I. O G.U.E cria o projeto completo da nova escola (com múltiplas turmas, salas e professores) e submete de volta para aprovação ou negação do D.I.
+        Portarias do D.I. para criar novas escolas. Elabore o projeto e envie para aprovação.
       </Text>
 
       {/* Chips de filtro */}
@@ -301,12 +302,7 @@ export default function NovasEscolasPortarias({ navigation }) {
         ))}
       </View>
 
-      <TextInput
-        style={styles.inputBusca}
-        placeholder="Pesquisar por escola, portaria ou projeto..."
-        value={busca}
-        onChangeText={setBusca}
-      />
+      <CampoPesquisa value={busca} onChangeText={setBusca} placeholder="Pesquisar por escola, portaria ou projeto..." style={{ marginBottom: 10 }} />
 
       <Text style={styles.contagem}>{pedidosFiltrados.length} portaria(s) encontrada(s)</Text>
 
@@ -345,15 +341,17 @@ export default function NovasEscolasPortarias({ navigation }) {
 
               <View style={styles.divisor} />
 
-              <Text style={styles.rotulo}>Solicitação da Portaria do D.I.:</Text>
+              <DetalhesRecolhiveis titulo="Ler portaria completa">
               <View style={styles.boxDocumentoPortaria}>
                 <Text style={styles.textoPortaria} selectable>
                   {textoPortaria}
                 </Text>
               </View>
+              </DetalhesRecolhiveis>
 
               {/* Projeto Escolar Criado pelo GUE com Múltiplas Turmas */}
               {item.projeto ? (
+                <DetalhesRecolhiveis titulo="Ver projeto e turmas">
                 <View style={styles.boxProjeto}>
                   <Text style={styles.rotuloProjeto}>Projeto Elaborado pelo G.U.E:</Text>
                   <Text style={styles.tituloProjeto}>{item.projeto.titulo}</Text>
@@ -374,6 +372,7 @@ export default function NovasEscolasPortarias({ navigation }) {
 
                   <Text style={styles.dataProjeto}>Enviado em: {item.projeto.enviadoEm}</Text>
                 </View>
+                </DetalhesRecolhiveis>
               ) : null}
 
               {/* Parecer do DI (se houver) */}
@@ -433,11 +432,7 @@ export default function NovasEscolasPortarias({ navigation }) {
       )}
 
       {/* MODAL DE CRIAÇÃO / ELABORAÇÃO DO PROJETO COM MÚLTIPLAS TURMAS E SALAS */}
-      <Modal visible={modalProjeto} transparent animationType="slide">
-        <View style={styles.fundoModal}>
-          <ScrollView contentContainerStyle={styles.scrollModal}>
-            <View style={styles.conteudoModal}>
-              <Text style={styles.tituloModal}>Criar Projeto de Nova Escola</Text>
+      <ModalFormulario visible={modalProjeto} titulo={'Projeto de nova escola'} onFechar={() => setModalProjeto(false)}>
               <Text style={styles.subModal}>
                 Baseado na Portaria {pedidoSelecionado?.portaria?.numero || pedidoSelecionado?.numeroPortaria || ''} do D.I. Adicione múltiplas turmas, salas e turnos.
               </Text>
@@ -460,17 +455,15 @@ export default function NovasEscolasPortarias({ navigation }) {
                 </ScrollView>
               </View>
 
-              <Text style={styles.labelModal}>Título do Projeto:</Text>
-              <TextInput
-                style={styles.inputModal}
+              <CampoTexto
+                rotulo="Título do Projeto"
                 value={tituloProjeto}
                 onChangeText={setTituloProjeto}
                 placeholder="Ex: Projeto Pedagógico e Criação de Turmas"
               />
 
-              <Text style={styles.labelModal}>Nome da Nova Escola:</Text>
-              <TextInput
-                style={styles.inputModal}
+              <CampoTexto
+                rotulo="Nome da Nova Escola"
                 value={nomeEscola}
                 onChangeText={setNomeEscola}
                 placeholder="Ex: Centro de Excelência Professora Maria Santos"
@@ -478,26 +471,23 @@ export default function NovasEscolasPortarias({ navigation }) {
 
               <View style={styles.linhaDupla}>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.labelModal}>Município:</Text>
-                  <TextInput
-                    style={styles.inputModal}
+                  <CampoTexto
+                    rotulo="Município"
                     value={municipio}
                     onChangeText={setMunicipio}
                   />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.labelModal}>Bairro:</Text>
-                  <TextInput
-                    style={styles.inputModal}
+                  <CampoTexto
+                    rotulo="Bairro"
                     value={bairro}
                     onChangeText={setBairro}
                   />
                 </View>
               </View>
 
-              <Text style={styles.labelModal}>Séries / Níveis de Ensino:</Text>
-              <TextInput
-                style={styles.inputModal}
+              <CampoTexto
+                rotulo="Séries / Níveis de Ensino"
                 value={seriesOfertadas}
                 onChangeText={setSeriesOfertadas}
                 placeholder="Ex: 6º ao 9º Ano do Fundamental"
@@ -524,18 +514,16 @@ export default function NovasEscolasPortarias({ navigation }) {
 
                   <View style={styles.linhaDupla}>
                     <View style={{ flex: 1.4 }}>
-                      <Text style={styles.microLabel}>Nome da Turma:</Text>
-                      <TextInput
-                        style={styles.inputModalMicro}
+                      <CampoTexto
+                        rotulo="Nome da Turma"
                         value={turma.nome}
                         onChangeText={(val) => atualizarTurma(idx, 'nome', val)}
                         placeholder="Ex: 6º Ano A"
                       />
                     </View>
                     <View style={{ flex: 1 }}>
-                      <Text style={styles.microLabel}>Sala:</Text>
-                      <TextInput
-                        style={styles.inputModalMicro}
+                      <CampoTexto
+                        rotulo="Sala"
                         value={turma.sala}
                         onChangeText={(val) => atualizarTurma(idx, 'sala', val)}
                         placeholder="Ex: Sala 01"
@@ -545,19 +533,16 @@ export default function NovasEscolasPortarias({ navigation }) {
 
                   <View style={[styles.linhaDupla, { marginTop: 6 }]}>
                     <View style={{ flex: 1 }}>
-                      <Text style={styles.microLabel}>Capacidade (Alunos):</Text>
-                      <TextInput
-                        style={styles.inputModalMicro}
+                      <CampoTexto
+                        rotulo="Capacidade (Alunos)"
+                        mascara="numero"
                         value={turma.alunos}
                         onChangeText={(val) => atualizarTurma(idx, 'alunos', val)}
-                        placeholder="Ex: 35"
-                        keyboardType="numeric"
                       />
                     </View>
                     <View style={{ flex: 1 }}>
-                      <Text style={styles.microLabel}>Turno:</Text>
-                      <TextInput
-                        style={styles.inputModalMicro}
+                      <CampoTexto
+                        rotulo="Turno"
                         value={turma.turno}
                         onChangeText={(val) => atualizarTurma(idx, 'turno', val)}
                         placeholder="Ex: Manhã / Integral"
@@ -567,17 +552,16 @@ export default function NovasEscolasPortarias({ navigation }) {
                 </View>
               ))}
 
-              <Text style={styles.labelModal}>Disciplinas / Corpo Docente Proposto:</Text>
-              <TextInput
-                style={styles.inputModal}
+              <CampoTexto
+                rotulo="Disciplinas / Corpo Docente Proposto"
                 value={professoresMateria}
                 onChangeText={setProfessoresMateria}
                 placeholder="Ex: Matemática, Português, Geografia, História"
               />
 
-              <Text style={styles.labelModal}>Justificativa / Resumo para o D.I. (*):</Text>
-              <TextInput
-                style={[styles.inputModal, styles.inputArea]}
+              <CampoTexto
+                rotulo="Justificativa / Resumo para o D.I."
+                obrigatorio
                 placeholder="Apresente os argumentos de atendimento à demanda escolar..."
                 value={resumoJustificativa}
                 onChangeText={setResumoJustificativa}
@@ -593,15 +577,12 @@ export default function NovasEscolasPortarias({ navigation }) {
                 </Pressable>
                 <Pressable
                   style={styles.btnConfirmarModal}
-                  onPress={enviarProjetoAoDI}
+                  disabled={enviando} onPress={enviarProjetoAoDI}
                 >
                   <Text style={styles.textoBtnConfirmar}>Enviar Projeto ao D.I.</Text>
                 </Pressable>
               </View>
-            </View>
-          </ScrollView>
-        </View>
-      </Modal>
+      </ModalFormulario>
     </ScrollView>
   );
 }

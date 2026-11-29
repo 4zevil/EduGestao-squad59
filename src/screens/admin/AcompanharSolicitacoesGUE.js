@@ -1,18 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import {
-  FlatList,
-  Modal,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
-import { mostrarAviso } from '../../utils/avisos';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { CampoPesquisa } from '../../components/common/Campos';
+
 
 import { carregarPedidosEdicao } from '../../utils/pedidosEdicaoStorage';
-import { colors } from '../../styles/theme';
+
 
 export default function AcompanharSolicitacoesGUE({ navigation }) {
   const [pedidos, setPedidos] = useState([]);
@@ -67,9 +59,8 @@ export default function AcompanharSolicitacoesGUE({ navigation }) {
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.conteudo}>
 
-      <Text style={styles.titulo}>Pedidos de Edição</Text>
       <Text style={styles.descricao}>
-        Acompanhe apenas as solicitações de edição (matriz curricular, séries e turmas de escolas existentes) enviadas para análise e aprovação da Diretoria de Inspeção (D.I.).
+        Alterações de escolas e turmas enviadas para aprovação do D.I.
       </Text>
 
       {/* Filtros de status */}
@@ -97,12 +88,7 @@ export default function AcompanharSolicitacoesGUE({ navigation }) {
         ))}
       </View>
 
-      <TextInput
-        style={styles.inputBusca}
-        placeholder="Pesquisar por motivo, turma ou escola..."
-        value={busca}
-        onChangeText={setBusca}
-      />
+      <CampoPesquisa value={busca} onChangeText={setBusca} placeholder="Pesquisar por motivo, turma ou escola..." style={{ marginBottom: 10 }} />
 
       <Text style={styles.contagem}>{filtradas.length} pedido(s) de edição encontrado(s)</Text>
 

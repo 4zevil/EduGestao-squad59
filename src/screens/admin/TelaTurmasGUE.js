@@ -1,455 +1,438 @@
+import ModalFormulario from '../../components/common/ModalFormulario';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { useFocusEffect } from '@react-navigation/native';
 
-import React, { useEffect, useState } from 'react';
-import {
-  View,
-  Text,
-  TextInput,
-  ScrollView,
-  TouchableOpacity,
-  StyleSheet,
-  Modal,
-} from 'react-native';
 import { mostrarAviso } from '../../utils/avisos';
+import escolasIniciais from '../../data/escolas.json';
+import turmasIniciais from '../../data/turmas.json';
+import { carregarTurmas } from '../../utils/turmasStorage';
+import { carregarEscolas } from '../../utils/escolasStorage';
+import { adicionarPedidoEdicao } from '../../utils/pedidosEdicaoStorage';
+import { CampoPesquisa, CampoTexto } from '../../components/common/Campos';
+import { CORES, ItemLista } from '../../components/common/Painel';
+import VinculosTurma, { Selecao } from '../../components/common/VinculosTurma';
+import useDadosAcademicos from '../../utils/useDadosAcademicos';
 
-import escolas from '../../data/escolas.json';
-import { carregarTurmas, adicionarTurma } from '../../utils/turmasStorage';
+const TURNOS = ['Manhã', 'Tarde', 'Noite', 'Integral'];
 
-export default function TelaTurmasGUE() {
-  const [turmas, setTurmas] = useState([]);
-  const [pesquisa, setPesquisa] = useState('');
-  const [modalVisivel, setModalVisivel] = useState(false);
-
-  const [nomeTurma, setNomeTurma] = useState('');
-  const [quantidadeAlunos, setQuantidadeAlunos] = useState('');
-  const [sala, setSala] = useState('');
-
-    // Carrega as turmas armazenadas no servidor.
-  useEffect(() => {
-    async function buscarTurmas() {
-      try {
-        const turmasCarregadas = await carregarTurmas();
-        setTurmas(turmasCarregadas);
-      } catch (erro) {
-        mostrarAviso('Erro', erro.message);
-      }
-    }
-
-    buscarTurmas();
-  }, []);
-
-  // Filtra as turmas conforme a pesquisa.
-  const turmasFiltradas = turmas.filter((turma) => {
-    const texto = pesquisa.trim().toLowerCase();
-
-    return (
-      turma.turma.toLowerCase().includes(texto) ||
-      turma.id.toLowerCase().includes(texto) ||
-      turma.sala.toLowerCase().includes(texto)
-    );
-  });
-
-  // Limpa os campos do formulário.
-  function limparFormulario() {
-    setNomeTurma('');
-    setQuantidadeAlunos('');
-    setSala('');
-  }
-
-  // Fecha o formulário.
-  function fecharFormulario() {
-    limparFormulario();
-    setModalVisivel(false);
-  }
-
-  // Cadastra uma nova turma na lista.
-  async function cadastrarTurma() {
-    const nome = nomeTurma.trim();
-    const salaInformada = sala.trim();
-    const alunos = Number(quantidadeAlunos.trim());
-
-    if (
-      nome === '' ||
-      salaInformada === '' ||
-      quantidadeAlunos.trim() === ''
-    ) {
-      mostrarAviso('Atenção', 'Preencha todos os campos.');
-      return;
-    }
-
-    if (!Number.isInteger(alunos) || alunos < 0) {
-      mostrarAviso(
-        'Atenção',
-        'Informe uma quantidade válida de alunos.'
-      );
-      return;
-    }
-
-    const turmaExistente = turmas.some(
-      (turma) =>
-        turma.turma.toLowerCase() === nome.toLowerCase()
-    );
-
-    if (turmaExistente) {
-      mostrarAviso(
-        'Atenção',
-        'Já existe uma turma cadastrada com esse nome.'
-      );
-      return;
-    }
-
-    // Gera um código ainda não utilizado.
-    let numero = 1;
-    let novoId = '';
-
-    do {
-      novoId = 'TUR' + String(numero).padStart(3, '0');
-      numero++;
-    } while (turmas.some((turma) => turma.id === novoId));
-
-    const novaTurma = {
-      id: novoId,
-      turma: nome,
-      alunos: alunos,
-      sala: salaInformada,
-    };
-
-    try {
-      await adicionarTurma(novaTurma);
-      setTurmas([...turmas, novaTurma]);
-      setPesquisa("");
-      fecharFormulario();
-      mostrarAviso("Sucesso", "Turma cadastrada com sucesso!");
-    } catch (erro) {
-      mostrarAviso("Erro", erro.message || "Não foi possível cadastrar a turma.");
-    }
-
-  }
+function Opcoes({ opcoes, selecionada, onSelecionar }) {
   return (
-    <View style={styles.container}>
+    <View style={styles.opcoes}>
+      {opcoes.map((opcao) => {
+        const marcada = opcao.valor === selecionada;
+        return (
+          <Pressable
+            key={opcao.valor}
+            accessibilityRole="radio"
+            accessibilityState={{ checked: marcada }}
+            style={[styles.opcao, marcada && styles.opcaoMarcada]}
+            onPress={() => onSelecionar(opcao.valor)}
+          >
+            <Text style={[styles.textoOpcao, marcada && styles.textoOpcaoMarcada]} numberOfLines={2}>
+              {opcao.rotulo}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+export default function TelaTurmasGUE({ route }) {
+  const { alunos, professorTurmas } = useDadosAcademicos();
+  const formularioAberto = useRef(null);
+  const [alunosIds, setAlunosIds] = useState([]);
+  const [vinculos, setVinculos] = useState([]);
+  const [serie, setSerie] = useState('');
+  const [enviando, setEnviando] = useState(false);
+  const [turmas, setTurmas] = useState(turmasIniciais);
+  const [escolas, setEscolas] = useState(escolasIniciais);
+  const [pesquisa, setPesquisa] = useState('');
+
+  const [modalVisivel, setModalVisivel] = useState(false);
+  const [turmaEmEdicao, setTurmaEmEdicao] = useState(null);
+  const [escolaId, setEscolaId] = useState('');
+  const [nomeTurma, setNomeTurma] = useState('');
+  const [sala, setSala] = useState('');
+  const [quantidadeAlunos, setQuantidadeAlunos] = useState('');
+  const [turno, setTurno] = useState('Manhã');
+  const [justificativa, setJustificativa] = useState('');
+
+  useFocusEffect(
+    useCallback(() => {
+      let ativo = true;
+      Promise.all([carregarTurmas(), carregarEscolas()])
+        .then(([listaTurmas, listaEscolas]) => {
+          if (!ativo) return;
+          if (Array.isArray(listaTurmas)) setTurmas(listaTurmas);
+          if (Array.isArray(listaEscolas)) setEscolas(listaEscolas);
+        })
+        .catch((erro) => console.warn('Erro ao carregar turmas:', erro.message));
+      return () => {
+        ativo = false;
+      };
+    }, [])
+  );
+
+  function nomeDaEscola(id) {
+    return escolas.find((escola) => escola.id === id)?.nome?.trim() || 'Escola não informada';
+  }
+
+  const termo = pesquisa.trim().toLowerCase();
+  const turmasFiltradas = turmas.filter((turma) =>
+    [turma.turma, turma.id, turma.sala, nomeDaEscola(turma.escolaId)]
+      .some((valor) => String(valor ?? '').toLowerCase().includes(termo))
+  );
+
+  function abrirFormulario(turma = null) {
+    setTurmaEmEdicao(turma);
+    setEscolaId(turma?.escolaId || route.params?.escolaId || '');
+    setSerie(turma?.serie || '');
+    setAlunosIds(alunos.filter((a) => a.turmaId === turma?.id).map((a) => a.id));
+    setVinculos(professorTurmas.filter((v) => v.turmaId === turma?.id));
+    setNomeTurma(turma?.turma || '');
+    setSala(turma?.sala || '');
+    setQuantidadeAlunos(turma ? String(turma.alunos ?? '') : '');
+    setTurno(turma?.turno || 'Manhã');
+    setJustificativa('');
+    setModalVisivel(true);
+  }
+
+  useEffect(() => {
+    if (route.params?.formulario && formularioAberto.current !== route.params.formulario) {
+      formularioAberto.current = route.params.formulario;
+      abrirFormulario(turmas.find((t) => t.id === route.params.turmaId) || null);
+    }
+  }, [route.params?.formulario, turmas, alunos, professorTurmas]);
+
+  // Criar ou editar turma gera uma solicitação para o D.I. aprovar.
+  async function enviarSolicitacao() {
+    if (enviando) return;
+    if (!escolaId) {
+      mostrarAviso('Atenção', 'Selecione a escola da turma.');
+      return;
+    }
+    if (!nomeTurma.trim() || !sala.trim() || !quantidadeAlunos) {
+      mostrarAviso('Atenção', 'Preencha o nome da turma, a sala e a quantidade de alunos.');
+      return;
+    }
+    if (Number(quantidadeAlunos) < alunosIds.length || Number(quantidadeAlunos) <= 0) {
+      mostrarAviso('Capacidade inválida', 'A capacidade deve ser positiva e comportar os alunos selecionados.');
+      return;
+    }
+    if (!justificativa.trim()) {
+      mostrarAviso('Atenção', 'Informe a justificativa para o D.I.');
+      return;
+    }
+
+    const ehEdicao = !!turmaEmEdicao;
+    const turmaId = turmaEmEdicao?.id || `TUR${Date.now()}`;
+    const escola = escolas.find((item) => item.id === escolaId);
+
+    setEnviando(true);
+    try {
+      await adicionarPedidoEdicao({
+        id: `PED-ED-${Date.now()}`,
+        tipo: ehEdicao ? 'edicao_turma' : 'criacao_turma',
+        acao: ehEdicao ? 'editar_turma' : 'criar_turma',
+        escolaId,
+        escolaNome: escola?.nome?.trim(),
+        turmaId,
+        alunosIds,
+        vinculosProfessores: vinculos,
+        dadosTurma: {
+          serie,
+          id: turmaId,
+          escolaId,
+          turma: nomeTurma.trim(),
+          sala: sala.trim(),
+          alunos: parseInt(quantidadeAlunos, 10) || 0,
+          turno,
+        },
+        motivo: justificativa.trim(),
+        status: 'pendente',
+        dataCriacao: new Date().toLocaleDateString('pt-BR'),
+        parecer: null,
+        dataResposta: null,
+      });
+      setModalVisivel(false);
+      mostrarAviso(
+        'Solicitação enviada',
+        `O pedido de ${ehEdicao ? 'edição' : 'criação'} da turma foi enviado ao D.I. A turma muda depois da aprovação.`
+      );
+    } catch (erro) {
+      mostrarAviso('Erro', erro.message || 'Não foi possível enviar a solicitação.');
+    } finally {
+      setEnviando(false);
+    }
+  }
+
+  return (
+    <View style={styles.tela}>
       <ScrollView contentContainerStyle={styles.conteudo}>
-        <Text style={styles.titulo}>
-          Gerenciamento de Turmas
-        </Text>
-
-        <Text style={styles.descricao}>
-          Consulte e gerencie as turmas da rede escolar.
-        </Text>
-
-        {/* Indicadores */}
         <View style={styles.indicadores}>
           <View style={styles.indicador}>
-            <Text style={styles.numero}>
-              {turmas.length}
-            </Text>
+            <Text style={styles.numero}>{turmas.length}</Text>
             <Text style={styles.rotulo}>Turmas</Text>
           </View>
-
           <View style={styles.indicador}>
-            <Text style={styles.numero}>
-              {escolas.length}
-            </Text>
+            <Text style={styles.numero}>{escolas.length}</Text>
             <Text style={styles.rotulo}>Escolas</Text>
           </View>
         </View>
 
-        {/* Botão de cadastro */}
-        <TouchableOpacity
-          style={styles.botao}
-          onPress={() => setModalVisivel(true)}
+        <Pressable
+          accessibilityRole="button"
+          style={({ pressed }) => [styles.botaoPrincipal, pressed && styles.pressionado]}
+          onPress={() => abrirFormulario(null)}
         >
-          <Text style={styles.textoBotao}>
-            + Criar nova turma
-          </Text>
-        </TouchableOpacity>
+          <Ionicons name="add" size={20} color="#FFFFFF" />
+          <Text style={styles.textoBotaoPrincipal}>Solicitar nova turma</Text>
+        </Pressable>
 
-        {/* Pesquisa */}
-        <TextInput
-          style={styles.pesquisa}
-          placeholder="Pesquisar por turma, código ou sala..."
-          placeholderTextColor="#8A96A8"
+        <CampoPesquisa
           value={pesquisa}
           onChangeText={setPesquisa}
+          placeholder="Pesquisar por turma, escola ou sala..."
         />
 
-        <Text style={styles.subtitulo}>
-          Turmas cadastradas
-        </Text>
-
         <Text style={styles.resultados}>
-          {turmasFiltradas.length} turma(s) encontrada(s)
+          {turmasFiltradas.length} turma(s) · toque para solicitar edição
         </Text>
 
-        {/* Lista de turmas */}
         {turmasFiltradas.length === 0 ? (
-          <Text style={styles.vazio}>
-            Nenhuma turma encontrada.
-          </Text>
+          <Text style={styles.vazio}>Nenhuma turma encontrada.</Text>
         ) : (
           turmasFiltradas.map((turma) => (
-            <View key={turma.id} style={styles.card}>
-              <Text style={styles.nomeTurma}>
-                {turma.turma}
-              </Text>
-
-              <Text style={styles.detalhe}>
-                Código: {turma.id}
-              </Text>
-
-              <Text style={styles.detalhe}>
-                Alunos: {turma.alunos}
-              </Text>
-
-              <Text style={styles.detalhe}>
-                Sala: {turma.sala}
-              </Text>
-            </View>
+            <ItemLista
+              key={turma.id}
+              icone="people-outline"
+              titulo={`${turma.turma} · ${nomeDaEscola(turma.escolaId)}`}
+              detalhe={`${turma.sala} · ${turma.alunos} alunos${turma.turno ? ` · ${turma.turno}` : ''}`}
+              onPress={() => abrirFormulario(turma)}
+            />
           ))
         )}
       </ScrollView>
 
-      {/* Formulário de cadastro */}
-      <Modal
-        visible={modalVisivel}
-        transparent={true}
-        animationType="slide"
-        onRequestClose={fecharFormulario}
-      >
-        <View style={styles.fundoModal}>
-          <View style={styles.modal}>
-            <Text style={styles.tituloModal}>
-              Criar nova turma
-            </Text>
+      <ModalFormulario visible={modalVisivel} titulo={turmaEmEdicao ? 'Solicitar edição da turma' : 'Solicitar nova turma'} onFechar={() => setModalVisivel(false)}>
+            <Text style={styles.subtituloModal}>A solicitação vai para o D.I. aprovar ou negar.</Text>
 
-            <Text style={styles.label}>
-              Nome da turma
+            <Text style={styles.rotuloCampo}>
+              Escola <Text style={styles.obrigatorio}>*</Text>
             </Text>
+            {turmaEmEdicao ? (
+              <Text style={styles.escolaFixa}>{nomeDaEscola(escolaId)}</Text>
+            ) : (
+              <Selecao rotulo="Escola da turma" opcoes={escolas.map((escola) => ({ valor: escola.id, rotulo: escola.nome?.trim() }))} value={escolaId} onChange={setEscolaId} />
+            )}
 
-            <TextInput
-              style={styles.campo}
-              placeholder="Ex.: 7º A"
-              value={nomeTurma}
-              onChangeText={setNomeTurma}
+            <Selecao rotulo="Série" value={serie} onChange={setSerie} opcoes={['1º Ano', '2º Ano', '3º Ano', '4º Ano', '5º Ano', '6º Ano', '7º Ano', '8º Ano', '9º Ano', '1ª série do Ensino Médio', '2ª série do Ensino Médio', '3ª série do Ensino Médio', 'EJA'].map((s) => ({ valor: s, rotulo: s }))} />
+            <CampoTexto rotulo="Nome da turma" obrigatorio placeholder="Ex.: 7º Ano A" value={nomeTurma} onChangeText={setNomeTurma} />
+            <View style={styles.linha}>
+              <CampoTexto style={styles.metade} rotulo="Sala" obrigatorio placeholder="Ex.: Sala 10" value={sala} onChangeText={setSala} />
+              <CampoTexto style={styles.metade} rotulo="Alunos" obrigatorio mascara="numero" placeholder="Ex.: 30" value={quantidadeAlunos} onChangeText={setQuantidadeAlunos} />
+            </View>
+
+            <Text style={styles.rotuloCampo}>Turno</Text>
+            <Opcoes
+              opcoes={TURNOS.map((t) => ({ valor: t, rotulo: t }))}
+              selecionada={turno}
+              onSelecionar={setTurno}
             />
 
-            <Text style={styles.label}>
-              Quantidade de alunos
-            </Text>
-
-            <TextInput
-              style={styles.campo}
-              placeholder="Ex.: 30"
-              keyboardType="numeric"
-              value={quantidadeAlunos}
-              onChangeText={setQuantidadeAlunos}
+            <VinculosTurma alunos={alunos} alunosIds={alunosIds} setAlunosIds={setAlunosIds} vinculos={vinculos} setVinculos={setVinculos} />
+            <CampoTexto
+              rotulo="Justificativa para o D.I."
+              obrigatorio
+              multiline
+              placeholder="Explique a necessidade da turma..."
+              value={justificativa}
+              onChangeText={setJustificativa}
             />
 
-            <Text style={styles.label}>
-              Sala
-            </Text>
-
-            <TextInput
-              style={styles.campo}
-              placeholder="Ex.: Sala 10"
-              value={sala}
-              onChangeText={setSala}
-            />
-
-            <TouchableOpacity
-              style={styles.botaoSalvar}
-              onPress={cadastrarTurma}
-            >
-              <Text style={styles.textoBotao}>
-                Cadastrar turma
-              </Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={styles.botaoCancelar}
-              onPress={fecharFormulario}
-            >
-              <Text style={styles.textoCancelar}>
-                Cancelar
-              </Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </Modal>
+            <View style={styles.botoesModal}>
+              <Pressable style={styles.botaoCancelar} onPress={() => setModalVisivel(false)}>
+                <Text style={styles.textoCancelar}>Cancelar</Text>
+              </Pressable>
+              <Pressable style={styles.botaoEnviar} disabled={enviando} onPress={enviarSolicitacao}>
+                <Text style={styles.textoEnviar}>Enviar ao D.I.</Text>
+              </Pressable>
+            </View>
+      </ModalFormulario>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  tela: {
     flex: 1,
-    backgroundColor: '#F4F7FC',
+    backgroundColor: CORES.fundo,
   },
-
   conteudo: {
-    padding: 22,
-    paddingBottom: 40,
+    padding: 16,
+    paddingBottom: 32,
+    width: '100%',
+    maxWidth: 720,
+    alignSelf: 'center',
   },
-
-  titulo: {
-    fontSize: 26,
-    fontWeight: '700',
-    color: '#172B4D',
-    marginBottom: 8,
-  },
-
-  descricao: {
-    fontSize: 15,
-    color: '#63728A',
-    marginBottom: 20,
-  },
-
   indicadores: {
     flexDirection: 'row',
-    marginBottom: 20,
-    gap: 12,
-  },
-
-  indicador: {
-    flex: 1,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#E4EAF3',
-    borderRadius: 12,
-    padding: 20,
-    alignItems: 'center',
-  },
-
-  numero: {
-    fontSize: 30,
-    fontWeight: '700',
-    color: '#172B4D',
-  },
-
-  rotulo: {
-    fontSize: 14,
-    color: '#63728A',
-    marginTop: 4,
-  },
-
-  botao: {
-    backgroundColor: '#2563EB',
-    borderRadius: 10,
-    padding: 15,
-    alignItems: 'center',
-    marginBottom: 16,
-  },
-
-  textoBotao: {
-    color: '#FFFFFF',
-    fontWeight: '700',
-    fontSize: 15,
-  },
-
-  pesquisa: {
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#E4EAF3',
-    borderRadius: 10,
-    padding: 14,
-    fontSize: 15,
-    marginBottom: 22,
-    color: '#172B4D',
-  },
-
-  subtitulo: {
-    fontSize: 19,
-    fontWeight: '700',
-    color: '#172B4D',
-    marginBottom: 6,
-  },
-
-  resultados: {
-    fontSize: 13,
-    color: '#63728A',
+    gap: 10,
     marginBottom: 14,
   },
-
-  card: {
-    backgroundColor: '#FFFFFF',
+  indicador: {
+    flex: 1,
+    backgroundColor: CORES.cartao,
+    borderRadius: 14,
     borderWidth: 1,
-    borderColor: '#E4EAF3',
+    borderColor: CORES.borda,
+    padding: 14,
+  },
+  numero: {
+    color: CORES.primaria,
+    fontSize: 26,
+    fontWeight: '800',
+  },
+  rotulo: {
+    color: CORES.textoSecundario,
+    fontSize: 13.5,
+  },
+  botaoPrincipal: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    backgroundColor: CORES.primaria,
     borderRadius: 12,
-    padding: 16,
-    marginBottom: 12,
+    minHeight: 50,
+    marginBottom: 14,
   },
-
-  nomeTurma: {
-    fontSize: 18,
+  textoBotaoPrincipal: {
+    color: '#FFFFFF',
+    fontSize: 16,
     fontWeight: '700',
-    color: '#172B4D',
-    marginBottom: 8,
   },
-
-  detalhe: {
-    fontSize: 14,
-    color: '#63728A',
-    marginTop: 4,
+  pressionado: {
+    opacity: 0.85,
   },
-
+  resultados: {
+    color: CORES.textoSecundario,
+    fontSize: 13,
+    marginBottom: 10,
+  },
   vazio: {
-    color: '#63728A',
-    fontSize: 15,
-    marginTop: 8,
+    color: CORES.textoSecundario,
+    fontSize: 14,
+    textAlign: 'center',
+    marginTop: 20,
   },
-
   fundoModal: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    justifyContent: 'center',
-    padding: 20,
+    backgroundColor: 'rgba(15, 23, 42, 0.5)',
+    justifyContent: 'flex-end',
   },
-
   modal: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    padding: 22,
+    borderTopLeftRadius: 18,
+    borderTopRightRadius: 18,
+    maxHeight: '92%',
   },
-
+  modalConteudo: {
+    padding: 18,
+    paddingBottom: 28,
+  },
   tituloModal: {
-    fontSize: 22,
+    color: CORES.texto,
+    fontSize: 19,
     fontWeight: '700',
-    color: '#172B4D',
-    marginBottom: 20,
   },
-
-  label: {
+  subtituloModal: {
+    color: CORES.textoSecundario,
+    fontSize: 13.5,
+    marginTop: 4,
+    marginBottom: 16,
+  },
+  rotuloCampo: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#172B4D',
+    color: '#334155',
     marginBottom: 6,
   },
-
-  campo: {
+  obrigatorio: {
+    color: CORES.erro,
+  },
+  escolaFixa: {
+    color: CORES.texto,
+    fontSize: 15,
+    marginBottom: 14,
+  },
+  opcoes: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginBottom: 14,
+  },
+  opcao: {
     borderWidth: 1,
-    borderColor: '#E4EAF3',
+    borderColor: '#CBD5E1',
     borderRadius: 10,
-    padding: 12,
-    fontSize: 15,
-    marginBottom: 16,
-    color: '#172B4D',
+    paddingVertical: 9,
+    paddingHorizontal: 12,
+    backgroundColor: '#FFFFFF',
+    maxWidth: '100%',
   },
-
-  botaoSalvar: {
-    backgroundColor: '#2563EB',
-    padding: 15,
-    borderRadius: 10,
-    alignItems: 'center',
-    marginTop: 5,
+  opcaoMarcada: {
+    borderColor: CORES.primaria,
+    backgroundColor: CORES.primariaClara,
   },
-
+  textoOpcao: {
+    color: '#334155',
+    fontSize: 14,
+  },
+  textoOpcaoMarcada: {
+    color: CORES.primaria,
+    fontWeight: '700',
+  },
+  linha: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  metade: {
+    flex: 1,
+  },
+  botoesModal: {
+    flexDirection: 'row',
+    gap: 10,
+    marginTop: 6,
+  },
   botaoCancelar: {
-    padding: 15,
+    flex: 1,
+    minHeight: 48,
+    borderRadius: 12,
+    borderWidth: 1.5,
+    borderColor: '#CBD5E1',
     alignItems: 'center',
-    marginTop: 8,
+    justifyContent: 'center',
   },
-
   textoCancelar: {
-    color: '#63728A',
-    fontWeight: '600',
+    color: '#334155',
     fontSize: 15,
+    fontWeight: '700',
+  },
+  botaoEnviar: {
+    flex: 1,
+    minHeight: 48,
+    borderRadius: 12,
+    backgroundColor: CORES.primaria,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  textoEnviar: {
+    color: '#FFFFFF',
+    fontSize: 15,
+    fontWeight: '700',
   },
 });

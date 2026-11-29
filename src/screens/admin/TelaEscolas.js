@@ -1,12 +1,6 @@
 import React, { useState } from 'react';
-import {
-  View,
-  Text,
-  TextInput,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-} from 'react-native';
+import { Text, Pressable, ScrollView, StyleSheet } from 'react-native';
+import { CampoPesquisa } from '../../components/common/Campos';
 
 import escolasData from '../../data/escolas.json';
 
@@ -22,18 +16,11 @@ export default function TelaEscolas({ navigation }) {
       style={styles.fundo}
       contentContainerStyle={styles.container}
     >
-      <Text style={styles.titulo}>Escolas existentes</Text>
-
       <Text style={styles.descricao}>
         Pesquise e selecione uma escola para visualizar seus dados.
       </Text>
 
-      <TextInput
-        style={styles.input}
-        placeholder="Pesquisar pelo nome da escola..."
-        value={pesquisa}
-        onChangeText={setPesquisa}
-      />
+      <CampoPesquisa value={pesquisa} onChangeText={setPesquisa} placeholder="Pesquisar pelo nome da escola..." style={{ marginBottom: 18 }} />
 
       <Text style={styles.contagem}>
         {escolasFiltradas.length} escolas encontradas

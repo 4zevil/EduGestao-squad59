@@ -1,28 +1,24 @@
 // Importa os recursos necessários do React e React Native.
 import React, { useState, useEffect } from 'react';
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-  useWindowDimensions,
-} from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 // Permite acessar as rotas de navegação do aplicativo.
 import { useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import {
-  spacing,
-  layout,
-  breakpoints,
-} from '../../styles/theme';
-
+  CORES,
+  CartaoDestaque,
+  GradeAtalhos,
+  ItemLista,
+  Saudacao,
+  TituloSecao,
+} from '../../components/common/Painel';
 // Importa os dados utilizados no dashboard.
 import aulas from '../../data/aulas.json';
 import turmas from '../../data/turmas.json';
 import disciplinas from '../../data/disciplinas.json';
-import diarios from '../../data/diarios.json';
+import diariosIniciais from '../../data/diarios.json';
+import { carregarDiarios } from '../../utils/diariosStorage';
 import { carregarAulas } from '../../utils/aulasStorage';
 
 // Normaliza data para o padrão AAAA-MM-DD
@@ -105,6 +101,7 @@ function obterDadosAula(aula) {
       aula.disciplinaId ||
       'Disciplina não identificada',
     nomeTurma:
+      turma?.turma ||
       turma?.nome ||
       turma?.nomeTurma ||
       aula.turmaId ||
@@ -130,13 +127,11 @@ function obterDataAtual() {
 export default function TelaProfessor({
   nome,
   codigoProfessor,
-  onSair,
 }) {
   const navigation = useNavigation();
-  const { width } = useWindowDimensions();
-const isTabletOrDesktop = width >= breakpoints.tablet;
 
   const [listaAulas, setListaAulas] = useState(aulas);
+  const [diarios, setDiarios] = useState(diariosIniciais);
 
   useEffect(() => {
     async function buscarAulas() {
@@ -144,6 +139,10 @@ const isTabletOrDesktop = width >= breakpoints.tablet;
         const dados = await carregarAulas();
         if (Array.isArray(dados)) {
           setListaAulas(dados);
+        }
+        const listaDiarios = await carregarDiarios();
+        if (Array.isArray(listaDiarios)) {
+          setDiarios(listaDiarios);
         }
       } catch (e) {
         // Mantém as aulas em memória se falhar a requisição
@@ -193,439 +192,208 @@ const isTabletOrDesktop = width >= breakpoints.tablet;
     );
   }).length;
 
-  // Define os atalhos e suas respectivas rotas.
-  const atalhosNavegacao = [
-    { titulo: 'Calendário', rota: 'Calendario' },
-    { titulo: 'Turmas', rota: 'Turmas' },
-
-    // Acesso temporário para visualizar a ementa específica.
-    { titulo: 'Ementas', rota: 'ListaEmentas' },
-
-    { titulo: 'Diário', rota: 'Diario' },
-    { titulo: 'Solicitações', rota: 'Solicitacoes' },
-    { titulo: 'Avisos', rota: 'Avisos' },
+  const atalhos = [
+    { titulo: 'Calendário', icone: 'calendar-outline', onPress: () => navigation.navigate('Calendario') },
+    { titulo: 'Turmas', icone: 'people-outline', onPress: () => navigation.navigate('Turmas') },
+    {
+      titulo: 'Ementas',
+      icone: 'book-outline',
+      onPress: () => navigation.navigate('ListaEmentas', { nomeProfessor: nome, codigoProfessor }),
+    },
+    { titulo: 'Diário', icone: 'create-outline', contador: quantidadeDiariosPendentes, onPress: () => navigation.navigate('Diario') },
+    { titulo: 'Solicitações', icone: 'swap-horizontal-outline', onPress: () => navigation.navigate('Solicitacoes') },
+    { titulo: 'Avisos', icone: 'notifications-outline', onPress: () => navigation.navigate('Avisos') },
   ];
 
-  // Renderiza o dashboard principal do professor.
-  // O calendário não é mais exibido diretamente nesta tela.
   return (
-    <ScrollView
-  style={styles.container}
-  contentContainerStyle={styles.scrollContent}
-  keyboardShouldPersistTaps="handled"
->
-  <View
-    style={[
-      styles.mainWrapper,
-      isTabletOrDesktop && styles.mainWrapperWide,
-    ]}
-  >
-      {/* Cabeçalho com o nome, a data e as notificações. */}
-      <View style={styles.cabecalho}>
-        <View style={styles.informacoesProfessor}>
-          <Text style={styles.message}>
-            Olá, {nome}
-          </Text>
+    <ScrollView style={styles.tela} contentContainerStyle={styles.conteudo}>
+      <Saudacao
+        nome={nome}
+        perfil="Professor"
+        direita={
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Abrir avisos"
+            style={styles.botaoAvisos}
+            onPress={() => navigation.navigate('Avisos')}
+          >
+            <Ionicons name="notifications-outline" size={24} color={CORES.primaria} />
+          </Pressable>
+        }
+      />
 
-          <Text style={styles.data}>
-            {obterDataAtual()}
-          </Text>
-        </View>
+      <CartaoDestaque
+        titulo="Próxima aula"
+        descricao={
+          dadosProximaAula
+            ? `${dadosProximaAula.nomeDisciplina} · ${dadosProximaAula.nomeTurma}`
+            : 'Não há aulas futuras agendadas.'
+        }
+      >
+        {dadosProximaAula ? (
+          <>
+            <Text style={styles.detalheAula}>
+              {formatarDataCurta(dadosProximaAula.data)} às {dadosProximaAula.horario} · Sala {dadosProximaAula.sala}
+            </Text>
+            <View style={styles.botoesAula}>
+              <Pressable
+                accessibilityRole="button"
+                style={({ pressed }) => [styles.botaoAula, pressed && styles.pressionado]}
+                onPress={() =>
+                  navigation.navigate('TurmaEspecifica', {
+                    turmaId: dadosProximaAula.turmaId,
+                    professorId: codigoProfessor,
+                  })
+                }
+              >
+                <Ionicons name="people-outline" size={18} color={CORES.primaria} />
+                <Text style={styles.textoBotaoAula}>Abrir turma</Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                style={({ pressed }) => [styles.botaoAula, pressed && styles.pressionado]}
+                onPress={() => navigation.navigate('NovoDiario')}
+              >
+                <Ionicons name="create-outline" size={18} color={CORES.primaria} />
+                <Text style={styles.textoBotaoAula}>Criar diário</Text>
+              </Pressable>
+            </View>
+          </>
+        ) : null}
+      </CartaoDestaque>
 
+      <View style={styles.resumos}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Abrir avisos"
-          style={styles.botaoNotificacoes}
-          onPress={() => navigation.navigate('Avisos')}
+          style={({ pressed }) => [styles.resumo, pressed && styles.pressionado]}
+          onPress={() => navigation.navigate('Calendario')}
         >
-          <Ionicons name="notifications-outline" size={24} color="#2457C5" />
+          <Text style={styles.numeroResumo}>{quantidadeAulasHoje}</Text>
+          <Text style={styles.textoResumo}>
+            {quantidadeAulasHoje === 1 ? 'aula hoje' : 'aulas hoje'}
+          </Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          style={({ pressed }) => [styles.resumo, pressed && styles.pressionado]}
+          onPress={() => navigation.navigate('Diario')}
+        >
+          <Text style={[styles.numeroResumo, quantidadeDiariosPendentes > 0 && styles.numeroAlerta]}>
+            {quantidadeDiariosPendentes}
+          </Text>
+          <Text style={styles.textoResumo}>
+            {quantidadeDiariosPendentes === 1 ? 'diário pendente' : 'diários pendentes'}
+          </Text>
         </Pressable>
       </View>
 
-      {/* Card que apresenta as informações da próxima aula. */}
-      <View style={styles.cardProximaAula}>
-        <Text style={styles.tituloCard}>
-          Próxima aula
-        </Text>
+      <TituloSecao>Acesso rápido</TituloSecao>
+      <GradeAtalhos itens={atalhos} colunas={3} />
 
-        {dadosProximaAula ? (
-          <>
-            <Text style={styles.textoCard}>
-              {dadosProximaAula.minutosRestantes > 60
-                ? `Faltam ${Math.floor(
-                    dadosProximaAula.minutosRestantes / 60
-                  )}h ${
-                    dadosProximaAula.minutosRestantes % 60
-                  }min para a aula`
-                : `Faltam ${dadosProximaAula.minutosRestantes} minutos para a aula`}
-            </Text>
-
-            <Text style={styles.nomeDisciplina}>
-              {dadosProximaAula.nomeDisciplina}
-            </Text>
-
-            <Text style={styles.textoCard}>
-              Turma: {dadosProximaAula.nomeTurma}
-            </Text>
-
-            <Text style={styles.textoCard}>
-              Horário: {dadosProximaAula.horario}
-            </Text>
-
-            <Text style={styles.textoCard}>
-              Sala: {dadosProximaAula.sala}
-            </Text>
-          </>
-        ) : (
-          <Text style={styles.textoCard}>
-            Não há aulas futuras agendadas.
-          </Text>
-        )}
-      </View>
-            {/* Resumo das informações do professor. */}
-      <View
-        style={[
-          styles.gridResumo,
-          isTabletOrDesktop && styles.gridResumoWide,
-        ]}
-      >
-        <View
-          style={[
-            styles.cardResumo,
-            isTabletOrDesktop && styles.cardResumoHalf,
-          ]}
-        >
-          <Text style={styles.tituloResumo}>
-            Aulas de hoje
-          </Text>
-
-          <Text style={styles.numeroResumo}>
-            {quantidadeAulasHoje}
-          </Text>
-
-          <Text style={styles.textoCard}>
-            {quantidadeAulasHoje === 1
-              ? 'aula agendada'
-              : 'aulas agendadas'}
-          </Text>
-        </View>
-
-        <View
-          style={[
-            styles.cardResumo,
-            isTabletOrDesktop && styles.cardResumoHalf,
-          ]}
-        >
-          <Text style={styles.tituloResumo}>
-            Diários pendentes
-          </Text>
-
-          <Text style={styles.numeroResumo}>
-            {quantidadeDiariosPendentes}
-          </Text>
-
-          <Text style={styles.textoCard}>
-            {quantidadeDiariosPendentes === 1
-              ? 'diário para preencher'
-              : 'diários para preencher'}
-          </Text>
-        </View>
-      </View>
-      {/* Atalhos para as funcionalidades do professor. */}
-      <View style={styles.secaoAcessoRapido}>
-        <Text style={styles.tituloSecao}>
-          Acesso rápido
-        </Text>
-
-        <View
-  style={[
-    styles.gradeAtalhos,
-    isTabletOrDesktop && styles.gradeAtalhosWide,
-  ]}
->
-          {atalhosNavegacao.map((item) => (
-            <Pressable
-              key={item.titulo}
-              style={({ pressed }) => [
-  styles.botaoAtalho,
-  isTabletOrDesktop && styles.botaoAtalhoWide,
-  pressed && styles.botaoAtalhoPressed,
-]}
-accessibilityRole="button"
-accessibilityLabel={item.titulo}
-              onPress={() => {
-  if (item.rota === 'ListaEmentas') {
-    // Envia o nome e o código do professor para a tela de ementas.
-    navigation.navigate('ListaEmentas', {
-      nomeProfessor: nome,
-      codigoProfessor: codigoProfessor,
-    });
-  } else {
-    // Mantém a navegação normal dos outros atalhos.
-    navigation.navigate(item.rota);
-  }
-}}
-            >
-              <Text style={styles.textoAtalho}>
-                {item.titulo}
-              </Text>
-            </Pressable>
-          ))}
-        </View>
-      </View>
-
-      {/* Lista as aulas agendadas para hoje. */}
-      <View style={styles.secaoHoje}>
-        <Text style={styles.tituloSecao}>
-          Hoje
-        </Text>
-
-        {aulasDeHoje.length === 0 ? (
-          <Text style={styles.textoCard}>
-            Você não tem aulas agendadas para hoje.
-          </Text>
-        ) : (
-          aulasDeHoje.map((aula) => {
-            const dadosAula = obterDadosAula(aula);
-
-            return (
-              <View
-                key={aula.id}
-                style={styles.cardAula}
-              >
-                <Text style={styles.nomeDisciplina}>
-                  {dadosAula.nomeDisciplina}
-                </Text>
-
-                <Text style={styles.textoCard}>
-                  Turma: {dadosAula.nomeTurma}
-                </Text>
-
-                <Text style={styles.textoCard}>
-                  Horário: {aula.horario}
-                </Text>
-
-                <Text style={styles.textoCard}>
-                  Sala: {aula.sala}
-                </Text>
-              </View>
-            );
-          })
-        )}
-      </View>
-
-      {/* Botão para encerrar a sessão do professor. */}
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Sair da conta do professor"
-        style={({ pressed }) => [
-  styles.button,
-  pressed && styles.botaoAtalhoPressed,
-]}
-        onPress={onSair}
-      >
-        <Text style={styles.buttonText}>
-          Sair
-        </Text>
-      </Pressable>
-        </View>
+      <TituloSecao>Hoje</TituloSecao>
+      {aulasDeHoje.length === 0 ? (
+        <Text style={styles.vazio}>Você não tem aulas agendadas para hoje.</Text>
+      ) : (
+        aulasDeHoje.map((aula) => {
+          const dadosAula = obterDadosAula(aula);
+          return (
+            <ItemLista
+              key={aula.id}
+              icone="time-outline"
+              titulo={`${aula.horario} · ${dadosAula.nomeDisciplina}`}
+              detalhe={`Turma ${dadosAula.nomeTurma} · Sala ${aula.sala}`}
+              onPress={() =>
+                navigation.navigate('TurmaEspecifica', { turmaId: aula.turmaId, professorId: codigoProfessor })
+              }
+            />
+          );
+        })
+      )}
     </ScrollView>
   );
 }
 
-// Estilos das telas e dos componentes do dashboard.
+function formatarDataCurta(data) {
+  const [ano, mes, dia] = normalizarData(data).split('-');
+  return ano && mes && dia ? `${dia}/${mes}` : data;
+}
+
 const styles = StyleSheet.create({
-  // Área principal do dashboard.
-  container: {
+  tela: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: CORES.fundo,
   },
-
-  // Espaçamento interno do conteúdo rolável.
-  scrollContent: {
-  flexGrow: 1,
-  paddingVertical: spacing.lg,
-  paddingHorizontal: spacing.md,
-  alignItems: 'center',
-},
-
-mainWrapper: {
-  width: '100%',
-  maxWidth: layout.maxContentWidth,
-},
-
-mainWrapperWide: {
-  paddingHorizontal: spacing.md,
-},
-
-  // Cabeçalho do professor.
-  cabecalho: {
-    marginTop: 16,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-
-  informacoesProfessor: {
-    flex: 1,
-  },
-
-  message: {
-    fontSize: 26,
-    textAlign: 'left',
-    color: '#222',
-    fontWeight: 'bold',
-  },
-
-  data: {
-    fontSize: 16,
-    color: '#666',
-    marginTop: 8,
-  },
-
-  // Botão de notificações.
-  botaoNotificacoes: {
-    backgroundColor: '#E8EEFA',
-    padding: 14,
-    borderRadius: 12,
-    marginLeft: 12,
-  },
-
-
-  // Card da próxima aula.
-  cardProximaAula: {
-    backgroundColor: '#E8EEFA',
-    padding: 18,
-    borderRadius: 14,
-    marginTop: 28,
-  },
-
-  tituloCard: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#2457C5',
-    marginBottom: 12,
-  },
-
-  nomeDisciplina: {
-    fontSize: 22,
-    fontWeight: 'bold',
-    color: '#222',
-    marginBottom: 8,
-  },
-
-  textoCard: {
-    fontSize: 16,
-    color: '#444',
-    marginBottom: 6,
-  },
-
-  // Cards de resumo.
-  cardResumo: {
-    backgroundColor: '#F3F5F9',
-    padding: 18,
-    borderRadius: 14,
-    marginTop: 16,
-  },
-    gridResumo: {
+  conteudo: {
+    padding: 16,
+    paddingBottom: 32,
     width: '100%',
+    maxWidth: 720,
+    alignSelf: 'center',
   },
-
-  gridResumoWide: {
-    flexDirection: 'row',
-    gap: spacing.md,
-  },
-
-  cardResumoHalf: {
-    flex: 1,
-  },
-
-  tituloResumo: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: '#444',
-  },
-
-  numeroResumo: {
-    fontSize: 32,
-    fontWeight: 'bold',
-    color: '#2457C5',
-    marginTop: 8,
-  },
-
-  // Seção de atalhos.
-  secaoAcessoRapido: {
-    marginTop: 28,
-  },
-
-  gradeAtalhos: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-  },
-  gradeAtalhosWide: {
-    justifyContent: 'flex-start',
-    gap: spacing.md,
-  },
-  botaoAtalho: {
-    width: '48%',
-    backgroundColor: '#E8EEFA',
-    paddingVertical: 18,
-    paddingHorizontal: 10,
+  botaoAvisos: {
+    width: 46,
+    height: 46,
     borderRadius: 12,
-    marginBottom: 12,
+    backgroundColor: CORES.primariaClara,
     alignItems: 'center',
     justifyContent: 'center',
   },
-    botaoAtalhoPressed: {
-    opacity: 0.75,
+  detalheAula: {
+    color: '#FFFFFF',
+    fontSize: 14,
+    marginTop: 8,
   },
-
-  botaoAtalhoWide: {
-    width: '31%',
+  botoesAula: {
+    flexDirection: 'row',
+    gap: 10,
+    marginTop: 14,
   },
-
-  textoAtalho: {
-    color: '#2457C5',
-    fontSize: 15,
-    fontWeight: 'bold',
-    textAlign: 'center',
-  },
-
-  // Seção das aulas do dia.
-  secaoHoje: {
-    marginTop: 28,
-    marginBottom: 24,
-  },
-
-  tituloSecao: {
-    fontSize: 22,
-    fontWeight: 'bold',
-    color: '#222',
-    marginBottom: 14,
-  },
-
-  cardAula: {
-    backgroundColor: '#F3F5F9',
-    padding: 16,
-    borderRadius: 12,
-    marginBottom: 12,
-  },
-
-  // Botão de sair da conta.
-  button: {
-    alignSelf: 'center',
-    backgroundColor: '#2457C5',
-    paddingVertical: 12,
-    paddingHorizontal: 32,
+  botaoAula: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    backgroundColor: '#FFFFFF',
     borderRadius: 10,
-    marginTop: 28,
-    marginBottom: 16,
+    paddingVertical: 10,
   },
-
-  buttonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: 'bold',
+  textoBotaoAula: {
+    color: CORES.primaria,
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  pressionado: {
+    opacity: 0.85,
+  },
+  resumos: {
+    flexDirection: 'row',
+    gap: 10,
+    marginBottom: 20,
+  },
+  resumo: {
+    flex: 1,
+    backgroundColor: CORES.cartao,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: CORES.borda,
+    padding: 14,
+  },
+  numeroResumo: {
+    color: CORES.primaria,
+    fontSize: 26,
+    fontWeight: '800',
+  },
+  numeroAlerta: {
+    color: CORES.alerta,
+  },
+  textoResumo: {
+    color: CORES.textoSecundario,
+    fontSize: 13.5,
+    marginTop: 2,
+  },
+  vazio: {
+    color: CORES.textoSecundario,
+    fontSize: 14,
   },
 });

@@ -140,7 +140,6 @@ export default function DiarioConsultado({ professor, navigation }) {
 
   return (
     <SafeAreaView style={styles.container}>
-      <Text style={styles.titulo}>Diários consultados</Text>
       <Text style={styles.subtitulo}>
         Aqui aparecem somente os diários concluídos pelo professor logado.
       </Text>
@@ -179,6 +178,8 @@ const styles = StyleSheet.create({
     marginBottom: 18,
   },
   lista: {
+    paddingHorizontal: 16,
+    paddingTop: 16,
     paddingBottom: 24,
     flexGrow: 1,
   },

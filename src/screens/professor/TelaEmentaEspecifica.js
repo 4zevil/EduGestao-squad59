@@ -2,13 +2,7 @@
 import React from 'react';
 
 // Importa os componentes visuais do React Native.
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-} from 'react-native';
+import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 // Dados demonstrativos da ementa.
@@ -77,13 +71,6 @@ export default function EmentaEspecifica({ navigation, route }) {
     >
       {/* Cabeçalho com botão de voltar, disciplina e exportação. */}
       <View style={styles.cabecalho}>
-        <TouchableOpacity
-          style={styles.botaoVoltar}
-          onPress={() => navigation?.goBack()}
-          accessibilityLabel="Voltar"
-        >
-          <Text style={styles.iconeVoltar}>‹</Text>
-        </TouchableOpacity>
 
         <View style={styles.informacoesCabecalho}>
           <Text style={styles.tituloPrincipal}>
@@ -95,17 +82,6 @@ export default function EmentaEspecifica({ navigation, route }) {
             {ementaSelecionada.anoLetivo}
           </Text>
         </View>
-
-        {/* Botão visual de exportação; a exportação será implementada depois. */}
-        <TouchableOpacity
-          style={styles.botaoExportar}
-          onPress={() =>
-            console.log('Exportação da ementa será implementada depois.')
-          }
-          accessibilityLabel="Exportar ementa"
-        >
-          <Ionicons name="download-outline" size={18} style={styles.iconeExportar} />
-        </TouchableOpacity>
       </View>
 
       {/* Cartão com a descrição e os dados gerais da ementa. */}

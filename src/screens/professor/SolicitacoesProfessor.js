@@ -5,13 +5,13 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View,
   useWindowDimensions,
 } from 'react-native';
+import { CampoPesquisa } from '../../components/common/Campos';
 import { mostrarAviso } from '../../utils/avisos';
 
-import professores from '../../data/professores.json';
+
 import aulas from '../../data/aulas.json';
 import turmas from '../../data/turmas.json';
 import disciplinas from '../../data/disciplinas.json';
@@ -98,8 +98,6 @@ export default function SolicitacoesProfessor({ navigation, professor }) {
           isTabletOrDesktop && styles.conteudoWide,
         ]}
       >
-        <Text style={styles.titulo}>Solicitações</Text>
-
         <Pressable
           style={styles.botaoNova}
           onPress={() =>
@@ -111,13 +109,7 @@ export default function SolicitacoesProfessor({ navigation, professor }) {
           </Text>
         </Pressable>
 
-        <TextInput
-          style={styles.inputBusca}
-          placeholder="Pesquisar solicitações..."
-          placeholderTextColor="#8e8e93"
-          value={busca}
-          onChangeText={setBusca}
-        />
+        <CampoPesquisa value={busca} onChangeText={setBusca} placeholder="Pesquisar solicitações..." style={{ marginBottom: spacing.lg }} />
 
         {carregando ? (
           <Text style={styles.textoVazio}>Carregando solicitações...</Text>

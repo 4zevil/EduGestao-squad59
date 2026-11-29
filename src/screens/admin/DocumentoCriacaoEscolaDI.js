@@ -148,23 +148,9 @@ export default function DocumentoCriacaoEscolaDI({ navigation }) {
   }
 
   return (
-    <SafeAreaView style={styles.tela} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.tela} edges={['bottom']}>
       <StatusBar style="dark" />
 
-      <View style={styles.cabecalho}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Voltar para a área do D.I."
-          style={styles.botaoVoltar}
-          onPress={() => navigation.goBack()}
-        >
-          <Ionicons name="chevron-back" size={22} color="#456186" />
-        </Pressable>
-        <View style={styles.cabecalhoTextos}>
-          <Text style={styles.cabecalhoTitulo}>Solicitação negada</Text>
-          <Text style={styles.cabecalhoSubtitulo}>Criação de escola</Text>
-        </View>
-      </View>
 
       <ScrollView
         style={styles.rolagem}

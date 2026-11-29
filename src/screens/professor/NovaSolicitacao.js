@@ -4,15 +4,15 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View,
   useWindowDimensions,
 } from 'react-native';
+import { CampoTexto } from '../../components/common/Campos';
 import { mostrarAviso } from '../../utils/avisos';
 
 import aulasIniciais from '../../data/aulas.json';
 import { carregarAulas } from '../../utils/aulasStorage';
-import { formatarDataEntrada, formatarHorarioEntrada } from '../../utils/inputMask';
+import { dataValida, formatarData, horarioValido } from '../../utils/inputMask';
 import turmas from '../../data/turmas.json';
 import disciplinas from '../../data/disciplinas.json';
 
@@ -44,7 +44,7 @@ export default function NovaSolicitacao({ navigation, professor }) {
       .catch(() => {});
   }, []);
   const aulasDisponiveis = aulas.filter(
-    
+
   (aula) =>
     aula.professorId === professor.codigo &&
     aula.status === 'agendada'
@@ -52,6 +52,14 @@ export default function NovaSolicitacao({ navigation, professor }) {
     async function enviarSolicitacao() {
   if (!aulaSelecionada || !novaData.trim() || !novoHorario.trim() || !motivo.trim()) {
     mostrarAviso('Atenção', 'Preencha todos os campos e selecione uma aula.');
+    return;
+  }
+  if (!dataValida(novaData)) {
+    mostrarAviso('Data inválida', 'Informe a nova data no formato DD/MM/AAAA.');
+    return;
+  }
+  if (!horarioValido(novoHorario)) {
+    mostrarAviso('Horário inválido', 'Informe o novo horário no formato HH:MM.');
     return;
   }
 
@@ -88,7 +96,6 @@ export default function NovaSolicitacao({ navigation, professor }) {
   return (
     <ScrollView style={styles.container}>
       <View style={[styles.conteudo, isTabletOrDesktop && styles.conteudoWide]}>
-        <Text style={styles.titulo}>Nova solicitação</Text>
         <Text style={styles.label}>Tipo de solicitação</Text>
 
 <View style={styles.opcoesTipo}>
@@ -163,40 +170,33 @@ export default function NovaSolicitacao({ navigation, professor }) {
         </Text>
 
         <Text style={styles.detalheAula}>
-          Data: {aula.data} | Horário: {aula.horario}
+          Data: {formatarData(aula.data)} · Horário: {aula.horario}
         </Text>
       </Pressable>
     );
   })
 )}
 
-<Text style={styles.label}>Nova data</Text>
-<TextInput
-  style={styles.input}
-  placeholder="AAAA-MM-DD"
-  placeholderTextColor={colors.textSecondary}
+<CampoTexto
+  rotulo="Nova data"
+  mascara="data"
   value={novaData}
-  onChangeText={text => setNovaData(formatarDataEntrada(text))}
+  onChangeText={setNovaData}
 />
 
-<Text style={styles.label}>Novo horário</Text>
-<TextInput
-  style={styles.input}
-  placeholder="HH:MM"
-  placeholderTextColor={colors.textSecondary}
+<CampoTexto
+  rotulo="Novo horário"
+  mascara="hora"
   value={novoHorario}
-  onChangeText={text => setNovoHorario(formatarHorarioEntrada(text))}
+  onChangeText={setNovoHorario}
 />
 
-<Text style={styles.label}>Motivo da solicitação</Text>
-<TextInput
-  style={[styles.input, styles.inputMotivo]}
+<CampoTexto
+  rotulo="Motivo da solicitação"
   placeholder="Explique o motivo da solicitação..."
-  placeholderTextColor={colors.textSecondary}
   value={motivo}
   onChangeText={setMotivo}
   multiline
-  textAlignVertical="top"
 />
 <Pressable
   style={styles.botaoEnviar}
@@ -209,7 +209,7 @@ export default function NovaSolicitacao({ navigation, professor }) {
 </View>
 
     </ScrollView>
-    
+
   );
 }
 

@@ -6,9 +6,9 @@ import {
   Pressable,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from 'react-native';
+import { CampoPesquisa } from '../../components/common/Campos';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 
@@ -155,66 +155,12 @@ export default function PortariasDI({ navigation }) {
   return (
     <SafeAreaView
       style={styles.tela}
-      edges={['top', 'bottom']}
+      edges={['bottom']}
     >
       <StatusBar style="dark" />
 
-      <View style={styles.cabecalho}>
-        <View style={styles.cabecalhoTextos}>
-          <Text style={styles.identificacao}>DIRETORIA DE INSPEÇÃO · D.I.</Text>
-          <Text style={styles.titulo}>Portarias</Text>
-          <Text style={styles.subtitulo}>
-            Emissão de atos normativos para criação de novas escolas
-          </Text>
-        </View>
 
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Voltar ao painel DI"
-          onPress={() => navigation.goBack()}
-          style={styles.botaoVoltar}
-        >
-          <Ionicons
-            name="arrow-back"
-            size={21}
-            color="#456186"
-          />
-        </Pressable>
-      </View>
-
-      <View style={styles.pesquisa}>
-        <Ionicons
-          name="search-outline"
-          size={20}
-          color="#8998A9"
-        />
-
-        <TextInput
-          style={styles.campoPesquisa}
-          accessibilityLabel="Pesquisar pedidos da prefeitura"
-          placeholder="Pesquisar escola, município ou processo..."
-          placeholderTextColor="#97A2B1"
-          value={pesquisa}
-          onChangeText={setPesquisa}
-          autoCapitalize="none"
-          autoCorrect={false}
-          returnKeyType="search"
-        />
-
-        {pesquisa.length > 0 && (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Limpar pesquisa"
-            onPress={() => setPesquisa('')}
-          >
-            <Ionicons
-              name="close-circle"
-              size={20}
-              color="#9AA8B9"
-            />
-          </Pressable>
-        )}
-      </View>
+      <CampoPesquisa value={pesquisa} onChangeText={setPesquisa} placeholder="Pesquisar escola, município ou processo..." style={{ marginHorizontal: 20, marginTop: 14 }} />
 
       <View style={styles.resumo}>
         <Text style={styles.contagem}>

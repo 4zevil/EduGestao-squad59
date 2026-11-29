@@ -6,10 +6,10 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View,
   useWindowDimensions,
 } from 'react-native';
+import { CampoTexto } from '../../components/common/Campos';
 import { Ionicons } from '@expo/vector-icons';
 
 import administradores from '../../data/administradores.json';
@@ -65,36 +65,29 @@ export default function LoginAdm({ navigation }) {
           <Text style={styles.title}>Login dos ADMs</Text>
           <Text style={styles.subtitle}>Informe seus dados para continuar.</Text>
 
-          <Text style={styles.label}>Código do administrador</Text>
-          <TextInput
-            accessibilityLabel="Código do administrador"
-            style={styles.input}
+          <CampoTexto
+            rotulo="Código do administrador"
+            maxLength={32}
             value={codigo}
             onChangeText={(valor) => {
               setCodigo(valor);
               setErro('');
             }}
             placeholder="Digite seu código (ex: ADMDI001)"
-            placeholderTextColor="#777"
             autoCapitalize="characters"
             autoCorrect={false}
             returnKeyType="next"
           />
 
-          <Text style={styles.label}>CPF</Text>
-          <TextInput
-            accessibilityLabel="CPF"
-            style={styles.input}
+          <CampoTexto
+            rotulo="CPF"
+            mascara="cpf"
             value={cpf}
             onChangeText={(valor) => {
               setCpf(valor);
               setErro('');
             }}
-            placeholder="Digite seu CPF (apenas números)"
-            placeholderTextColor="#777"
-            keyboardType="numeric"
             autoComplete="off"
-            maxLength={14}
           />
 
           <Text style={styles.label}>Área de acesso</Text>

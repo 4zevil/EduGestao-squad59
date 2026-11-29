@@ -6,9 +6,9 @@ import {
   Pressable,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from 'react-native';
+import { CampoPesquisa } from '../../components/common/Campos';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import pedidosJSON from '../../data/pedidosPrefeituraDI.json';
@@ -75,48 +75,11 @@ export default function PedidosPrefeituraDI({ navigation }) {
   );
 
   return (
-    <SafeAreaView style={styles.tela} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.tela} edges={['bottom']}>
       <StatusBar style="dark" />
 
-      <View style={styles.cabecalho}>
-        <View style={styles.titulosCabecalho}>
-          <Text style={styles.titulo}>Pedidos da prefeitura</Text>
-          <Text style={styles.subtitulo}>Criação de novas escolas · Portarias</Text>
-        </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Voltar para a área do D.I."
-          style={styles.botaoVoltar}
-          onPress={() => navigation.goBack()}
-        >
-          <Ionicons name="arrow-back" size={21} color="#456186" />
-        </Pressable>
-      </View>
 
-      <View style={styles.pesquisa}>
-        <Ionicons name="search-outline" size={21} color="#8998A9" />
-        <TextInput
-          accessibilityLabel="Pesquisar pedidos da prefeitura"
-          style={styles.campoPesquisa}
-          value={pesquisa}
-          onChangeText={setPesquisa}
-          placeholder="Escola, município ou código do pedido"
-          placeholderTextColor="#97A2B1"
-          autoCapitalize="none"
-          returnKeyType="search"
-          autoCorrect={false}
-        />
-        {pesquisa.length > 0 && (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Limpar pesquisa"
-            style={styles.botaoLimpar}
-            onPress={() => setPesquisa('')}
-          >
-            <Ionicons name="close-circle" size={20} color="#9AA8B9" />
-          </Pressable>
-        )}
-      </View>
+      <CampoPesquisa value={pesquisa} onChangeText={setPesquisa} placeholder="Escola, município ou código do pedido" style={{ marginHorizontal: 20 }} />
 
       <View style={styles.linhaResumo}>
         <Text style={styles.contagem}>

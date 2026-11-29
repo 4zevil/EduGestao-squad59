@@ -1,20 +1,19 @@
+import useDadosAcademicos from '../../utils/useDadosAcademicos';
 
 import React, { useMemo, useState } from 'react';
 import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
+import { dataParaISO, dataValida, formatarData, horarioValido } from '../../utils/inputMask';
+import { CampoTexto } from '../../components/common/Campos';
 import { mostrarAviso } from '../../utils/avisos';
 
 // Importa os dados utilizados para montar o formulário.
-import turmasData from '../../data/turmas.json';
 import disciplinasData from '../../data/disciplinas.json';
-import alunosData from '../../data/alunos.json';
-import professorTurmasData from '../../data/professorTurmas.json';
 
 // Importa as funções responsáveis pelo armazenamento local.
 import {
@@ -28,6 +27,7 @@ export default function PlaceholderNovoDiario({
   route,
   professor,
 }) {
+  const { turmas: turmasData, alunos: alunosData, professorTurmas: professorTurmasData } = useDadosAcademicos();
   // Recupera o diário enviado pela tela anterior, se existir.
   const diarioExistente = route.params?.diario || null;
 
@@ -50,7 +50,7 @@ export default function PlaceholderNovoDiario({
 
   // Guarda a data e o horário informados.
   const [dataAula, setDataAula] = useState(
-    diarioExistente?.dataAula || ''
+    formatarData(diarioExistente?.dataAula || '')
   );
   const [horarioAula, setHorarioAula] = useState(
     diarioExistente?.horarioAula || ''
@@ -85,7 +85,7 @@ export default function PlaceholderNovoDiario({
     return turmasData.filter((turma) =>
       vinculos.some((vinculo) => vinculo.turmaId === turma.id)
     );
-  }, [professor]);
+  }, [professor, professorTurmasData, turmasData]);
 
   // Identifica as disciplinas disponíveis para a turma selecionada.
   const disciplinasDaTurma = useMemo(() => {
@@ -100,12 +100,12 @@ export default function PlaceholderNovoDiario({
         (vinculo) => vinculo.disciplinaId === disciplina.id
       )
     );
-  }, [professor, turmaId]);
+  }, [professor, turmaId, professorTurmasData]);
 
   // Recupera os alunos pertencentes à turma selecionada.
   const alunosDaTurma = useMemo(() => {
     return alunosData.filter((aluno) => aluno.turmaId === turmaId);
-  }, [turmaId]);
+  }, [turmaId, alunosData]);
 
     // Conta os alunos que foram marcados como presentes.
   const totalPresentes = alunosDaTurma.filter(
@@ -145,6 +145,16 @@ export default function PlaceholderNovoDiario({
         'Dados incompletos',
         'Selecione uma turma e uma disciplina.'
       );
+      return;
+    }
+
+    if (dataAula && !dataValida(dataAula)) {
+      mostrarAviso('Data inválida', 'Informe a data da aula no formato DD/MM/AAAA.');
+      return;
+    }
+
+    if (horarioAula && !horarioValido(horarioAula)) {
+      mostrarAviso('Horário inválido', 'Informe o horário da aula no formato HH:MM.');
       return;
     }
 
@@ -196,7 +206,7 @@ export default function PlaceholderNovoDiario({
       aula: disciplinaSelecionada.nome,
       turmaId: turmaSelecionada.id,
       turma: turmaSelecionada.turma,
-      dataAula,
+      dataAula: dataParaISO(dataAula),
       horarioAula,
       dataConclusao: concluido
         ? new Date().toISOString().slice(0, 10)
@@ -249,10 +259,6 @@ export default function PlaceholderNovoDiario({
       contentContainerStyle={styles.conteudo}
       keyboardShouldPersistTaps="handled"
     >
-      <Text style={styles.titulo}>
-        {modoEdicao ? 'Concluir diário' : 'Novo diário'}
-      </Text>
-
       <Text style={styles.descricao}>
         {modoEdicao
           ? 'Preencha as informações que faltam para concluir o diário.'
@@ -330,30 +336,26 @@ export default function PlaceholderNovoDiario({
         </View>
       )}
 
-      <Text style={styles.label}>Data da aula</Text>
-      <TextInput
-        style={styles.input}
-        placeholder="AAAA-MM-DD"
+      <CampoTexto
+        rotulo="Data da aula"
+        mascara="data"
         value={dataAula}
         onChangeText={setDataAula}
       />
 
-      <Text style={styles.label}>Horário da aula</Text>
-      <TextInput
-        style={styles.input}
-        placeholder="HH:MM"
+      <CampoTexto
+        rotulo="Horário da aula"
+        mascara="hora"
         value={horarioAula}
         onChangeText={setHorarioAula}
       />
 
-      <Text style={styles.label}>Conteúdo ministrado</Text>
-      <TextInput
-        style={[styles.input, styles.inputMultilinha]}
+      <CampoTexto
+        rotulo="Conteúdo ministrado"
         placeholder="Descreva o conteúdo ministrado..."
         value={conteudo}
         onChangeText={setConteudo}
         multiline
-        textAlignVertical="top"
       />
 
       <Text style={styles.label}>Frequência dos alunos</Text>

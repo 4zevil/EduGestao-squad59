@@ -1,29 +1,24 @@
-import React, { useCallback, useState } from 'react';
-import {
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-  Pressable,
-  TextInput,
-  Modal,
-} from 'react-native';
+import DetalhesRecolhiveis from '../../components/common/DetalhesRecolhiveis';
+import ModalFormulario from '../../components/common/ModalFormulario';
+import React, { useCallback, useEffect, useState } from 'react';
+import { ScrollView, StyleSheet, Text, View, Pressable } from 'react-native';
+import { CampoPesquisa, CampoTexto } from '../../components/common/Campos';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import { mostrarAviso } from '../../utils/avisos';
 
 import escolasIniciais from '../../data/escolas.json';
 import turmasIniciais from '../../data/turmas.json';
-import alunosData from '../../data/alunos.json';
+import useDadosAcademicos from '../../utils/useDadosAcademicos';
 import disciplinasData from '../../data/disciplinas.json';
-import ementasData from '../../data/ementas.json';
-import professorTurmasData from '../../data/professorTurmas.json';
+
+
 import professoresData from '../../data/professores.json';
 
 import { adicionarPedidoEdicao } from '../../utils/pedidosEdicaoStorage';
 import { carregarEscolas } from '../../utils/escolasStorage';
 import { carregarTurmas } from '../../utils/turmasStorage';
-import { colors, spacing, borderRadius } from '../../styles/theme';
+
 
 const SERIES_OPCOES = [
   'Ensino Fundamental I (1º ao 5º ano)',
@@ -100,6 +95,7 @@ function Caixinhas({ opcoes, selecionadas, onAlternar }) {
 }
 
 export default function EscolasScreen({ navigation }) {
+  const { alunos: alunosData, professorTurmas: professorTurmasData } = useDadosAcademicos();
   const [escolas, setEscolas] = useState(escolasIniciais);
   const [turmasData, setTurmasData] = useState(turmasIniciais);
   const [busca, setBusca] = useState('');
@@ -114,16 +110,6 @@ export default function EscolasScreen({ navigation }) {
   const [editEmentas, setEditEmentas] = useState('');
   const [editJustificativaEscola, setEditJustificativaEscola] = useState('');
 
-  // Estados de Gerenciamento de Turmas
-  const [modalTurma, setModalTurma] = useState(false);
-  const [turmaEmEdicao, setTurmaEmEdicao] = useState(null); // null = criar nova
-  const [nomeTurma, setNomeTurma] = useState('');
-  const [salaTurma, setSalaTurma] = useState('');
-  const [quantidadeAlunos, setQuantidadeAlunos] = useState('');
-  const [profTurma, setProfTurma] = useState('');
-  const [materiaTurma, setMateriaTurma] = useState('');
-  const [justificativaTurma, setJustificativaTurma] = useState('');
-
   // Busca escolas e turmas no servidor sempre que a tela recebe o foco.
   useFocusEffect(
     useCallback(() => {
@@ -131,7 +117,12 @@ export default function EscolasScreen({ navigation }) {
       Promise.all([carregarEscolas(), carregarTurmas()])
         .then(([listaEscolas, listaTurmas]) => {
           if (!ativo) return;
-          if (Array.isArray(listaEscolas)) setEscolas(listaEscolas);
+          if (Array.isArray(listaEscolas)) {
+            setEscolas(listaEscolas);
+            setEscolaSelecionada(atual => atual
+              ? listaEscolas.find(escola => escola.id === atual.id) || null
+              : null);
+          }
           if (Array.isArray(listaTurmas)) setTurmasData(listaTurmas);
         })
         .catch((erro) => console.warn('Erro ao carregar escolas:', erro.message));
@@ -140,6 +131,16 @@ export default function EscolasScreen({ navigation }) {
       };
     }, [])
   );
+
+  // Com uma escola aberta, a seta do cabeçalho volta para a lista de escolas.
+  useEffect(() => {
+    navigation.setOptions({ title: escolaSelecionada ? 'Escola' : 'Escolas' });
+    if (!escolaSelecionada) return undefined;
+    return navigation.addListener('beforeRemove', (evento) => {
+      evento.preventDefault();
+      setEscolaSelecionada(null);
+    });
+  }, [escolaSelecionada, navigation]);
 
   const opcoesMaterias = [
     ...new Set([
@@ -195,8 +196,7 @@ export default function EscolasScreen({ navigation }) {
 
   // Abre modal de edição pedagógica/curricular da escola
   function abrirEdicaoEscola(esc) {
-    const seriesAtuais = normalizar(esc.seriesOfertadas);
-    setEditSeries(SERIES_OPCOES.filter((opcao) => seriesAtuais.includes(normalizar(opcao))));
+    setEditSeries(esc.seriesOfertadas ? [esc.seriesOfertadas] : []);
 
     const materiasAtuais = esc.materiasOfertadas
       ? separarItens(esc.materiasOfertadas)
@@ -255,78 +255,11 @@ export default function EscolasScreen({ navigation }) {
 
   // Abre modal de criação ou edição de turma
   function abrirModalTurma(turma = null) {
-    if (turma) {
-      setTurmaEmEdicao(turma);
-      setNomeTurma(turma.turma || turma.nome || '');
-      setSalaTurma(turma.sala || '');
-      setQuantidadeAlunos(String(turma.alunos || ''));
-      setProfTurma('');
-      setMateriaTurma('');
-      setJustificativaTurma('');
-    } else {
-      setTurmaEmEdicao(null);
-      setNomeTurma('');
-      setSalaTurma('');
-      setQuantidadeAlunos('');
-      setProfTurma('');
-      setMateriaTurma('');
-      setJustificativaTurma('');
-    }
-    setModalTurma(true);
-  }
-
-  // Envia solicitação de criação/edição de turma para aprovação do DI
-  async function salvarSolicitacaoTurma() {
-    if (!nomeTurma.trim()) {
-      mostrarAviso('Atenção', 'Informe o nome da turma.');
-      return;
-    }
-    if (!justificativaTurma.trim()) {
-      mostrarAviso('Atenção', 'Informe a justificativa/motivo para aprovação do D.I.');
-      return;
-    }
-
-    const ehEdicao = !!turmaEmEdicao;
-    const turmaId = turmaEmEdicao?.id || `TUR${Date.now()}`;
-
-    const novaSolicitacao = {
-      id: `PED-ED-${Date.now()}`,
-      tipo: ehEdicao ? 'edicao_turma' : 'criacao_turma',
-      acao: ehEdicao ? 'editar_turma' : 'criar_turma',
+    navigation.navigate('TurmasAdministrativas', {
       escolaId: escolaSelecionada.id,
-      escolaNome: escolaSelecionada.nome,
-      turmaId: turmaId,
-      dadosTurma: {
-        id: turmaId,
-        escolaId: escolaSelecionada.id,
-        turma: nomeTurma.trim(),
-        sala: salaTurma.trim(),
-        alunos: parseInt(quantidadeAlunos, 10) || 0,
-      },
-      dadosVinculoProfessor: profTurma.trim()
-        ? {
-            turmaId,
-            professor: profTurma.trim(),
-            disciplina: materiaTurma.trim(),
-          }
-        : null,
-      motivo: justificativaTurma.trim(),
-      status: 'pendente',
-      dataCriacao: new Date().toLocaleDateString('pt-BR'),
-      parecer: null,
-      dataResposta: null,
-    };
-
-    try {
-      await adicionarPedidoEdicao(novaSolicitacao);
-      mostrarAviso(
-        'Pedido de Edição Enviado',
-        `O pedido de ${ehEdicao ? 'edição' : 'criação'} da turma foi enviado ao D.I. para aprovação. Ele aparecerá na aba "Pedidos" e só será efetivado após aprovação!`
-      );
-      setModalTurma(false);
-    } catch (err) {
-      mostrarAviso('Erro', err.message || 'Falha ao registrar pedido de edição.');
-    }
+      turmaId: turma?.id,
+      formulario: Date.now(),
+    });
   }
 
   // TELA DE DETALHES COMPLETOS DA ESCOLA
@@ -335,13 +268,9 @@ export default function EscolasScreen({ navigation }) {
 
     return (
       <ScrollView style={styles.container} contentContainerStyle={styles.conteudo}>
-        <Pressable style={styles.btnVoltar} onPress={() => setEscolaSelecionada(null)}>
-          <Ionicons name="arrow-back" size={18} color="#2457C5" />
-          <Text style={styles.btnVoltarTexto}>Voltar para lista de escolas</Text>
-        </Pressable>
 
         <Text style={styles.titulo}>{escolaSelecionada.nome?.trim()}</Text>
-        <Text style={styles.subtituloSecao}>Dados Gerais da Instituição</Text>
+        <DetalhesRecolhiveis titulo="Dados cadastrais da escola">
 
         {/* Card com todos os dados da escola */}
         <View style={styles.card}>
@@ -393,6 +322,7 @@ export default function EscolasScreen({ navigation }) {
           ) : null}
         </View>
 
+        </DetalhesRecolhiveis>
         {/* Informações Curriculares e Pedagógicas (Editáveis via solicitação ao DI) */}
         <View style={styles.cardDestaque}>
           <View style={styles.linhaTituloAcao}>
@@ -465,6 +395,7 @@ export default function EscolasScreen({ navigation }) {
                 </View>
 
                 {/* Vínculo de Professores e Disciplinas */}
+                <DetalhesRecolhiveis titulo={`Professores e disciplinas (${vinculos.length})`}>
                 <View style={styles.areaProfessores}>
                   <Text style={styles.rotuloPequeno}>Professores / Disciplinas:</Text>
                   {vinculos.length > 0 ? (
@@ -478,7 +409,9 @@ export default function EscolasScreen({ navigation }) {
                   )}
                 </View>
 
+                </DetalhesRecolhiveis>
                 {/* Lista de Alunos da Turma */}
+                <DetalhesRecolhiveis titulo={`Alunos matriculados (${alunos.length})`}>
                 <View style={styles.areaAlunos}>
                   <Text style={styles.rotuloPequeno}>
                     Alunos Matriculados ({alunos.length > 0 ? alunos.length : 'Amostra'}):
@@ -495,23 +428,21 @@ export default function EscolasScreen({ navigation }) {
                     </Text>
                   )}
                 </View>
+                </DetalhesRecolhiveis>
               </View>
             );
           })
         )}
 
         {/* MODAL DE EDIÇÃO DE SÉRIES, MATÉRIAS E EMENTAS */}
-        <Modal visible={modalEditarEscola} transparent animationType="slide">
-          <View style={styles.fundoModal}>
-            <ScrollView style={styles.conteudoModal} contentContainerStyle={styles.conteudoModalInterno}>
-              <Text style={styles.tituloModal}>Solicitar Alteração Curricular</Text>
+        <ModalFormulario visible={modalEditarEscola} titulo={'Alteração curricular'} onFechar={() => setModalEditarEscola(false)}>
               <Text style={styles.subModal}>
                 As alterações passarão por análise e aprovação do D.I.
               </Text>
 
               <Text style={styles.labelInput}>Séries ofertadas (*):</Text>
               <Caixinhas
-                opcoes={SERIES_OPCOES}
+                opcoes={[...new Set([...SERIES_OPCOES, ...editSeries])]}
                 selecionadas={editSeries}
                 onAlternar={(item) => alternarItem(editSeries, setEditSeries, item)}
               />
@@ -523,18 +454,17 @@ export default function EscolasScreen({ navigation }) {
                 onAlternar={(item) => alternarItem(editMaterias, setEditMaterias, item)}
               />
 
-              <Text style={styles.labelInput}>Ementas e Cargas Horárias (opcional):</Text>
-              <TextInput
-                style={[styles.inputModal, styles.inputArea]}
+              <CampoTexto
+                rotulo="Ementas e Cargas Horárias (opcional)"
                 value={editEmentas}
                 onChangeText={setEditEmentas}
                 placeholder="Descreva ementas ou matriz pretendida..."
                 multiline
               />
 
-              <Text style={styles.labelInput}>Justificativa para o D.I. (*):</Text>
-              <TextInput
-                style={[styles.inputModal, styles.inputArea]}
+              <CampoTexto
+                rotulo="Justificativa para o D.I."
+                obrigatorio
                 value={editJustificativaEscola}
                 onChangeText={setEditJustificativaEscola}
                 placeholder="Motivo da alteração das séries, matérias ou ementas..."
@@ -555,88 +485,9 @@ export default function EscolasScreen({ navigation }) {
                   <Text style={styles.textoBtnSalvar}>Enviar ao D.I.</Text>
                 </Pressable>
               </View>
-            </ScrollView>
-          </View>
-        </Modal>
+      </ModalFormulario>
 
-        {/* MODAL DE CRIAÇÃO / EDIÇÃO DE TURMAS E TURMA-PROF */}
-        <Modal visible={modalTurma} transparent animationType="slide">
-          <View style={styles.fundoModal}>
-            <ScrollView style={styles.conteudoModal} contentContainerStyle={styles.conteudoModalInterno}>
-              <Text style={styles.tituloModal}>
-                {turmaEmEdicao ? 'Solicitar Edição de Turma' : 'Solicitar Criação de Turma'}
-              </Text>
-              <Text style={styles.subModal}>
-                Criação/edição gera solicitação para o D.I. aprovar ou negar.
-              </Text>
 
-              <Text style={styles.labelInput}>Nome / Identificação da Turma (*):</Text>
-              <TextInput
-                style={styles.inputModal}
-                value={nomeTurma}
-                onChangeText={setNomeTurma}
-                placeholder="Ex: 9º Ano B ou 1º Ano Ensino Médio"
-              />
-
-              <Text style={styles.labelInput}>Sala de Aula:</Text>
-              <TextInput
-                style={styles.inputModal}
-                value={salaTurma}
-                onChangeText={setSalaTurma}
-                placeholder="Ex: Sala 05"
-              />
-
-              <Text style={styles.labelInput}>Quantidade Prevista de Alunos:</Text>
-              <TextInput
-                style={styles.inputModal}
-                value={quantidadeAlunos}
-                onChangeText={setQuantidadeAlunos}
-                placeholder="Ex: 30"
-                keyboardType="numeric"
-              />
-
-              <Text style={styles.labelInput}>Professor Regente / Responsável (turma-prof):</Text>
-              <TextInput
-                style={styles.inputModal}
-                value={profTurma}
-                onChangeText={setProfTurma}
-                placeholder="Ex: Carlos Silva ou Cód: PROF123"
-              />
-
-              <Text style={styles.labelInput}>Disciplina Principal:</Text>
-              <TextInput
-                style={styles.inputModal}
-                value={materiaTurma}
-                onChangeText={setMateriaTurma}
-                placeholder="Ex: Matemática"
-              />
-
-              <Text style={styles.labelInput}>Justificativa para o D.I. (*):</Text>
-              <TextInput
-                style={[styles.inputModal, styles.inputArea]}
-                value={justificativaTurma}
-                onChangeText={setJustificativaTurma}
-                placeholder="Descreva a razão pedagógica ou demanda para o DI analisar..."
-                multiline
-              />
-
-              <View style={styles.botoesModal}>
-                <Pressable
-                  style={styles.btnCancelarModal}
-                  onPress={() => setModalTurma(false)}
-                >
-                  <Text style={styles.textoBtnCancelar}>Cancelar</Text>
-                </Pressable>
-                <Pressable
-                  style={styles.btnSalvarModal}
-                  onPress={salvarSolicitacaoTurma}
-                >
-                  <Text style={styles.textoBtnSalvar}>Enviar ao D.I.</Text>
-                </Pressable>
-              </View>
-            </ScrollView>
-          </View>
-        </Modal>
       </ScrollView>
     );
   }
@@ -644,17 +495,7 @@ export default function EscolasScreen({ navigation }) {
   // TELA INICIAL: LISTA DE ESCOLAS EXISTENTES
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.conteudo}>
-      <Text style={styles.titulo}>Escolas</Text>
-      <Text style={styles.descricao}>
-        Selecione uma escola para visualizar todos os detalhes, gerenciar suas turmas, alunos, matriz curricular e ementas.
-      </Text>
-
-      <TextInput
-        style={styles.inputBusca}
-        placeholder="Pesquisar por nome, cidade ou código..."
-        value={busca}
-        onChangeText={setBusca}
-      />
+      <CampoPesquisa value={busca} onChangeText={setBusca} placeholder="Pesquisar por nome, cidade ou código..." style={{ marginBottom: 14 }} />
 
       <Text style={styles.contagem}>
         {escolasFiltradas.length} escola(s) encontrada(s)
@@ -705,11 +546,14 @@ export default function EscolasScreen({ navigation }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F3F6FC',
+    backgroundColor: '#F4F7FC',
   },
   conteudo: {
-    padding: 20,
-    paddingTop: 24,
+    width: '100%',
+    maxWidth: 780,
+    alignSelf: 'center',
+    padding: 16,
+    paddingTop: 16,
     paddingBottom: 40,
   },
   btnVoltar: {
@@ -734,9 +578,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
+    maxWidth: '100%',
     borderWidth: 1,
     borderColor: '#CBD5E1',
     borderRadius: 8,
+    minHeight: 44,
     paddingVertical: 7,
     paddingHorizontal: 10,
     backgroundColor: '#F8FAFC',
@@ -746,7 +592,8 @@ const styles = StyleSheet.create({
     backgroundColor: '#EEF3FF',
   },
   textoCaixinha: {
-    fontSize: 13,
+    flexShrink: 1,
+    fontSize: 14,
     color: '#334155',
   },
   textoCaixinhaMarcada: {

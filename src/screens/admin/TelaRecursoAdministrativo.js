@@ -1,6 +1,6 @@
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import escolas from '../../data/escolas.json';
-import { normalizarData, normalizarHorario } from '../../utils/dateUtils.js';
+
 import turmas from '../../data/turmas.json';
 
 const recursos = {

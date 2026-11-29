@@ -1,3 +1,7 @@
+import professores from '../../data/professores.json';
+import disciplinas from '../../data/disciplinas.json';
+import DetalhesRecolhiveis from '../../components/common/DetalhesRecolhiveis';
+import useDadosAcademicos from '../../utils/useDadosAcademicos';
 import React, { useCallback, useState } from 'react';
 import {
   Keyboard,
@@ -5,22 +9,19 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from 'react-native';
+import { CampoPesquisa, CampoTexto } from '../../components/common/Campos';
 import { mostrarAviso } from '../../utils/avisos';
+import { decidirMudancaAcademica } from '../../utils/mudancasAcademicas';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 
-import {
-  carregarPedidosEdicao,
-  responderPedidoEdicao,
-  salvarPedidosEdicao,
-} from '../../utils/pedidosEdicaoStorage';
-import { carregarEscolas, salvarEscolas } from '../../utils/escolasStorage';
-import { carregarTurmas, salvarTurmas } from '../../utils/turmasStorage';
+import { carregarPedidosEdicao } from '../../utils/pedidosEdicaoStorage';
+
+
 
 const FILTROS = [
   { id: 'todas', rotulo: 'Todas' },
@@ -55,6 +56,7 @@ function corBordaStatus(status) {
 }
 
 export default function MudancasAcademicasDI({ navigation }) {
+  const { alunos } = useDadosAcademicos();
   const [pedidos, setPedidos] = useState([]);
   const [busca, setBusca] = useState('');
   const [filtro, setFiltro] = useState('todas');
@@ -95,78 +97,10 @@ export default function MudancasAcademicasDI({ navigation }) {
     Keyboard.dismiss();
 
     try {
-      const pedidoOriginal = pedidos.find((p) => p.id === id);
-      await responderPedidoEdicao(id, decisao, motivo);
-      let falhaAplicacao = '';
-
-      // Ao aprovar: aplica as mudanças efetivamente nos JSONs
-      if (decisao === 'aprovada' && pedidoOriginal) {
-        const tipo = pedidoOriginal.tipo || pedidoOriginal.acao;
-
-        // Aprovação de alteração curricular: atualiza a escola
-        if (tipo === 'alteracao_curricular' || tipo === 'alteracao_curricular_escola' || pedidoOriginal.acao === 'editar_curriculo') {
-          try {
-            const escolas = await carregarEscolas();
-            const idx = escolas.findIndex((e) => e.id === pedidoOriginal.escolaId);
-            if (idx !== -1) {
-              if (pedidoOriginal.dados?.series) escolas[idx].seriesOfertadas = pedidoOriginal.dados.series;
-              if (pedidoOriginal.dados?.materias) escolas[idx].materiasOfertadas = pedidoOriginal.dados.materias;
-              if (pedidoOriginal.dados?.ementas) escolas[idx].ementas = pedidoOriginal.dados.ementas;
-              await salvarEscolas(escolas);
-            }
-          } catch (e) {
-            falhaAplicacao = e.message;
-          }
-        }
-
-        // Aprovação de criação de turma: adiciona turma
-        if (tipo === 'criacao_turma' || pedidoOriginal.acao === 'criar_turma') {
-          try {
-            const turmas = await carregarTurmas();
-            const nova = {
-              id: pedidoOriginal.turmaId || `TUR${Date.now()}`,
-              escolaId: pedidoOriginal.escolaId,
-              turma: pedidoOriginal.dadosTurma?.turma || '',
-              sala: pedidoOriginal.dadosTurma?.sala || '',
-              alunos: pedidoOriginal.dadosTurma?.alunos || 0,
-              turno: pedidoOriginal.dadosTurma?.turno || 'Manhã',
-            };
-            turmas.push(nova);
-            await salvarTurmas(turmas);
-          } catch (e) {
-            falhaAplicacao = e.message;
-          }
-        }
-
-        // Aprovação de edição de turma: atualiza turma existente
-        if (tipo === 'edicao_turma' || pedidoOriginal.acao === 'editar_turma') {
-          try {
-            const turmas = await carregarTurmas();
-            const idx = turmas.findIndex((t) => t.id === pedidoOriginal.turmaId);
-            if (idx !== -1 && pedidoOriginal.dadosTurma) {
-              turmas[idx] = { ...turmas[idx], ...pedidoOriginal.dadosTurma };
-              await salvarTurmas(turmas);
-            }
-          } catch (e) {
-            falhaAplicacao = e.message;
-          }
-        }
-      }
-
-      // Atualiza lista local
-      setPedidos((prev) => prev.map((p) => (p.id === id ? { ...p, status: decisao, parecer: motivo || (decisao === 'aprovada' ? 'Aprovado pelo D.I.' : ''), dataResposta: new Date().toLocaleDateString('pt-BR') } : p)));
-      setPareceres((prev) => ({ ...prev, [id]: '' }));
-
-      if (falhaAplicacao) {
-        mostrarAviso('Atenção', `A decisão foi registrada, mas a alteração não foi aplicada: ${falhaAplicacao}`);
-      } else {
-        mostrarAviso(
-          decisao === 'aprovada' ? 'Aprovado' : 'Negado',
-          decisao === 'aprovada'
-            ? 'Mudança acadêmica aprovada e aplicada ao sistema.'
-            : 'Mudança acadêmica negada com sucesso.',
-        );
-      }
+      const atualizado = await decidirMudancaAcademica(id, decisao, motivo);
+      setPedidos((lista) => lista.map((p) => p.id === id ? atualizado : p));
+      setPareceres((lista) => ({ ...lista, [id]: '' }));
+      mostrarAviso('Decisão salva', decisao === 'aprovada' ? 'Alterações aplicadas ao sistema.' : 'Pedido negado com o motivo registrado.');
     } catch (e) {
       mostrarAviso('Erro', e.message || 'Falha ao registrar decisão.');
     } finally {
@@ -191,24 +125,10 @@ export default function MudancasAcademicasDI({ navigation }) {
   const contPendente = pedidos.filter((p) => p.status === 'pendente').length;
 
   return (
-    <SafeAreaView style={styles.tela} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.tela} edges={['bottom']}>
       <StatusBar style="dark" />
 
       {/* Cabeçalho */}
-      <View style={styles.cabecalho}>
-        <Pressable onPress={() => navigation.goBack()} style={styles.btnVoltar} accessibilityRole="button">
-          <Ionicons name="arrow-back" size={22} color="#2457C5" />
-        </Pressable>
-        <View style={styles.tituloCabecalho}>
-          <Text style={styles.rotuloCabecalho}>D.I.</Text>
-          <Text style={styles.tituloPagina}>Mudanças Acadêmicas</Text>
-        </View>
-        {contPendente > 0 && (
-          <View style={styles.badgePendente}>
-            <Text style={styles.badgePendenteTexto}>{contPendente}</Text>
-          </View>
-        )}
-      </View>
 
       <Text style={styles.descricao}>
         Solicitações de edição enviadas pelo G.U.E: alterações curriculares, séries, ementas e turmas de escolas existentes. Aprove ou negue cada pedido abaixo.
@@ -230,16 +150,7 @@ export default function MudancasAcademicasDI({ navigation }) {
       </ScrollView>
 
       {/* Busca */}
-      <View style={styles.inputContainer}>
-        <Ionicons name="search-outline" size={16} color="#94A3B8" style={{ marginRight: 6 }} />
-        <TextInput
-          style={styles.input}
-          placeholder="Pesquisar por escola, turma, motivo..."
-          placeholderTextColor="#94A3B8"
-          value={busca}
-          onChangeText={setBusca}
-        />
-      </View>
+      <CampoPesquisa value={busca} onChangeText={setBusca} placeholder="Pesquisar por escola, turma, motivo..." style={{ marginHorizontal: 16, marginBottom: 8 }} />
 
       {/* Lista */}
       <ScrollView style={styles.lista} contentContainerStyle={styles.listaConteudo}>
@@ -277,11 +188,21 @@ export default function MudancasAcademicasDI({ navigation }) {
                 <View style={styles.secaoDados}>
                   <Text style={styles.rotuloCampo}>Turma proposta</Text>
                   <Text style={styles.valorCampo}>
-                    {item.dadosTurma.turma} · Sala {item.dadosTurma.sala || 'N/A'} · {item.dadosTurma.alunos || 0} alunos · {item.dadosTurma.turno || 'N/A'}
+                    {item.dadosTurma.turma} · {item.dadosTurma.sala || 'N/A'} · {item.dadosTurma.alunos || 0} alunos · {item.dadosTurma.turno || 'N/A'}
                   </Text>
                 </View>
               )}
 
+              {Array.isArray(item.vinculosProfessores) ? (
+                <DetalhesRecolhiveis titulo={`Professores propostos (${item.vinculosProfessores.length})`}>
+                  {item.vinculosProfessores.map((v) => <Text key={`${v.professorId}-${v.disciplinaId}`} style={styles.valorCampo}>{professores.find((p) => p.codigo === v.professorId)?.nome || v.professorId} · {disciplinas.find((d) => d.id === v.disciplinaId)?.nome || v.disciplinaId}</Text>)}
+                </DetalhesRecolhiveis>
+              ) : null}
+              {Array.isArray(item.alunosIds) ? (
+                <DetalhesRecolhiveis titulo={`Alunos propostos (${item.alunosIds.length})`}>
+                  {item.alunosIds.map((id) => <Text key={id} style={styles.valorCampo}>{alunos.find((a) => a.id === id)?.nome || id}</Text>)}
+                </DetalhesRecolhiveis>
+              ) : null}
               {/* Dados curriculares */}
               {item.dados?.series && (
                 <View style={styles.secaoDados}>
@@ -320,7 +241,7 @@ export default function MudancasAcademicasDI({ navigation }) {
                     <Text style={[styles.parecerTitulo, { color: corStatus(item.status) }]}>
                       {item.status === 'aprovada' ? 'Aprovado pelo D.I.' : 'Negado pelo D.I.'}
                     </Text>
-                    {item.parecer ? <Text style={styles.parecerTexto}>{item.parecer}</Text> : null}
+                    {item.parecer && item.parecer !== 'Aprovado pelo D.I.' ? <Text style={styles.parecerTexto}>{item.parecer}</Text> : null}
                     {item.dataResposta ? <Text style={styles.parecerData}>Respondido em {item.dataResposta}</Text> : null}
                   </View>
                 </View>
@@ -329,11 +250,9 @@ export default function MudancasAcademicasDI({ navigation }) {
               {/* Área de decisão (apenas para pendentes) */}
               {item.status === 'pendente' && (
                 <View style={styles.areaDecisao}>
-                  <Text style={styles.rotuloDecisao}>Parecer / Motivo</Text>
-                  <TextInput
-                    style={styles.inputParecer}
+                  <CampoTexto
+                    rotulo="Parecer / Motivo"
                     placeholder="Escreva o parecer ou motivo (obrigatório para negar)..."
-                    placeholderTextColor="#94A3B8"
                     multiline
                     numberOfLines={3}
                     value={pareceres[item.id] || ''}
@@ -430,6 +349,7 @@ const styles = StyleSheet.create({
     marginVertical: 8,
   },
   chip: {
+    minHeight: 44, justifyContent: 'center',
     paddingHorizontal: 14,
     paddingVertical: 6,
     borderRadius: 20,

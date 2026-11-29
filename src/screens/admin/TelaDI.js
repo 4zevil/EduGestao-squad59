@@ -1,211 +1,167 @@
+import React, { useCallback, useState } from 'react';
+import { ScrollView, StyleSheet, Text } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 
-import React from 'react';
+import pedidosEscolasIniciais from '../../data/pedidosEscolasDI.json';
+import { carregarPedidosDI } from '../../utils/pedidosEscolasDIStorage';
+import { carregarPedidosEdicao } from '../../utils/pedidosEdicaoStorage';
+import { carregarPedidosPrefeitura } from '../../utils/portariasStorage';
 import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+  CORES,
+  CartaoDestaque,
+  GradeAtalhos,
+  ItemLista,
+  Saudacao,
+  TituloSecao,
+} from '../../components/common/Painel';
 
-// Apenas 3 atalhos no painel D.I.
-const atalhos = [
-  {
-    id: 'pedidos',
-    titulo: 'Pedidos de escolas',
-    descricao: 'Portarias e projetos de novas escolas enviados pelo G.U.E.',
-    icone: 'business-outline',
-  },
-  {
-    id: 'mudancas',
-    titulo: 'Mudanças acadêmicas',
-    descricao: 'Solicitações de edição de escolas e turmas enviadas pelo G.U.E.',
-    icone: 'git-compare-outline',
-  },
-  {
-    id: 'portarias',
-    titulo: 'Portarias',
-    descricao: 'Consultar e emitir portarias da Diretoria de Inspeção.',
-    icone: 'document-text-outline',
-  },
-];
+// Converte "AAAA-MM-DD" ou "DD/MM/AAAA" em texto comparável (AAAA-MM-DD).
+function chaveData(data) {
+  const texto = String(data ?? '');
+  const br = texto.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+  return br ? `${br[3]}-${br[2]}-${br[1]}` : texto.slice(0, 10);
+}
+
+function dataBR(chave) {
+  const [ano, mes, dia] = chave.split('-');
+  return ano && mes && dia ? `${dia}/${mes}/${ano}` : '';
+}
+
+// Junta as solicitações das três áreas e devolve as mais recentes aguardando o D.I.
+export function ultimasSolicitacoesDI({ pedidosEscolas, pedidosEdicao, pedidosPrefeitura }, limite = 3) {
+  const itens = [
+    ...(pedidosEscolas || [])
+      .filter((p) => p.status === 'pendente')
+      .map((p) => ({
+        id: p.id,
+        area: 'Projeto de escola',
+        icone: 'business-outline',
+        titulo: p.escolaNome || p.projeto?.detalhes?.nomeEscola || 'Nova escola',
+        data: chaveData(p.atualizadoEm || p.projeto?.enviadoEm),
+        rota: ['DetalhePedidoEscolaDI', { pedidoId: p.id }],
+      })),
+    ...(pedidosEdicao || [])
+      .filter((p) => p.status === 'pendente')
+      .map((p) => ({
+        id: p.id,
+        area: 'Mudança acadêmica',
+        icone: 'git-compare-outline',
+        titulo: p.escolaNome || 'Escola',
+        data: chaveData(p.dataCriacao),
+        rota: ['MudancasAcademicasDI'],
+      })),
+    ...(pedidosPrefeitura || [])
+      .filter((p) => p.status === 'aguardando_portaria')
+      .map((p) => ({
+        id: p.id,
+        area: 'Pedido da prefeitura',
+        icone: 'document-text-outline',
+        titulo: p.nomeEscolaProposta || 'Nova escola',
+        data: chaveData(p.dataSolicitacao),
+        rota: ['DetalhePortariaDI', { pedidoId: p.id }],
+      })),
+  ];
+
+  return itens.sort((a, b) => b.data.localeCompare(a.data)).slice(0, limite);
+}
 
 export default function TelaDI({ route, navigation }) {
   const nome = route.params?.nome ?? 'Administrador';
+  const [dados, setDados] = useState({ pedidosEscolas: [], pedidosEdicao: [], pedidosPrefeitura: [] });
 
-  function navegar(id) {
-    if (id === 'pedidos') {
-      navigation.navigate('PedidosEscolasDI');
-    } else if (id === 'mudancas') {
-      navigation.navigate('MudancasAcademicasDI');
-    } else if (id === 'portarias') {
-      navigation.navigate('PortariasDI');
-    }
-  }
+  useFocusEffect(
+    useCallback(() => {
+      let ativo = true;
+      Promise.all([
+        carregarPedidosDI(pedidosEscolasIniciais).catch(() => pedidosEscolasIniciais),
+        carregarPedidosEdicao().catch(() => []),
+        carregarPedidosPrefeitura().catch(() => []),
+      ]).then(([pedidosEscolas, pedidosEdicao, pedidosPrefeitura]) => {
+        if (ativo) setDados({ pedidosEscolas, pedidosEdicao, pedidosPrefeitura });
+      });
+      return () => {
+        ativo = false;
+      };
+    }, [])
+  );
+
+  const pendentes = {
+    escolas: dados.pedidosEscolas.filter((p) => p.status === 'pendente').length,
+    mudancas: dados.pedidosEdicao.filter((p) => p.status === 'pendente').length,
+    portarias: dados.pedidosPrefeitura.filter((p) => p.status === 'aguardando_portaria').length,
+  };
+  const total = pendentes.escolas + pendentes.mudancas + pendentes.portarias;
+  const ultimas = ultimasSolicitacoesDI(dados);
+
+  const atalhos = [
+    {
+      titulo: 'Escolas em análise',
+      descricao: 'Projetos de novas escolas do G.U.E.',
+      icone: 'business-outline',
+      contador: pendentes.escolas,
+      onPress: () => navigation.navigate('PedidosEscolasDI'),
+    },
+    {
+      titulo: 'Mudanças acadêmicas',
+      descricao: 'Edições de escolas e turmas',
+      icone: 'git-compare-outline',
+      contador: pendentes.mudancas,
+      onPress: () => navigation.navigate('MudancasAcademicasDI'),
+    },
+    {
+      titulo: 'Portarias',
+      descricao: 'Pedidos da prefeitura',
+      icone: 'document-text-outline',
+      contador: pendentes.portarias,
+      onPress: () => navigation.navigate('PortariasDI'),
+    },
+  ];
 
   return (
-    <ScrollView
-      style={styles.container}
-      contentContainerStyle={styles.conteudo}
-      showsVerticalScrollIndicator={false}
-    >
-      <Text style={styles.identificacao}>
-        DIRETORIA DE INSPEÇÃO
-      </Text>
+    <ScrollView style={styles.tela} contentContainerStyle={styles.conteudo}>
+      <Saudacao nome={nome} perfil="Diretoria de Inspeção" />
 
-      <View style={styles.cabecalho}>
-        <Text style={styles.titulo}>
-          Visão geral da rede
-        </Text>
+      <CartaoDestaque
+        titulo="Aguardando o D.I."
+        descricao={total === 1 ? '1 solicitação para analisar' : `${total} solicitações para analisar`}
+        valor={total}
+      />
 
-        <Text style={styles.subtitulo}>
-          Monitore unidades, mudanças acadêmicas e portarias
-          em um só lugar.
-        </Text>
+      <TituloSecao>Acesso rápido</TituloSecao>
+      <GradeAtalhos itens={atalhos} colunas={3} />
 
-        <Text style={styles.boasVindas}>
-          Olá, {nome} · D.I
-        </Text>
-      </View>
-
-      <Text style={styles.tituloSecao}>
-        Acessos principais
-      </Text>
-
-      <View style={styles.gradeAtalhos}>
-        {atalhos.map((atalho) => (
-          <Pressable
-            key={atalho.id}
-            accessibilityRole="button"
-            accessibilityLabel={atalho.titulo}
-            style={({ pressed }) => [
-              styles.cardAtalho,
-              pressed && styles.cardPressionado,
-            ]}
-            onPress={() => navegar(atalho.id)}
-          >
-            <View style={styles.iconeAtalho}>
-              <Ionicons name={atalho.icone} size={24} color="#2457C5" />
-            </View>
-
-            <View style={styles.textosAtalho}>
-              <Text style={styles.tituloAtalho}>
-                {atalho.titulo}
-              </Text>
-
-              <Text style={styles.descricaoAtalho}>
-                {atalho.descricao}
-              </Text>
-            </View>
-
-            <Ionicons name="chevron-forward" size={20} color="#A0ACBA" />
-          </Pressable>
-        ))}
-      </View>
+      <TituloSecao>Últimas solicitações</TituloSecao>
+      {ultimas.length === 0 ? (
+        <Text style={styles.vazio}>Nenhuma solicitação aguardando o D.I.</Text>
+      ) : (
+        ultimas.map((item) => (
+          <ItemLista
+            key={`${item.area}-${item.id}`}
+            icone={item.icone}
+            titulo={item.titulo}
+            detalhe={`${item.area}${item.data ? ` · ${dataBR(item.data)}` : ''}`}
+            onPress={() => navigation.navigate(...item.rota)}
+          />
+        ))
+      )}
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  tela: {
     flex: 1,
-    backgroundColor: '#F3F6FA',
+    backgroundColor: CORES.fundo,
   },
   conteudo: {
-    padding: 20,
-    paddingBottom: 36,
+    padding: 16,
+    paddingBottom: 32,
     width: '100%',
-    maxWidth: 1100,
+    maxWidth: 720,
     alignSelf: 'center',
   },
-  identificacao: {
-    color: '#2457C5',
-    fontSize: 12,
-    fontWeight: '800',
-    letterSpacing: 1.8,
-    marginBottom: 20,
-  },
-  cabecalho: {
-    marginBottom: 28,
-  },
-  titulo: {
-    color: '#172B4D',
-    fontSize: 32,
-    fontWeight: '400',
-    marginBottom: 8,
-  },
-  subtitulo: {
-    color: '#667A98',
-    fontSize: 16,
-    lineHeight: 23,
-    maxWidth: 520,
-  },
-  boasVindas: {
-    color: '#7A8CA8',
-    fontSize: 12,
-    marginTop: 12,
-  },
-  tituloSecao: {
-    color: '#1B2D49',
-    fontSize: 18,
-    fontWeight: '700',
-    marginBottom: 14,
-  },
-  gradeAtalhos: {
-    gap: 12,
-    marginBottom: 30,
-  },
-  cardAtalho: {
-    minHeight: 88,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: '#E1E8F1',
-    paddingHorizontal: 18,
-    paddingVertical: 16,
-    flexDirection: 'row',
-    alignItems: 'center',
-    shadowColor: '#19365C',
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 3 },
-    elevation: 2,
-  },
-  cardPressionado: {
-    opacity: 0.75,
-  },
-  iconeAtalho: {
-    width: 48,
-    height: 48,
-    borderRadius: 14,
-    backgroundColor: '#EAF1FF',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 15,
-  },
-  textoIcone: {
-    color: '#2457C5',
-    fontSize: 24,
-    fontWeight: '700',
-  },
-  textosAtalho: {
-    flex: 1,
-  },
-  tituloAtalho: {
-    color: '#263B59',
-    fontSize: 16,
-    fontWeight: '700',
-    marginBottom: 4,
-  },
-  descricaoAtalho: {
-    color: '#71829D',
-    fontSize: 12,
-  },
-  seta: {
-    color: '#8A9AB1',
-    fontSize: 28,
-    marginLeft: 8,
+  vazio: {
+    color: CORES.textoSecundario,
+    fontSize: 14,
   },
 });
-

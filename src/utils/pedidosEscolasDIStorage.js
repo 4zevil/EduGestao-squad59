@@ -17,13 +17,8 @@ export async function carregarPedidosDI(pedidosIniciais = []) {
 
     const pedidosSalvos = await resposta.json();
 
-    if (!Array.isArray(pedidosSalvos) || pedidosSalvos.length === 0) {
-      return pedidosIniciais;
-    }
-
-    const idsSalvos = new Set(pedidosSalvos.map((p) => p.id));
-    const faltantes = (pedidosIniciais || []).filter((p) => !idsSalvos.has(p.id));
-    return [...pedidosSalvos, ...faltantes];
+    if (!Array.isArray(pedidosSalvos)) throw new Error('Lista de pedidos inválida.');
+    return pedidosSalvos;
   } catch (erro) {
     console.warn('Erro ao carregar pedidos do D.I.:', erro);
     try {

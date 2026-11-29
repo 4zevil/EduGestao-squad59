@@ -1,18 +1,17 @@
+import useDadosAcademicos from '../../utils/useDadosAcademicos';
 import React, { useState, useEffect } from 'react';
 import {
   StyleSheet,
   Text,
   View,
-  TextInput,
   FlatList,
   TouchableOpacity,
   SafeAreaView,
   useWindowDimensions,
 } from 'react-native';
+import { CampoPesquisa } from '../../components/common/Campos';
 
 // Importa os dados das turmas, professores, disciplinas e associações.
-import turmasData from '../../data/turmas.json';
-import professorTurmasData from '../../data/professorTurmas.json';
 import disciplinasData from '../../data/disciplinas.json';
 
 import {
@@ -24,6 +23,7 @@ import {
 } from '../../styles/theme';
 // Recebe o professor autenticado pelo App.js.
 export default function MinhasTurmas({ professor, navigation, onVoltar }) {
+  const { turmas: turmasData, professorTurmas: professorTurmasData } = useDadosAcademicos();
   const { width } = useWindowDimensions();
 
   const isTabletOrDesktop = width >= breakpoints.tablet;
@@ -72,7 +72,7 @@ export default function MinhasTurmas({ professor, navigation, onVoltar }) {
         return {
           ...turma,
           disciplina: disciplina.nome,
-          dias: associacao.diasSemana.join(', '),
+          dias: (associacao.diasSemana || []).join(', '),
           associacaoId: associacao.id,
         };
       })
@@ -81,7 +81,7 @@ export default function MinhasTurmas({ professor, navigation, onVoltar }) {
     // Atualiza a lista original e a lista exibida.
     setTurmasDoProfessor(turmasEncontradas);
     setTurmasFiltradas(turmasEncontradas);
-  }, [professor]);
+  }, [professor, turmasData, professorTurmasData]);
 
   // Filtra somente as turmas que já pertencem ao professor.
   function handleBusca(texto) {
@@ -104,7 +104,7 @@ export default function MinhasTurmas({ professor, navigation, onVoltar }) {
       <TouchableOpacity
         style={styles.card}
         activeOpacity={0.7}
-       
+
 // Abre os detalhes da turma selecionada e envia os identificadores necessários.
 onPress={() =>
   navigation.navigate('TurmaEspecifica', {
@@ -144,19 +144,11 @@ onPress={() =>
           isTabletOrDesktop && styles.mainWrapperWide,
         ]}
       >
-      <Text style={styles.titulo}>Minhas turmas</Text>
-
       <Text style={styles.subtitulo}>
         Professor: {professor?.nome ?? 'Não identificado'}
       </Text>
 
-      <TextInput
-        style={styles.inputBusca}
-        placeholder="Pesquisar por turma ou disciplina..."
-        placeholderTextColor="#8e8e93"
-        value={busca}
-        onChangeText={handleBusca}
-      />
+      <CampoPesquisa value={busca} onChangeText={handleBusca} placeholder="Pesquisar por turma ou disciplina..." style={{ marginBottom: spacing.lg }} />
 
       <FlatList
         data={turmasFiltradas}

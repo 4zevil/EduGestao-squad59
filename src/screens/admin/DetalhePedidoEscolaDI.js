@@ -1,7 +1,8 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
-import { Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Keyboard, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { CampoTexto } from '../../components/common/Campos';
 import { mostrarAviso } from '../../utils/avisos';
 import { useFocusEffect } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -253,6 +254,10 @@ function Historico({ pedido }) {
 
 export default function DetalhePedidoEscolaDI({ navigation, route }) {
   const [pedido, setPedido] = useState(null);
+
+  useEffect(() => {
+    if (pedido) navigation.setOptions({ title: `Pedido ${pedido.id}` });
+  }, [pedido, navigation]);
   const [abaAtiva, setAbaAtiva] = useState('resumo');
   const [motivo, setMotivo] = useState('');
   const [salvando, setSalvando] = useState(false);
@@ -319,44 +324,15 @@ export default function DetalhePedidoEscolaDI({ navigation, route }) {
     setSalvando(true);
 
     try {
-      const atualizado = await registrarDecisaoPedidoDI(
-        pedidosIniciais,
-        pedido.id,
-        decisao,
-        motivoEnviado
-      );
-
-      if (!atualizado) {
-        throw new Error('O pedido não foi encontrado no armazenamento.');
+      if (decisao === 'aprovado' && (pedido.projeto?.detalhes || pedido.dados)) {
+        const resultado = aplicarProjetoAprovadoDI(await carregarEscolas(), await carregarTurmas(), pedido);
+        await salvarEscolas(resultado.escolas);
+        await salvarTurmas(resultado.turmas);
       }
-
+      const atualizado = await registrarDecisaoPedidoDI(pedidosIniciais, pedido.id, decisao, motivoEnviado);
       const associado = montarPedidosEscolasDI(escolas, [atualizado])[0];
-      if (!associado) {
-        throw new Error('Não foi possível atualizar os dados da escola.');
-      }
-
-      // Ao aprovar pelo D.I., salva a escola e suas turmas no JSON sem duplicar registros
-      let falhaAplicacao = '';
-      if (decisao === 'aprovado' && (atualizado?.projeto?.detalhes || atualizado?.dados)) {
-        try {
-          const resultado = aplicarProjetoAprovadoDI(
-            await carregarEscolas(),
-            await carregarTurmas(),
-            atualizado
-          );
-          await salvarEscolas(resultado.escolas);
-          await salvarTurmas(resultado.turmas);
-        } catch (e) {
-          falhaAplicacao = e.message;
-        }
-      }
-
       setPedido(associado);
       setMotivo('');
-      if (falhaAplicacao) {
-        mostrarAviso('Atenção', `A decisão foi salva, mas a escola e as turmas não foram criadas: ${falhaAplicacao}`);
-        return;
-      }
       mostrarAviso(
         'Decisão salva',
         decisao === 'aprovado'
@@ -376,7 +352,7 @@ export default function DetalhePedidoEscolaDI({ navigation, route }) {
 
   if (carregandoPedido) {
     return (
-      <SafeAreaView style={styles.tela} edges={['top', 'bottom']}>
+      <SafeAreaView style={styles.tela} edges={['bottom']}>
         <View style={styles.conteudoNaoEncontrado}>
           <Text style={styles.tituloCartao}>Carregando pedido...</Text>
         </View>
@@ -386,7 +362,7 @@ export default function DetalhePedidoEscolaDI({ navigation, route }) {
 
   if (!pedido) {
     return (
-      <SafeAreaView style={styles.tela} edges={['top', 'bottom']}>
+      <SafeAreaView style={styles.tela} edges={['bottom']}>
         <View style={styles.conteudoNaoEncontrado}>
           <Text style={styles.tituloCartao}>Pedido não encontrado.</Text>
           <Pressable onPress={() => navigation.goBack()} accessibilityRole="button">
@@ -398,22 +374,8 @@ export default function DetalhePedidoEscolaDI({ navigation, route }) {
   }
 
   return (
-    <SafeAreaView style={styles.tela} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.tela} edges={['bottom']}>
       <StatusBar style="dark" />
-      <View style={styles.cabecalho}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Voltar para pedidos de escolas"
-          style={styles.botaoVoltar}
-          onPress={() => navigation.goBack()}
-        >
-          <Ionicons name="chevron-back" size={22} color="#456186" />
-        </Pressable>
-        <View style={styles.cabecalhoTextos}>
-          <Text style={styles.cabecalhoTitulo}>Detalhes do pedido</Text>
-          <Text style={styles.cabecalhoSubtitulo}>{pedido.id}</Text>
-        </View>
-      </View>
 
       <View style={styles.areaEscola}>
         <Text style={styles.nomeEscola} numberOfLines={3}>{pedido.escola.nome}</Text>
@@ -463,16 +425,12 @@ export default function DetalhePedidoEscolaDI({ navigation, route }) {
             <Text style={styles.textoAjudaDecisao}>
               Aprove o projeto ou negue informando o motivo para a escola realizar os ajustes.
             </Text>
-            <Text style={styles.rotuloMotivo}>Motivo / observação (obrigatório para negar)</Text>
-            <TextInput
-              accessibilityLabel="Motivo da decisão"
-              style={styles.campoMotivo}
+            <CampoTexto
+              rotulo="Motivo / observação (obrigatório para negar)"
               value={motivo}
               onChangeText={setMotivo}
               placeholder="Descreva o motivo da negação ou uma observação..."
-              placeholderTextColor="#97A4B4"
               multiline
-              textAlignVertical="top"
               editable={!salvando}
               blurOnSubmit={false}
               scrollEnabled

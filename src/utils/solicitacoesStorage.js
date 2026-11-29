@@ -63,6 +63,8 @@ export async function adicionarSolicitacao(novaSolicitacao) {
 
 // Atualiza a decisão de uma solicitação existente (aprovar ou negar).
 export async function responderSolicitacao(id, status, parecer) {
+  if (!['aprovada', 'negada'].includes(status)) throw new Error('Decisão inválida.');
+  if (status === 'negada' && !parecer?.trim()) throw new Error('Informe o motivo da negativa.');
   const solicitacoes = await carregarSolicitacoes();
 
   const indice = solicitacoes.findIndex((item) => item.id === id);

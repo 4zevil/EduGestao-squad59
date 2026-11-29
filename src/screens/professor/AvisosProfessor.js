@@ -152,7 +152,6 @@ export default function AvisosProfessor({ navigation, professor }) {
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.conteudo}>
-      <Text style={styles.titulo}>Avisos</Text>
       <Text style={styles.descricao}>
         Respostas das suas solicitações, diários pendentes e aulas do dia.
       </Text>

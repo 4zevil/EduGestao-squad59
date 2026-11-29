@@ -89,15 +89,6 @@ export default function TelaEscolaEspecifica({ route, navigation }) {
         </Text>
       </View>
 
-      <Pressable
-        style={styles.botao}
-        onPress={() => navigation.goBack()}
-      >
-        <Text style={styles.textoBotao}>
-          Voltar para escolas
-        </Text>
-      </Pressable>
-
     </ScrollView>
   );
 }

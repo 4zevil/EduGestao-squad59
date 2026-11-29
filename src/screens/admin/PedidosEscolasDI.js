@@ -8,9 +8,9 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from 'react-native';
+import { CampoPesquisa } from '../../components/common/Campos';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import escolas from '../../data/escolas.json';
@@ -97,48 +97,11 @@ export default function PedidosEscolasDI({ navigation }) {
   const filtrosAtivos = pesquisa.trim().length > 0 || categoriaAtiva !== 'todas';
 
   return (
-    <SafeAreaView style={styles.tela} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.tela} edges={['bottom']}>
       <StatusBar style="dark" />
 
-      <View style={styles.cabecalho}>
-        <View style={styles.titulosCabecalho}>
-          <Text style={styles.titulo}>Pedidos de escolas</Text>
-          <Text style={styles.subtitulo}>Encaminhados pelo D.I.</Text>
-        </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Voltar para a área do D.I."
-          style={styles.botaoVoltar}
-          onPress={() => navigation.goBack()}
-        >
-          <Ionicons name="arrow-back" size={21} color="#456186" />
-        </Pressable>
-      </View>
 
-      <View style={styles.pesquisa}>
-        <Ionicons name="search-outline" size={21} color="#8998A9" />
-        <TextInput
-          accessibilityLabel="Pesquisar escola, município, portaria ou INEP"
-          style={styles.campoPesquisa}
-          value={pesquisa}
-          onChangeText={setPesquisa}
-          placeholder="Escola, município, portaria ou INEP"
-          placeholderTextColor="#97A2B1"
-          autoCapitalize="none"
-          returnKeyType="search"
-          autoCorrect={false}
-        />
-        {pesquisa.length > 0 && (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Limpar pesquisa"
-            style={styles.botaoLimpar}
-            onPress={() => setPesquisa('')}
-          >
-            <Ionicons name="close-circle" size={20} color="#9AA8B9" />
-          </Pressable>
-        )}
-      </View>
+      <CampoPesquisa value={pesquisa} onChangeText={setPesquisa} placeholder="Escola, município, portaria ou INEP" style={{ marginHorizontal: 20 }} />
 
       <ScrollView
         horizontal

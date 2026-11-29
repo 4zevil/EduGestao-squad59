@@ -7,17 +7,18 @@ import {
   View,
   Text,
   StyleSheet,
-  TextInput,
   FlatList,
   TouchableOpacity,
 } from 'react-native';
+import { CampoPesquisa } from '../../components/common/Campos';
 
 // Importa os dados dos alunos e das turmas.
-import alunosData from '../../data/alunos.json';
-import turmasData from '../../data/turmas.json';
+import useDadosAcademicos from '../../utils/useDadosAcademicos';
+
 
 // Define a tela que apresenta os alunos de uma turma específica.
 export default function ListaAlunos({ route, navigation }) {
+  const { alunos: alunosData, turmas: turmasData } = useDadosAcademicos();
   // Recebe o ID da turma enviado pela tela TurmaEspecifica.
   const { turmaId } = route.params;
 
@@ -51,12 +52,7 @@ export default function ListaAlunos({ route, navigation }) {
       </Text>
 
       {/* Campo para pesquisar alunos pelo nome ou código. */}
-      <TextInput
-        style={styles.input}
-        placeholder="Pesquisar aluno por nome ou código"
-        value={busca}
-        onChangeText={setBusca}
-      />
+      <CampoPesquisa value={busca} onChangeText={setBusca} placeholder="Pesquisar aluno por nome ou código" style={{ marginBottom: 16 }} />
 
       {/* Lista os alunos encontrados na turma selecionada. */}
       <FlatList

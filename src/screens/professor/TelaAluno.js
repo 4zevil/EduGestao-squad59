@@ -10,11 +10,12 @@ import {
 } from 'react-native';
 
 // Importa os dados dos alunos e das turmas.
-import alunosData from '../../data/alunos.json';
-import turmasData from '../../data/turmas.json';
+import useDadosAcademicos from '../../utils/useDadosAcademicos';
+
 
 // Define a tela de detalhes de um aluno.
 export default function TelaAluno({ route }) {
+  const { alunos: alunosData, turmas: turmasData } = useDadosAcademicos();
   // Recebe o identificador do aluno enviado pela lista.
   const { alunoId, turmaId } = route.params;
 

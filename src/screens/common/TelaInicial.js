@@ -41,7 +41,7 @@ export default function TelaInicial({ navigation }) {
           ]}
           onPress={() => navigation.navigate('LoginAdm')}
         >
-          <Text style={styles.buttonText}>Entrar como administrador</Text>
+          <Text style={[styles.buttonText, styles.buttonTextSecondary]}>Entrar como administrador</Text>
         </Pressable>
       </View>
 
@@ -92,7 +92,9 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
   },
   buttonSecondary: {
-    backgroundColor: colors.primaryDark,
+    backgroundColor: colors.surface,
+    borderWidth: 1.5,
+    borderColor: colors.primary,
   },
   buttonPressed: {
     opacity: 0.85,
@@ -101,5 +103,9 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 16,
     fontWeight: 'bold',
+    textAlign: 'center',
+  },
+  buttonTextSecondary: {
+    color: colors.primary,
   },
 });

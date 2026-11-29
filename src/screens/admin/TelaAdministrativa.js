@@ -1,13 +1,14 @@
 import React, { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import { carregarSolicitacoes } from '../../utils/solicitacoesStorage';
 
 const atalhos = [
-  { titulo: 'Escolas', descricao: 'Gerenciar escolas e turmas', rota: 'Escolas', icone: '⌂' },
-  { titulo: 'Solicitações', descricao: 'Apenas aulas (solicitação dos professores)', rota: 'SolicitacoesAdministrativas', icone: '▤' },
-  { titulo: 'Pedidos', descricao: 'Apenas solicitações de edição', rota: 'AcompanharSolicitacoesGUE', icone: '✎' },
-  { titulo: 'Novas escolas', descricao: 'Portarias D.I. de novas escolas', rota: 'NovasEscolasPortarias', icone: '🏛' },
+  { titulo: 'Escolas', descricao: 'Gerenciar escolas e turmas', rota: 'Escolas', icone: 'school-outline' },
+  { titulo: 'Solicitações', descricao: 'Apenas aulas (solicitação dos professores)', rota: 'SolicitacoesAdministrativas', icone: 'calendar-outline' },
+  { titulo: 'Pedidos', descricao: 'Apenas solicitações de edição', rota: 'AcompanharSolicitacoesGUE', icone: 'create-outline' },
+  { titulo: 'Novas escolas', descricao: 'Portarias D.I. de novas escolas', rota: 'NovasEscolasPortarias', icone: 'business-outline' },
 ];
 
 export default function TelaAdministrativa({ route, navigation }) {
@@ -73,7 +74,7 @@ export default function TelaAdministrativa({ route, navigation }) {
           </View>
           <Text style={styles.numero}>{quantidadePendentes}</Text>
         </View>
-        <Text style={styles.linkCard}>Ver solicitações  →</Text>
+        <Text style={styles.linkCard}>Ver solicitações</Text>
       </Pressable>
 
       <Text style={styles.tituloSecao}>Acesso rápido</Text>
@@ -85,7 +86,7 @@ export default function TelaAdministrativa({ route, navigation }) {
             style={styles.cardAtalho}
             onPress={() => navigation.navigate(atalho.rota)}
           >
-            <Text style={styles.iconeAtalho}>{atalho.icone}</Text>
+            <Ionicons name={atalho.icone} size={24} color="#2457C5" style={styles.iconeAtalho} />
             <Text style={styles.tituloAtalho}>{atalho.titulo}</Text>
             <Text style={styles.descricaoAtalho}>{atalho.descricao}</Text>
           </Pressable>
@@ -106,7 +107,7 @@ export default function TelaAdministrativa({ route, navigation }) {
           </Text>
         </View>
 
-        <Text style={styles.seta}>→</Text>
+        <Ionicons name="chevron-forward" size={20} color="#94A3B8" />
       </Pressable>
 
       <Text style={styles.tituloSecao}>Ações prioritárias</Text>
@@ -124,7 +125,7 @@ export default function TelaAdministrativa({ route, navigation }) {
               : 'Confira se há novos pedidos'}
           </Text>
         </View>
-        <Text style={styles.seta}>→</Text>
+        <Ionicons name="chevron-forward" size={20} color="#94A3B8" />
       </Pressable>
       <Pressable
         accessibilityRole="button"
@@ -136,7 +137,7 @@ export default function TelaAdministrativa({ route, navigation }) {
           <Text style={styles.tituloPrioridade}>Novas escolas e portarias</Text>
           <Text style={styles.descricaoAtalho}>Consulte portarias e elabore projetos de novas escolas</Text>
         </View>
-        <Text style={styles.seta}>→</Text>
+        <Ionicons name="chevron-forward" size={20} color="#94A3B8" />
       </Pressable>
     </ScrollView>
   );

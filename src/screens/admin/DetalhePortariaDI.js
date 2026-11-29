@@ -3,7 +3,6 @@ import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import {
   ActivityIndicator,
-  Alert,
   Platform,
   Pressable,
   ScrollView,
@@ -12,6 +11,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { mostrarAviso } from '../../utils/avisos';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import pedidosPrefeituraData from '../../data/pedidosPrefeituraDI.json';
@@ -23,14 +23,6 @@ import {
   montarTextoDocumentoLegal,
   obterDataAtualAutomatica,
 } from '../../utils/portariasStorage';
-
-function mostrarMensagem(titulo, mensagem) {
-  if (Platform.OS === 'web') {
-    window.alert(`${titulo}\n\n${mensagem}`);
-  } else {
-    Alert.alert(titulo, mensagem);
-  }
-}
 
 function formatarDataBR(data) {
   if (!data) return 'Não informada';
@@ -184,22 +176,22 @@ export default function DetalhePortariaDI({ navigation, route }) {
   // Salva permanentemente a portaria como JSON
   async function salvarPortariaOficial() {
     if (!numeroPortaria.trim()) {
-      mostrarMensagem('Campo obrigatório', 'O número da portaria precisa estar definido.');
+      mostrarAviso('Campo obrigatório', 'O número da portaria precisa estar definido.');
       return;
     }
 
     if (!ementa.trim()) {
-      mostrarMensagem('Campo obrigatório', 'Preencha a Ementa da portaria.');
+      mostrarAviso('Campo obrigatório', 'Preencha a Ementa da portaria.');
       return;
     }
 
     if (!preambulo.trim()) {
-      mostrarMensagem('Campo obrigatório', 'Preencha o Preâmbulo / Considerandos da portaria.');
+      mostrarAviso('Campo obrigatório', 'Preencha o Preâmbulo / Considerandos da portaria.');
       return;
     }
 
     if (listaArtigos.length === 0) {
-      mostrarMensagem('Campo obrigatório', 'A portaria precisa conter ao menos um Artigo normativo.');
+      mostrarAviso('Campo obrigatório', 'A portaria precisa conter ao menos um Artigo normativo.');
       return;
     }
 
@@ -223,15 +215,15 @@ export default function DetalhePortariaDI({ navigation, route }) {
 
       setPortariaJaSalva(portariaSalva);
 
-      mostrarMensagem(
-        '✓ Portaria Salva e Emitida!',
+      mostrarAviso(
+        'Portaria salva e emitida',
         `A Portaria Nº ${portariaSalva.numero} foi salva com sucesso no sistema (JSON) e encaminhada ao G.U.E. para elaboração do projeto da escola.`
       );
 
       // Alterna para visualização do documento completo
       setAbaAtiva('documento');
     } catch (e) {
-      mostrarMensagem('Erro ao salvar', e.message || 'Falha ao registrar a portaria no servidor.');
+      mostrarAviso('Erro ao salvar', e.message || 'Falha ao registrar a portaria no servidor.');
     } finally {
       setSalvando(false);
     }

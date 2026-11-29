@@ -2,13 +2,13 @@ import React, { useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import {
-  Alert,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
+import { mostrarAviso } from '../../utils/avisos';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 const NOMES = [
@@ -134,14 +134,14 @@ export default function DocumentoCriacaoEscolaDI({ navigation }) {
     ].filter(Boolean);
 
     if (faltando.length > 0) {
-      Alert.alert(
+      mostrarAviso(
         'Seleção incompleta',
         `Selecione ${faltando.join(', ')} antes de enviar.`,
       );
       return;
     }
 
-    Alert.alert(
+    mostrarAviso(
       'Solicitação reenviada',
       'O reenvio é apenas demonstrativo e não altera os pedidos salvos do D.I.',
     );

@@ -1,6 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
-  Alert,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -9,8 +8,10 @@ import {
   View,
   useWindowDimensions,
 } from 'react-native';
+import { mostrarAviso } from '../../utils/avisos';
 
-import aulas from '../../data/aulas.json';
+import aulasIniciais from '../../data/aulas.json';
+import { carregarAulas } from '../../utils/aulasStorage';
 import { formatarDataEntrada, formatarHorarioEntrada } from '../../utils/inputMask';
 import turmas from '../../data/turmas.json';
 import disciplinas from '../../data/disciplinas.json';
@@ -33,6 +34,15 @@ export default function NovaSolicitacao({ navigation, professor }) {
   const [novaData, setNovaData] = useState('');
   const [novoHorario, setNovoHorario] = useState('');
   const [motivo, setMotivo] = useState('');
+  const [aulas, setAulas] = useState(aulasIniciais);
+
+  useEffect(() => {
+    carregarAulas()
+      .then((lista) => {
+        if (Array.isArray(lista)) setAulas(lista);
+      })
+      .catch(() => {});
+  }, []);
   const aulasDisponiveis = aulas.filter(
     
   (aula) =>
@@ -41,7 +51,7 @@ export default function NovaSolicitacao({ navigation, professor }) {
 );
     async function enviarSolicitacao() {
   if (!aulaSelecionada || !novaData.trim() || !novoHorario.trim() || !motivo.trim()) {
-    Alert.alert('Atenção', 'Preencha todos os campos e selecione uma aula.');
+    mostrarAviso('Atenção', 'Preencha todos os campos e selecione uma aula.');
     return;
   }
 
@@ -66,11 +76,11 @@ export default function NovaSolicitacao({ navigation, professor }) {
 
     await adicionarSolicitacao(novaSolicitacao);
 
-    Alert.alert('Sucesso', 'Solicitação enviada com sucesso.');
+    mostrarAviso('Sucesso', 'Solicitação enviada com sucesso.');
 
     navigation.goBack();
   } catch (erro) {
-    Alert.alert('Erro', erro.message);
+    mostrarAviso('Erro', erro.message);
   }
 }
 
@@ -226,6 +236,20 @@ const styles = StyleSheet.create({
   fontWeight: '600',
   color: colors.textPrimary,
   marginBottom: spacing.sm,
+},
+input: {
+  backgroundColor: colors.surface,
+  borderWidth: 1,
+  borderColor: colors.border,
+  borderRadius: borderRadius.md,
+  paddingHorizontal: spacing.md,
+  paddingVertical: spacing.sm,
+  fontSize: 15,
+  color: colors.textPrimary,
+  marginBottom: spacing.lg,
+},
+inputMotivo: {
+  minHeight: 100,
 },
 opcoesTipo: {
   flexDirection: 'row',

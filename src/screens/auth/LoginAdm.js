@@ -10,6 +10,7 @@ import {
   View,
   useWindowDimensions,
 } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 
 import administradores from '../../data/administradores.json';
 import { autenticarAdministrador } from '../../utils/autenticacaoAdm';
@@ -107,7 +108,7 @@ export default function LoginAdm({ navigation }) {
             <Text style={setor ? styles.selectText : styles.placeholder}>
               {setores.find((opcao) => opcao.valor === setor)?.rotulo ?? 'Selecione D.I ou G.U.E'}
             </Text>
-            <Text style={styles.arrow}>{opcoesAbertas ? '▲' : '▼'}</Text>
+            <Ionicons name={opcoesAbertas ? 'chevron-up' : 'chevron-down'} size={18} color="#555" />
           </Pressable>
 
           {opcoesAbertas && (

@@ -11,6 +11,7 @@ import {
 
 // Permite acessar as rotas de navegação do aplicativo.
 import { useNavigation } from '@react-navigation/native';
+import { Ionicons } from '@expo/vector-icons';
 import {
   spacing,
   layout,
@@ -135,8 +136,6 @@ export default function TelaProfessor({
   const { width } = useWindowDimensions();
 const isTabletOrDesktop = width >= breakpoints.tablet;
 
-  // Controla a exibição da tela provisória de notificações.
-  const [mostrarNotificacoes, setMostrarNotificacoes] = useState(false);
   const [listaAulas, setListaAulas] = useState(aulas);
 
   useEffect(() => {
@@ -204,37 +203,8 @@ const isTabletOrDesktop = width >= breakpoints.tablet;
 
     { titulo: 'Diário', rota: 'Diario' },
     { titulo: 'Solicitações', rota: 'Solicitacoes' },
-    { titulo: 'Avisos', rota: 'EmConstrucao' },
+    { titulo: 'Avisos', rota: 'Avisos' },
   ];
-
-  // Exibe uma tela provisória quando o professor abre as notificações.
-  if (mostrarNotificacoes) {
-    return (
-      <View style={styles.telaNotificacoes}>
-        <Text style={styles.tituloNotificacoes}>
-          Notificações
-        </Text>
-
-        <Text style={styles.textoNotificacoes}>
-          A área de notificações estará disponível em breve.
-        </Text>
-
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Voltar ao início"
-          style={({ pressed }) => [
-  styles.button,
-  pressed && styles.botaoAtalhoPressed,
-]}
-          onPress={() => setMostrarNotificacoes(false)}
-        >
-          <Text style={styles.buttonText}>
-            Voltar ao início
-          </Text>
-        </Pressable>
-      </View>
-    );
-  }
 
   // Renderiza o dashboard principal do professor.
   // O calendário não é mais exibido diretamente nesta tela.
@@ -264,13 +234,11 @@ const isTabletOrDesktop = width >= breakpoints.tablet;
 
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Abrir notificações"
+          accessibilityLabel="Abrir avisos"
           style={styles.botaoNotificacoes}
-          onPress={() => setMostrarNotificacoes(true)}
+          onPress={() => navigation.navigate('Avisos')}
         >
-          <Text style={styles.iconeNotificacoes}>
-            ♧
-          </Text>
+          <Ionicons name="notifications-outline" size={24} color="#2457C5" />
         </Pressable>
       </View>
 
@@ -523,10 +491,6 @@ mainWrapperWide: {
     marginLeft: 12,
   },
 
-  iconeNotificacoes: {
-    fontSize: 22,
-    color: '#2457C5',
-  },
 
   // Card da próxima aula.
   cardProximaAula: {
@@ -663,28 +627,5 @@ mainWrapperWide: {
     color: '#fff',
     fontSize: 16,
     fontWeight: 'bold',
-  },
-
-  // Tela provisória de notificações.
-  telaNotificacoes: {
-    flex: 1,
-    backgroundColor: '#fff',
-    padding: 24,
-    justifyContent: 'center',
-  },
-
-  tituloNotificacoes: {
-    fontSize: 26,
-    fontWeight: 'bold',
-    color: '#222',
-    marginBottom: 16,
-    textAlign: 'center',
-  },
-
-  textoNotificacoes: {
-    fontSize: 16,
-    color: '#444',
-    textAlign: 'center',
-    marginBottom: 24,
   },
 });

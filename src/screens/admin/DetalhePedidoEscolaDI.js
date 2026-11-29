@@ -1,7 +1,8 @@
 import React, { useCallback, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
-import { Alert, Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { mostrarAviso } from '../../utils/avisos';
 import { useFocusEffect } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -278,7 +279,7 @@ export default function DetalhePedidoEscolaDI({ navigation, route }) {
         } catch (erro) {
           console.error('Erro ao carregar pedido:', erro);
 
-          Alert.alert(
+          mostrarAviso(
             'Erro',
             'Não foi possível carregar os dados da escola.'
           );
@@ -299,7 +300,7 @@ export default function DetalhePedidoEscolaDI({ navigation, route }) {
 
   async function decidirPedido(decisao) {
         if (pedido?.status === 'nova') {
-      Alert.alert(
+      mostrarAviso(
         'Pedido aguardando análise',
         'Este pedido ainda aguarda análise do GUE e não pode ser respondido pelo D.I.'
       );
@@ -308,7 +309,7 @@ export default function DetalhePedidoEscolaDI({ navigation, route }) {
     const motivoEnviado = String(motivo ?? '').trim();
 
     if (decisao === 'negado' && !motivoEnviado) {
-      Alert.alert('Motivo obrigatório', 'Escreva o motivo da negação antes de continuar.');
+      mostrarAviso('Motivo obrigatório', 'Escreva o motivo da negação antes de continuar.');
       return;
     }
 
@@ -335,6 +336,7 @@ export default function DetalhePedidoEscolaDI({ navigation, route }) {
       }
 
       // Ao aprovar pelo D.I., salva a escola e suas turmas no JSON sem duplicar registros
+      let falhaAplicacao = '';
       if (decisao === 'aprovado' && (atualizado?.projeto?.detalhes || atualizado?.dados)) {
         try {
           const resultado = aplicarProjetoAprovadoDI(
@@ -345,13 +347,17 @@ export default function DetalhePedidoEscolaDI({ navigation, route }) {
           await salvarEscolas(resultado.escolas);
           await salvarTurmas(resultado.turmas);
         } catch (e) {
-          console.warn('Erro ao persistir nova escola via D.I.:', e.message);
+          falhaAplicacao = e.message;
         }
       }
 
       setPedido(associado);
       setMotivo('');
-      Alert.alert(
+      if (falhaAplicacao) {
+        mostrarAviso('Atenção', `A decisão foi salva, mas a escola e as turmas não foram criadas: ${falhaAplicacao}`);
+        return;
+      }
+      mostrarAviso(
         'Decisão salva',
         decisao === 'aprovado'
           ? 'O projeto foi aprovado! A nova escola e suas turmas foram salvas e criadas no sistema.'
@@ -359,7 +365,7 @@ export default function DetalhePedidoEscolaDI({ navigation, route }) {
       );
     } catch (erro) {
       console.error('Erro ao registrar decisão do pedido:', erro);
-      Alert.alert(
+      mostrarAviso(
         'Não foi possível salvar',
         erro?.message || 'Verifique o armazenamento do aplicativo e tente novamente.'
       );

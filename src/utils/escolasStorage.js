@@ -39,7 +39,7 @@ export async function salvarEscolas(escolas) {
   try {
     await requisitarEscolas('PUT', escolas);
   } catch (erro) {
-    console.warn('API offline ao salvar escolas:', erro.message);
+    throw new Error(`Não foi possível salvar as escolas. Verifique se o servidor (npm run server) está ligado. (${erro.message})`);
   }
 }
 

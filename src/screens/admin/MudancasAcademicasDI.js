@@ -1,6 +1,5 @@
 import React, { useCallback, useState } from 'react';
 import {
-  Alert,
   Keyboard,
   Pressable,
   ScrollView,
@@ -9,6 +8,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { mostrarAviso } from '../../utils/avisos';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
@@ -87,7 +87,7 @@ export default function MudancasAcademicasDI({ navigation }) {
     const motivo = (pareceres[id] || '').trim();
 
     if (decisao === 'negada' && !motivo) {
-      Alert.alert('Motivo obrigatório', 'Informe o motivo antes de negar.');
+      mostrarAviso('Motivo obrigatório', 'Informe o motivo antes de negar.');
       return;
     }
 
@@ -96,7 +96,8 @@ export default function MudancasAcademicasDI({ navigation }) {
 
     try {
       const pedidoOriginal = pedidos.find((p) => p.id === id);
-      const atualizado = await responderPedidoEdicao(id, decisao, motivo);
+      await responderPedidoEdicao(id, decisao, motivo);
+      let falhaAplicacao = '';
 
       // Ao aprovar: aplica as mudanças efetivamente nos JSONs
       if (decisao === 'aprovada' && pedidoOriginal) {
@@ -114,7 +115,7 @@ export default function MudancasAcademicasDI({ navigation }) {
               await salvarEscolas(escolas);
             }
           } catch (e) {
-            console.warn('Erro ao aplicar alteração curricular:', e.message);
+            falhaAplicacao = e.message;
           }
         }
 
@@ -133,7 +134,7 @@ export default function MudancasAcademicasDI({ navigation }) {
             turmas.push(nova);
             await salvarTurmas(turmas);
           } catch (e) {
-            console.warn('Erro ao criar turma aprovada:', e.message);
+            falhaAplicacao = e.message;
           }
         }
 
@@ -147,7 +148,7 @@ export default function MudancasAcademicasDI({ navigation }) {
               await salvarTurmas(turmas);
             }
           } catch (e) {
-            console.warn('Erro ao atualizar turma aprovada:', e.message);
+            falhaAplicacao = e.message;
           }
         }
       }
@@ -156,14 +157,18 @@ export default function MudancasAcademicasDI({ navigation }) {
       setPedidos((prev) => prev.map((p) => (p.id === id ? { ...p, status: decisao, parecer: motivo || (decisao === 'aprovada' ? 'Aprovado pelo D.I.' : ''), dataResposta: new Date().toLocaleDateString('pt-BR') } : p)));
       setPareceres((prev) => ({ ...prev, [id]: '' }));
 
-      Alert.alert(
-        decisao === 'aprovada' ? '✓ Aprovado' : '✕ Negado',
-        decisao === 'aprovada'
-          ? 'Mudança acadêmica aprovada e aplicada ao sistema.'
-          : 'Mudança acadêmica negada com sucesso.',
-      );
+      if (falhaAplicacao) {
+        mostrarAviso('Atenção', `A decisão foi registrada, mas a alteração não foi aplicada: ${falhaAplicacao}`);
+      } else {
+        mostrarAviso(
+          decisao === 'aprovada' ? 'Aprovado' : 'Negado',
+          decisao === 'aprovada'
+            ? 'Mudança acadêmica aprovada e aplicada ao sistema.'
+            : 'Mudança acadêmica negada com sucesso.',
+        );
+      }
     } catch (e) {
-      Alert.alert('Erro', e.message || 'Falha ao registrar decisão.');
+      mostrarAviso('Erro', e.message || 'Falha ao registrar decisão.');
     } finally {
       setSalvando(null);
     }
@@ -258,7 +263,7 @@ export default function MudancasAcademicasDI({ navigation }) {
                 </View>
                 <View style={[styles.statusBadge, { backgroundColor: bgStatus(item.status), borderColor: corBordaStatus(item.status) }]}>
                   <Text style={[styles.statusTexto, { color: corStatus(item.status) }]}>
-                    ● {item.status.toUpperCase()}
+                    {item.status.toUpperCase()}
                   </Text>
                 </View>
               </View>

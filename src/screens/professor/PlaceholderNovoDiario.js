@@ -1,7 +1,6 @@
 
 import React, { useMemo, useState } from 'react';
 import {
-  Alert,
   ScrollView,
   StyleSheet,
   Text,
@@ -9,6 +8,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { mostrarAviso } from '../../utils/avisos';
 
 // Importa os dados utilizados para montar o formulário.
 import turmasData from '../../data/turmas.json';
@@ -141,7 +141,7 @@ export default function PlaceholderNovoDiario({
   async function salvar() {
     // Exige a identificação da turma e da disciplina.
     if (!turmaId || !disciplinaId) {
-      Alert.alert(
+      mostrarAviso(
         'Dados incompletos',
         'Selecione uma turma e uma disciplina.'
       );
@@ -232,22 +232,11 @@ export default function PlaceholderNovoDiario({
         await adicionarDiario(diarioAtualizado);
       }
 
-      Alert.alert(
-        'Sucesso',
-        concluido
-          ? 'Diário concluído e salvo.'
-          : 'Diário salvo como pendente.',
-        [
-          {
-            text: 'OK',
-            onPress: () => navigation.goBack(),
-          },
-        ]
-      );
+      mostrarAviso('Sucesso', concluido ? 'Diário concluído e salvo.' : 'Diário salvo como pendente.', () => navigation.goBack());
     } catch (erro) {
       console.error('Erro ao salvar diário:', erro);
 
-      Alert.alert(
+      mostrarAviso(
         'Erro',
         'Não foi possível salvar o diário. Tente novamente.'
       );

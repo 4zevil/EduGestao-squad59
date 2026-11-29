@@ -40,7 +40,7 @@ export async function salvarTurmas(turmas) {
   try {
     await requisitarTurmas('PUT', turmas);
   } catch (erro) {
-    console.warn('API offline ao salvar turmas:', erro.message);
+    throw new Error(`Não foi possível salvar as turmas. Verifique se o servidor (npm run server) está ligado. (${erro.message})`);
   }
 }
 

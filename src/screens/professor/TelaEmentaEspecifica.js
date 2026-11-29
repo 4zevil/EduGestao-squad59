@@ -9,6 +9,7 @@ import {
   ScrollView,
   TouchableOpacity,
 } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 
 // Dados demonstrativos da ementa.
 // Posteriormente, poderemos buscar essas informações em ementas.json.
@@ -103,14 +104,14 @@ export default function EmentaEspecifica({ navigation, route }) {
           }
           accessibilityLabel="Exportar ementa"
         >
-          <Text style={styles.iconeExportar}>⇩</Text>
+          <Ionicons name="download-outline" size={18} style={styles.iconeExportar} />
         </TouchableOpacity>
       </View>
 
       {/* Cartão com a descrição e os dados gerais da ementa. */}
       <View style={styles.cartaoAprovada}>
         <Text style={styles.etiquetaAprovada}>
-          ✓  {ementaSelecionada.status}
+          {ementaSelecionada.status}
         </Text>
 
         <Text style={styles.descricao}>
@@ -121,7 +122,7 @@ export default function EmentaEspecifica({ navigation, route }) {
 
         <View style={styles.dadosGerais}>
           <View style={styles.dado}>
-            <Text style={styles.iconeDado}>◷</Text>
+            <Ionicons name="time-outline" size={18} style={styles.iconeDado} />
 
             <View style={styles.dadoTexto}>
               <Text style={styles.rotulo}>Carga horária</Text>
@@ -132,7 +133,7 @@ export default function EmentaEspecifica({ navigation, route }) {
           </View>
 
           <View style={styles.dado}>
-            <Text style={styles.iconeDado}>▦</Text>
+            <Ionicons name="grid-outline" size={18} style={styles.iconeDado} />
 
             <View style={styles.dadoTexto}>
               <Text style={styles.rotulo}>Aulas semanais</Text>
@@ -225,14 +226,14 @@ export default function EmentaEspecifica({ navigation, route }) {
         {/* Indica o último conteúdo ministrado. */}
         <View style={styles.etiquetaMinistrado}>
           <Text style={styles.textoMinistrado}>
-            ● Ministrado: {ementaSelecionada.conteudoMinistrado}
+            Ministrado: {ementaSelecionada.conteudoMinistrado}
           </Text>
         </View>
 
         {/* Indica o conteúdo previsto para as próximas aulas. */}
         <View style={styles.etiquetaPrevisto}>
           <Text style={styles.textoPrevisto}>
-            ● Previsto: {ementaSelecionada.proximoConteudo}
+            Previsto: {ementaSelecionada.proximoConteudo}
           </Text>
         </View>
       </View>

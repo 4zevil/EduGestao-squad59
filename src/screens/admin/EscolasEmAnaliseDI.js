@@ -10,6 +10,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import escolasJSON from '../../data/escolasEmAnalise.json';
@@ -79,14 +80,14 @@ export default function EscolasEmAnaliseDI({ navigation }) {
 
         <View style={styles.dadosBloco}>
           <View style={styles.dadoLinha}>
-            <Text style={styles.dadoIcone}>📍</Text>
+            <Ionicons name="location-outline" size={16} color="#64748B" style={styles.dadoIcone} />
             <Text style={styles.dadoTexto}>
               {item.municipio} - {item.uf} ({item.bairro})
             </Text>
           </View>
 
           <View style={styles.dadoLinha}>
-            <Text style={styles.dadoIcone}>👤</Text>
+            <Ionicons name="person-outline" size={16} color="#64748B" style={styles.dadoIcone} />
             <Text style={styles.dadoTexto}>
               <Text style={styles.dadoLabel}>Criado por: </Text>
               {item.criadoPorGue} ({item.codigoGue})
@@ -94,7 +95,7 @@ export default function EscolasEmAnaliseDI({ navigation }) {
           </View>
 
           <View style={styles.dadoLinha}>
-            <Text style={styles.dadoIcone}>🏫</Text>
+            <Ionicons name="school-outline" size={16} color="#64748B" style={styles.dadoIcone} />
             <Text style={styles.dadoTexto}>
               Capacidade: <Text style={styles.dadoDestaque}>{item.capacidadeAlunos} alunos</Text> ({item.salasAula} salas)
             </Text>
@@ -117,7 +118,7 @@ export default function EscolasEmAnaliseDI({ navigation }) {
           style={({ pressed }) => [styles.botaoDetalhes, pressed && styles.botaoDetalhesPressionado]}
           onPress={() => setEscolaSelecionada(item)}
         >
-          <Text style={styles.textoBotaoDetalhes}>📋 Ver Detalhes do Projeto</Text>
+          <Text style={styles.textoBotaoDetalhes}>Ver Detalhes do Projeto</Text>
         </Pressable>
       </View>
     );
@@ -176,7 +177,7 @@ export default function EscolasEmAnaliseDI({ navigation }) {
 
             {/* Barra de Pesquisa */}
             <View style={styles.pesquisaContainer}>
-              <Text style={styles.iconePesquisa}>🔍</Text>
+              <Ionicons name="search-outline" size={18} color="#64748B" style={styles.iconePesquisa} />
               <TextInput
                 accessibilityLabel="Barra de pesquisa de escolas em análise"
                 style={styles.inputPesquisa}
@@ -194,7 +195,7 @@ export default function EscolasEmAnaliseDI({ navigation }) {
                   onPress={() => setPesquisa('')}
                   style={styles.botaoLimpar}
                 >
-                  <Text style={styles.textoBotaoLimpar}>✕</Text>
+                  <Ionicons name="close" size={16} color="#64748B" />
                 </Pressable>
               )}
             </View>
@@ -255,7 +256,7 @@ export default function EscolasEmAnaliseDI({ navigation }) {
         }
         ListEmptyComponent={
           <View style={styles.vazioContainer}>
-            <Text style={styles.vazioIcone}>🔍</Text>
+            <Ionicons name="search-outline" size={36} color="#94A3B8" style={styles.vazioIcone} />
             <Text style={styles.vazioTitulo}>Nenhuma escola encontrada</Text>
             <Text style={styles.vazioTexto}>
               Não foram encontrados projetos de escolas com os critérios de busca selecionados.
@@ -287,7 +288,7 @@ export default function EscolasEmAnaliseDI({ navigation }) {
                     onPress={() => setEscolaSelecionada(null)}
                     style={styles.modalBotaoFechar}
                   >
-                    <Text style={styles.textoFecharModal}>✕</Text>
+                    <Ionicons name="close" size={20} color="#334155" />
                   </Pressable>
                 </View>
 
@@ -332,12 +333,12 @@ export default function EscolasEmAnaliseDI({ navigation }) {
                   </View>
 
                   <View style={styles.modalSecao}>
-                    <Text style={styles.modalSecaoTitulo}>📄 Justificativa do Projeto (G.U.E)</Text>
+                    <Text style={styles.modalSecaoTitulo}>Justificativa do Projeto (G.U.E)</Text>
                     <Text style={styles.modalDescricao}>{escolaSelecionada.descricao}</Text>
                   </View>
 
                   <View style={styles.modalSecao}>
-                    <Text style={styles.modalSecaoTitulo}>📌 Checklist de Homologação</Text>
+                    <Text style={styles.modalSecaoTitulo}>Checklist de Homologação</Text>
                     {escolaSelecionada.etapas.map((etapa, idx) => (
                       <View
                         key={idx}
@@ -346,7 +347,7 @@ export default function EscolasEmAnaliseDI({ navigation }) {
                           etapa.concluido ? styles.etapaConcluida : styles.etapaPendente,
                         ]}
                       >
-                        <Text style={styles.etapaIcone}>{etapa.concluido ? '✅' : '⏳'}</Text>
+                        <Ionicons name={etapa.concluido ? 'checkmark-circle' : 'time-outline'} size={18} color={etapa.concluido ? '#15803D' : '#946200'} style={styles.etapaIcone} />
                         <View style={{ flex: 1 }}>
                           <Text style={styles.etapaNome}>{etapa.nome}</Text>
                           <Text style={styles.etapaData}>{etapa.data}</Text>

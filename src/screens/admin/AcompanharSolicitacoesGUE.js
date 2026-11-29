@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Alert,
   FlatList,
   Modal,
   Pressable,
@@ -10,6 +9,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { mostrarAviso } from '../../utils/avisos';
 
 import { carregarPedidosEdicao } from '../../utils/pedidosEdicaoStorage';
 import { colors } from '../../styles/theme';
@@ -66,9 +66,6 @@ export default function AcompanharSolicitacoesGUE({ navigation }) {
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.conteudo}>
-      <Pressable style={styles.btnVoltar} onPress={() => navigation.goBack()}>
-        <Text style={styles.btnVoltarTexto}>← Voltar ao Painel G.U.E</Text>
-      </Pressable>
 
       <Text style={styles.titulo}>Pedidos de Edição</Text>
       <Text style={styles.descricao}>
@@ -138,7 +135,7 @@ export default function AcompanharSolicitacoesGUE({ navigation }) {
                 ]}
               >
                 <Text style={[styles.badgeTexto, { color: corStatus(item.status) }]}>
-                  ● {item.status.toUpperCase()}
+                  {item.status.toUpperCase()}
                 </Text>
               </View>
             </View>
@@ -185,7 +182,7 @@ export default function AcompanharSolicitacoesGUE({ navigation }) {
             </Text>
 
             <Text style={styles.dataInfo}>
-              📅 Enviado em: {item.dataCriacao || 'Recente'} · ID: {item.id}
+              Enviado em: {item.dataCriacao || 'Recente'} · ID: {item.id}
             </Text>
 
             {/* Parecer do DI (se já respondido) */}
@@ -205,7 +202,7 @@ export default function AcompanharSolicitacoesGUE({ navigation }) {
                     { color: item.status === 'aprovada' ? '#15803D' : '#DC2626' },
                   ]}
                 >
-                  {item.status === 'aprovada' ? '✓ Parecer do D.I.: Aprovado' : '✕ Parecer do D.I.: Negado'}
+                  {item.status === 'aprovada' ? 'Parecer do D.I.: Aprovado' : 'Parecer do D.I.: Negado'}
                 </Text>
                 <Text style={styles.textoParecer}>
                   {item.parecer || (item.status === 'aprovada' ? 'Pedido aprovado pelo D.I.' : 'Pedido não autorizado.')}

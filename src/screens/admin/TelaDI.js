@@ -7,6 +7,7 @@ import {
   Text,
   View,
 } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 
 // Apenas 3 atalhos no painel D.I.
 const atalhos = [
@@ -14,19 +15,19 @@ const atalhos = [
     id: 'pedidos',
     titulo: 'Pedidos de escolas',
     descricao: 'Portarias e projetos de novas escolas enviados pelo G.U.E.',
-    icone: '🏛',
+    icone: 'business-outline',
   },
   {
     id: 'mudancas',
     titulo: 'Mudanças acadêmicas',
     descricao: 'Solicitações de edição de escolas e turmas enviadas pelo G.U.E.',
-    icone: '▤',
+    icone: 'git-compare-outline',
   },
   {
     id: 'portarias',
     titulo: 'Portarias',
     descricao: 'Consultar e emitir portarias da Diretoria de Inspeção.',
-    icone: '▥',
+    icone: 'document-text-outline',
   },
 ];
 
@@ -85,9 +86,7 @@ export default function TelaDI({ route, navigation }) {
             onPress={() => navegar(atalho.id)}
           >
             <View style={styles.iconeAtalho}>
-              <Text style={styles.textoIcone}>
-                {atalho.icone}
-              </Text>
+              <Ionicons name={atalho.icone} size={24} color="#2457C5" />
             </View>
 
             <View style={styles.textosAtalho}>
@@ -100,7 +99,7 @@ export default function TelaDI({ route, navigation }) {
               </Text>
             </View>
 
-            <Text style={styles.seta}>›</Text>
+            <Ionicons name="chevron-forward" size={20} color="#A0ACBA" />
           </Pressable>
         ))}
       </View>

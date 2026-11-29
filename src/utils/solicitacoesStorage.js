@@ -39,12 +39,12 @@ export async function carregarSolicitacoes() {
   }
 }
 
-// Salva a lista de solicitações no servidor (ou em memória local se offline).
+// Salva a lista de solicitações no servidor.
 export async function salvarSolicitacoes(solicitacoes) {
   try {
     await requisitarSolicitacoes('PUT', solicitacoes);
   } catch (erro) {
-    console.warn('API offline ao salvar solicitações:', erro.message);
+    throw new Error(`Não foi possível salvar as solicitações. Verifique se o servidor (npm run server) está ligado. (${erro.message})`);
   }
 }
 

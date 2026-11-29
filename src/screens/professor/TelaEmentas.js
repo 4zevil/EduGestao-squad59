@@ -217,7 +217,7 @@ export default function MinhasEmentas({ navigation, route }) {
               </Text>
 
               <Text style={styles.visualizar}>
-                Visualizar ementa →
+                Visualizar ementa
               </Text>
 
             </Pressable>

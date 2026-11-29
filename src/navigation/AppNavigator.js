@@ -32,6 +32,7 @@ import Placeholder from '../screens/Placeholder';
 import DiariosEletronicos from '../screens/professor/DiariosEletronicos';
 import SolicitacoesProfessor from '../screens/professor/SolicitacoesProfessor';
 import NovaSolicitacao from '../screens/professor/NovaSolicitacao';
+import AvisosProfessor from '../screens/professor/AvisosProfessor';
 import DiarioConsultado from '../screens/professor/DiarioConsultado';
 import DetalheDiarioConsultado from '../screens/professor/DetalheDiarioConsultado';
 import PlaceholderNovoDiario from '../screens/professor/PlaceholderNovoDiario';
@@ -57,7 +58,10 @@ export default function AppNavigator({
   setProfessorLogado,
 }) {
   return (
-  <Stack.Navigator initialRouteName="Inicio">
+  <Stack.Navigator
+    initialRouteName="Inicio"
+    screenOptions={{ headerMode: 'float' }}
+  >
 
     {/* Tela inicial para escolher o perfil de acesso. */}
     <Stack.Screen
@@ -140,6 +144,19 @@ export default function AppNavigator({
           >
             {(props) => (
               <SolicitacoesProfessor
+                {...props}
+                professor={professorLogado}
+              />
+            )}
+          </Stack.Screen>
+
+          {/* Avisos do professor (respostas do G.U.E, diários pendentes e aulas do dia). */}
+          <Stack.Screen
+            name="Avisos"
+            options={{ title: 'Avisos' }}
+          >
+            {(props) => (
+              <AvisosProfessor
                 {...props}
                 professor={professorLogado}
               />

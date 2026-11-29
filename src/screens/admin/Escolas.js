@@ -1,6 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useState } from 'react';
 import {
-  Alert,
   ScrollView,
   StyleSheet,
   Text,
@@ -9,9 +8,12 @@ import {
   TextInput,
   Modal,
 } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { useFocusEffect } from '@react-navigation/native';
+import { mostrarAviso } from '../../utils/avisos';
 
-import escolasData from '../../data/escolas.json';
-import turmasData from '../../data/turmas.json';
+import escolasIniciais from '../../data/escolas.json';
+import turmasIniciais from '../../data/turmas.json';
 import alunosData from '../../data/alunos.json';
 import disciplinasData from '../../data/disciplinas.json';
 import ementasData from '../../data/ementas.json';
@@ -19,10 +21,87 @@ import professorTurmasData from '../../data/professorTurmas.json';
 import professoresData from '../../data/professores.json';
 
 import { adicionarPedidoEdicao } from '../../utils/pedidosEdicaoStorage';
+import { carregarEscolas } from '../../utils/escolasStorage';
+import { carregarTurmas } from '../../utils/turmasStorage';
 import { colors, spacing, borderRadius } from '../../styles/theme';
 
+const SERIES_OPCOES = [
+  'Ensino Fundamental I (1º ao 5º ano)',
+  'Ensino Fundamental II (6º ao 9º ano)',
+  'Ensino Médio (1ª à 3ª série)',
+  'Ensino Médio Integral',
+  'Educação de Jovens e Adultos (EJA)',
+];
+
+const MATERIAS_PADRAO = [
+  'Língua Portuguesa',
+  'Matemática',
+  'História',
+  'Geografia',
+  'Ciências',
+  'Língua Inglesa',
+  'Arte',
+  'Educação Física',
+  'Física',
+  'Química',
+  'Biologia',
+  'Filosofia',
+  'Sociologia',
+  'Robótica e Programação',
+];
+
+function normalizar(texto) {
+  return String(texto ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+}
+
+// Separa um texto como "Matemática, História e Geografia" em itens.
+function separarItens(texto) {
+  return String(texto ?? '')
+    .split(/,|·|;/)
+    .flatMap((item) =>
+      MATERIAS_PADRAO.some((opcao) => normalizar(opcao) === normalizar(item))
+        ? [item]
+        : item.split(/\se\s/)
+    )
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
+function Caixinhas({ opcoes, selecionadas, onAlternar }) {
+  return (
+    <View style={styles.grupoCaixinhas}>
+      {opcoes.map((opcao) => {
+        const marcada = selecionadas.includes(opcao);
+        return (
+          <Pressable
+            key={opcao}
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: marcada }}
+            style={[styles.caixinha, marcada && styles.caixinhaMarcada]}
+            onPress={() => onAlternar(opcao)}
+          >
+            <Ionicons
+              name={marcada ? 'checkbox' : 'square-outline'}
+              size={18}
+              color={marcada ? '#2457C5' : '#94A3B8'}
+            />
+            <Text style={[styles.textoCaixinha, marcada && styles.textoCaixinhaMarcada]}>
+              {opcao}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
 export default function EscolasScreen({ navigation }) {
-  const [escolas, setEscolas] = useState([]);
+  const [escolas, setEscolas] = useState(escolasIniciais);
+  const [turmasData, setTurmasData] = useState(turmasIniciais);
   const [busca, setBusca] = useState('');
 
   // Escola selecionada para visualização completa
@@ -30,8 +109,8 @@ export default function EscolasScreen({ navigation }) {
 
   // Estados de Edição da Escola
   const [modalEditarEscola, setModalEditarEscola] = useState(false);
-  const [editSeries, setEditSeries] = useState('');
-  const [editMaterias, setEditMaterias] = useState('');
+  const [editSeries, setEditSeries] = useState([]);
+  const [editMaterias, setEditMaterias] = useState([]);
   const [editEmentas, setEditEmentas] = useState('');
   const [editJustificativaEscola, setEditJustificativaEscola] = useState('');
 
@@ -45,9 +124,34 @@ export default function EscolasScreen({ navigation }) {
   const [materiaTurma, setMateriaTurma] = useState('');
   const [justificativaTurma, setJustificativaTurma] = useState('');
 
-  useEffect(() => {
-    setEscolas(Array.isArray(escolasData) ? escolasData : []);
-  }, []);
+  // Busca escolas e turmas no servidor sempre que a tela recebe o foco.
+  useFocusEffect(
+    useCallback(() => {
+      let ativo = true;
+      Promise.all([carregarEscolas(), carregarTurmas()])
+        .then(([listaEscolas, listaTurmas]) => {
+          if (!ativo) return;
+          if (Array.isArray(listaEscolas)) setEscolas(listaEscolas);
+          if (Array.isArray(listaTurmas)) setTurmasData(listaTurmas);
+        })
+        .catch((erro) => console.warn('Erro ao carregar escolas:', erro.message));
+      return () => {
+        ativo = false;
+      };
+    }, [])
+  );
+
+  const opcoesMaterias = [
+    ...new Set([
+      ...MATERIAS_PADRAO,
+      ...disciplinasData.map((d) => d.nome),
+      ...editMaterias,
+    ]),
+  ];
+
+  function alternarItem(lista, setLista, item) {
+    setLista(lista.includes(item) ? lista.filter((i) => i !== item) : [...lista, item]);
+  }
 
   const escolasFiltradas = escolas.filter((e) => {
     const termo = busca.toLowerCase().trim();
@@ -91,17 +195,31 @@ export default function EscolasScreen({ navigation }) {
 
   // Abre modal de edição pedagógica/curricular da escola
   function abrirEdicaoEscola(esc) {
-    setEditSeries(esc.seriesOfertadas || '6º ao 9º Ano, Ensino Médio');
-    setEditMaterias(esc.materiasOfertadas || disciplinasData.map((d) => d.nome).join(', '));
-    setEditEmentas(esc.ementasCadastradas || 'Matemática (200h), História (100h), Geografia (100h)');
+    const seriesAtuais = normalizar(esc.seriesOfertadas);
+    setEditSeries(SERIES_OPCOES.filter((opcao) => seriesAtuais.includes(normalizar(opcao))));
+
+    const materiasAtuais = esc.materiasOfertadas
+      ? separarItens(esc.materiasOfertadas)
+      : disciplinasData.map((d) => d.nome);
+    setEditMaterias(
+      materiasAtuais.map(
+        (materia) => MATERIAS_PADRAO.find((opcao) => normalizar(opcao) === normalizar(materia)) || materia
+      )
+    );
+    setEditEmentas(esc.ementas || esc.ementasCadastradas || '');
     setEditJustificativaEscola('');
     setModalEditarEscola(true);
   }
 
   // Envia solicitação de alteração da escola para aprovação do DI
   async function enviarSolicitacaoEscola() {
+    if (editSeries.length === 0 || editMaterias.length === 0) {
+      mostrarAviso('Atenção', 'Marque ao menos uma série e uma matéria.');
+      return;
+    }
+
     if (!editJustificativaEscola.trim()) {
-      Alert.alert('Atenção', 'Por favor, informe a justificativa da alteração pedagógica.');
+      mostrarAviso('Atenção', 'Por favor, informe a justificativa da alteração pedagógica.');
       return;
     }
 
@@ -112,9 +230,9 @@ export default function EscolasScreen({ navigation }) {
       escolaNome: escolaSelecionada.nome,
       acao: 'editar_curriculo',
       dados: {
-        series: editSeries,
-        materias: editMaterias,
-        ementas: editEmentas,
+        series: editSeries.join(', '),
+        materias: editMaterias.join(', '),
+        ementas: editEmentas.trim(),
       },
       motivo: editJustificativaEscola.trim(),
       status: 'pendente',
@@ -125,13 +243,13 @@ export default function EscolasScreen({ navigation }) {
 
     try {
       await adicionarPedidoEdicao(novaSolicitacao);
-      Alert.alert(
+      mostrarAviso(
         'Pedido de Edição Enviado',
         'Seu pedido de alteração pedagógica/curricular foi enviado para análise e aprovação do D.I. Ele aparecerá na aba "Pedidos" e só será efetivado após aprovação.'
       );
       setModalEditarEscola(false);
     } catch (err) {
-      Alert.alert('Erro', err.message || 'Falha ao registrar pedido de edição.');
+      mostrarAviso('Erro', err.message || 'Falha ao registrar pedido de edição.');
     }
   }
 
@@ -160,11 +278,11 @@ export default function EscolasScreen({ navigation }) {
   // Envia solicitação de criação/edição de turma para aprovação do DI
   async function salvarSolicitacaoTurma() {
     if (!nomeTurma.trim()) {
-      Alert.alert('Atenção', 'Informe o nome da turma.');
+      mostrarAviso('Atenção', 'Informe o nome da turma.');
       return;
     }
     if (!justificativaTurma.trim()) {
-      Alert.alert('Atenção', 'Informe a justificativa/motivo para aprovação do D.I.');
+      mostrarAviso('Atenção', 'Informe a justificativa/motivo para aprovação do D.I.');
       return;
     }
 
@@ -201,13 +319,13 @@ export default function EscolasScreen({ navigation }) {
 
     try {
       await adicionarPedidoEdicao(novaSolicitacao);
-      Alert.alert(
+      mostrarAviso(
         'Pedido de Edição Enviado',
         `O pedido de ${ehEdicao ? 'edição' : 'criação'} da turma foi enviado ao D.I. para aprovação. Ele aparecerá na aba "Pedidos" e só será efetivado após aprovação!`
       );
       setModalTurma(false);
     } catch (err) {
-      Alert.alert('Erro', err.message || 'Falha ao registrar pedido de edição.');
+      mostrarAviso('Erro', err.message || 'Falha ao registrar pedido de edição.');
     }
   }
 
@@ -218,7 +336,8 @@ export default function EscolasScreen({ navigation }) {
     return (
       <ScrollView style={styles.container} contentContainerStyle={styles.conteudo}>
         <Pressable style={styles.btnVoltar} onPress={() => setEscolaSelecionada(null)}>
-          <Text style={styles.btnVoltarTexto}>← Voltar para lista de escolas</Text>
+          <Ionicons name="arrow-back" size={18} color="#2457C5" />
+          <Text style={styles.btnVoltarTexto}>Voltar para lista de escolas</Text>
         </Pressable>
 
         <Text style={styles.titulo}>{escolaSelecionada.nome?.trim()}</Text>
@@ -282,7 +401,8 @@ export default function EscolasScreen({ navigation }) {
               style={styles.btnEditarCurriculo}
               onPress={() => abrirEdicaoEscola(escolaSelecionada)}
             >
-              <Text style={styles.btnEditarTexto}>✎ Solicitar Edição</Text>
+              <Ionicons name="create-outline" size={15} color="#fff" />
+              <Text style={styles.btnEditarTexto}>Solicitar Edição</Text>
             </Pressable>
           </View>
           <Text style={styles.textoAjudaAcao}>
@@ -304,7 +424,8 @@ export default function EscolasScreen({ navigation }) {
 
           <Text style={styles.rotulo}>Ementas Vigentes:</Text>
           <Text style={styles.valor}>
-            {escolaSelecionada.ementasCadastradas ||
+            {escolaSelecionada.ementas ||
+              escolaSelecionada.ementasCadastradas ||
               'Matemática, História, Geografia (Conforme BNCC e D.I.)'}
           </Text>
         </View>
@@ -365,7 +486,7 @@ export default function EscolasScreen({ navigation }) {
                   {alunos.length > 0 ? (
                     alunos.map((aluno) => (
                       <Text key={aluno.id} style={styles.itemAluno}>
-                        👤 {aluno.nome} (Cód: {aluno.codigo})
+                        {aluno.nome} (Cód: {aluno.codigo})
                       </Text>
                     ))
                   ) : (
@@ -382,29 +503,27 @@ export default function EscolasScreen({ navigation }) {
         {/* MODAL DE EDIÇÃO DE SÉRIES, MATÉRIAS E EMENTAS */}
         <Modal visible={modalEditarEscola} transparent animationType="slide">
           <View style={styles.fundoModal}>
-            <View style={styles.conteudoModal}>
+            <ScrollView style={styles.conteudoModal} contentContainerStyle={styles.conteudoModalInterno}>
               <Text style={styles.tituloModal}>Solicitar Alteração Curricular</Text>
               <Text style={styles.subModal}>
                 As alterações passarão por análise e aprovação do D.I.
               </Text>
 
-              <Text style={styles.labelInput}>Séries ofertadas:</Text>
-              <TextInput
-                style={styles.inputModal}
-                value={editSeries}
-                onChangeText={setEditSeries}
-                placeholder="Ex: 6º ao 9º Ano, 1ª à 3ª Série Médio"
+              <Text style={styles.labelInput}>Séries ofertadas (*):</Text>
+              <Caixinhas
+                opcoes={SERIES_OPCOES}
+                selecionadas={editSeries}
+                onAlternar={(item) => alternarItem(editSeries, setEditSeries, item)}
               />
 
-              <Text style={styles.labelInput}>Matérias / Disciplinas ofertadas:</Text>
-              <TextInput
-                style={styles.inputModal}
-                value={editMaterias}
-                onChangeText={setEditMaterias}
-                placeholder="Ex: Matemática, Português, Ciências..."
+              <Text style={styles.labelInput}>Matérias / Disciplinas ofertadas (*):</Text>
+              <Caixinhas
+                opcoes={opcoesMaterias}
+                selecionadas={editMaterias}
+                onAlternar={(item) => alternarItem(editMaterias, setEditMaterias, item)}
               />
 
-              <Text style={styles.labelInput}>Ementas e Cargas Horárias:</Text>
+              <Text style={styles.labelInput}>Ementas e Cargas Horárias (opcional):</Text>
               <TextInput
                 style={[styles.inputModal, styles.inputArea]}
                 value={editEmentas}
@@ -436,14 +555,14 @@ export default function EscolasScreen({ navigation }) {
                   <Text style={styles.textoBtnSalvar}>Enviar ao D.I.</Text>
                 </Pressable>
               </View>
-            </View>
+            </ScrollView>
           </View>
         </Modal>
 
         {/* MODAL DE CRIAÇÃO / EDIÇÃO DE TURMAS E TURMA-PROF */}
         <Modal visible={modalTurma} transparent animationType="slide">
           <View style={styles.fundoModal}>
-            <View style={styles.conteudoModal}>
+            <ScrollView style={styles.conteudoModal} contentContainerStyle={styles.conteudoModalInterno}>
               <Text style={styles.tituloModal}>
                 {turmaEmEdicao ? 'Solicitar Edição de Turma' : 'Solicitar Criação de Turma'}
               </Text>
@@ -515,7 +634,7 @@ export default function EscolasScreen({ navigation }) {
                   <Text style={styles.textoBtnSalvar}>Enviar ao D.I.</Text>
                 </Pressable>
               </View>
-            </View>
+            </ScrollView>
           </View>
         </Modal>
       </ScrollView>
@@ -555,20 +674,26 @@ export default function EscolasScreen({ navigation }) {
               <Text style={styles.badgeTurmas}>{turmas.length} turmas</Text>
             </View>
 
-            <Text style={styles.infoItem}>
-              📍 {escola.cidade || escola.municipio || 'Aracaju'} - {escola.estado || escola.uf || 'SE'}
-              {escola.bairro ? ` · ${escola.bairro}` : ''}
-            </Text>
+            <View style={styles.linhaInfo}>
+              <Ionicons name="location-outline" size={14} color="#64748B" />
+              <Text style={styles.infoItem}>
+                {escola.cidade || escola.municipio || 'Aracaju'} - {escola.estado || escola.uf || 'SE'}
+                {escola.bairro ? ` · ${escola.bairro}` : ''}
+              </Text>
+            </View>
 
-            <Text style={styles.infoItem}>
-              🏷️ Código: {escola.codigo || escola.codigoInep || escola.id}
-            </Text>
+            <View style={styles.linhaInfo}>
+              <Ionicons name="pricetag-outline" size={14} color="#64748B" />
+              <Text style={styles.infoItem}>
+                Código: {escola.codigo || escola.codigoInep || escola.id}
+              </Text>
+            </View>
 
             <View style={styles.divisorCard} />
 
             <View style={styles.linhaRodapeCard}>
               <Text style={styles.textoAcessar}>Acessar detalhes completos</Text>
-              <Text style={styles.setaRodape}>→</Text>
+              <Ionicons name="chevron-forward" size={18} color="#2457C5" />
             </View>
           </Pressable>
         );
@@ -590,6 +715,46 @@ const styles = StyleSheet.create({
   btnVoltar: {
     marginBottom: 16,
     paddingVertical: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  linhaInfo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  grupoCaixinhas: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginBottom: 6,
+  },
+  caixinha: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    borderWidth: 1,
+    borderColor: '#CBD5E1',
+    borderRadius: 8,
+    paddingVertical: 7,
+    paddingHorizontal: 10,
+    backgroundColor: '#F8FAFC',
+  },
+  caixinhaMarcada: {
+    borderColor: '#2457C5',
+    backgroundColor: '#EEF3FF',
+  },
+  textoCaixinha: {
+    fontSize: 13,
+    color: '#334155',
+  },
+  textoCaixinhaMarcada: {
+    color: '#1E3A8A',
+    fontWeight: '600',
+  },
+  conteudoModalInterno: {
+    paddingBottom: 4,
   },
   btnVoltarTexto: {
     color: '#2457C5',
@@ -723,6 +888,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 6,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
   },
   btnEditarTexto: {
     color: '#fff',

@@ -8,8 +8,8 @@ import {
   TouchableOpacity,
   StyleSheet,
   Modal,
-  Alert,
 } from 'react-native';
+import { mostrarAviso } from '../../utils/avisos';
 
 import escolas from '../../data/escolas.json';
 import { carregarTurmas, adicionarTurma } from '../../utils/turmasStorage';
@@ -30,7 +30,7 @@ export default function TelaTurmasGUE() {
         const turmasCarregadas = await carregarTurmas();
         setTurmas(turmasCarregadas);
       } catch (erro) {
-        Alert.alert('Erro', erro.message);
+        mostrarAviso('Erro', erro.message);
       }
     }
 
@@ -72,12 +72,12 @@ export default function TelaTurmasGUE() {
       salaInformada === '' ||
       quantidadeAlunos.trim() === ''
     ) {
-      Alert.alert('Atenção', 'Preencha todos os campos.');
+      mostrarAviso('Atenção', 'Preencha todos os campos.');
       return;
     }
 
     if (!Number.isInteger(alunos) || alunos < 0) {
-      Alert.alert(
+      mostrarAviso(
         'Atenção',
         'Informe uma quantidade válida de alunos.'
       );
@@ -90,7 +90,7 @@ export default function TelaTurmasGUE() {
     );
 
     if (turmaExistente) {
-      Alert.alert(
+      mostrarAviso(
         'Atenção',
         'Já existe uma turma cadastrada com esse nome.'
       );
@@ -118,9 +118,9 @@ export default function TelaTurmasGUE() {
       setTurmas([...turmas, novaTurma]);
       setPesquisa("");
       fecharFormulario();
-      Alert.alert("Sucesso", "Turma cadastrada com sucesso!");
+      mostrarAviso("Sucesso", "Turma cadastrada com sucesso!");
     } catch (erro) {
-      Alert.alert("Erro", erro.message || "Não foi possível cadastrar a turma.");
+      mostrarAviso("Erro", erro.message || "Não foi possível cadastrar a turma.");
     }
 
   }

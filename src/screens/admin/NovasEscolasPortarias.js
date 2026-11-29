@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Alert,
   Modal,
   Pressable,
   ScrollView,
@@ -9,6 +8,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { mostrarAviso } from '../../utils/avisos';
 
 import pedidosEscolasData from '../../data/pedidosEscolasDI.json';
 import escolasData from '../../data/escolas.json';
@@ -117,7 +117,7 @@ export default function NovasEscolasPortarias({ navigation }) {
 
   function removerTurma(index) {
     if (turmasPlanejadas.length <= 1) {
-      Alert.alert('Atenção', 'A escola precisa de pelo menos uma turma planejada.');
+      mostrarAviso('Atenção', 'A escola precisa de pelo menos uma turma planejada.');
       return;
     }
     setTurmasPlanejadas(turmasPlanejadas.filter((_, i) => i !== index));
@@ -157,13 +157,13 @@ export default function NovasEscolasPortarias({ navigation }) {
   // Envia o projeto elaborado de volta ao DI para análise e decisão final (Aprovar/Negar)
   async function enviarProjetoAoDI() {
     if (!tituloProjeto.trim() || !nomeEscola.trim() || !resumoJustificativa.trim()) {
-      Alert.alert('Atenção', 'Preencha o título do projeto, o nome da escola e o resumo/justificativa.');
+      mostrarAviso('Atenção', 'Preencha o título do projeto, o nome da escola e o resumo/justificativa.');
       return;
     }
 
     const turmasValidas = turmasPlanejadas.filter((t) => t.nome && t.nome.trim());
     if (turmasValidas.length === 0) {
-      Alert.alert('Atenção', 'Configure ao menos uma turma válida com sala e capacidade.');
+      mostrarAviso('Atenção', 'Configure ao menos uma turma válida com sala e capacidade.');
       return;
     }
 
@@ -232,12 +232,12 @@ export default function NovasEscolasPortarias({ navigation }) {
 
       setModalProjeto(false);
 
-      Alert.alert(
+      mostrarAviso(
         'Projeto de Escola Enviado!',
         `O projeto da nova escola com ${turmasValidas.length} turmas planejadas (${totalAlunos} vagas) foi estruturado e encaminhado de volta à Diretoria de Inspeção (D.I.). Ele agora aguarda o parecer do D.I. para ser aprovado ou negado!`
       );
     } catch (e) {
-      Alert.alert('Erro ao enviar projeto', e.message || 'Falha ao registrar.');
+      mostrarAviso('Erro ao enviar projeto', e.message || 'Falha ao registrar.');
     }
   }
 
@@ -274,9 +274,6 @@ export default function NovasEscolasPortarias({ navigation }) {
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.conteudo}>
-      <Pressable style={styles.btnVoltar} onPress={() => navigation.goBack()}>
-        <Text style={styles.btnVoltarTexto}>← Voltar ao Painel G.U.E</Text>
-      </Pressable>
 
       <Text style={styles.titulo}>Novas Escolas · Portarias do D.I.</Text>
       <Text style={styles.descricao}>
@@ -327,7 +324,7 @@ export default function NovasEscolasPortarias({ navigation }) {
             <View key={item.id} style={styles.card}>
               <View style={styles.cabecalhoCard}>
                 <Text style={styles.numeroPortaria}>
-                  📜 {item.portaria?.numero || item.numeroPortaria || item.id}
+                  {item.portaria?.numero || item.numeroPortaria || item.id}
                 </Text>
                 <View
                   style={[
@@ -336,19 +333,19 @@ export default function NovasEscolasPortarias({ navigation }) {
                   ]}
                 >
                   <Text style={[styles.badgeTexto, { color: corStatus(item.status) }]}>
-                    ● {rotuloStatus(item.status)}
+                    {rotuloStatus(item.status)}
                   </Text>
                 </View>
               </View>
 
               <Text style={styles.nomeEscola}>{nomeEsc}</Text>
               <Text style={styles.local}>
-                📍 {munEsc}/SE {bairroEsc ? `· ${bairroEsc}` : ''}
+                {munEsc}/SE {bairroEsc ? `· ${bairroEsc}` : ''}
               </Text>
 
               <View style={styles.divisor} />
 
-              <Text style={styles.rotulo}>📜 Solicitação da Portaria do D.I.:</Text>
+              <Text style={styles.rotulo}>Solicitação da Portaria do D.I.:</Text>
               <View style={styles.boxDocumentoPortaria}>
                 <Text style={styles.textoPortaria} selectable>
                   {textoPortaria}
@@ -375,7 +372,7 @@ export default function NovasEscolasPortarias({ navigation }) {
                     </View>
                   ) : null}
 
-                  <Text style={styles.dataProjeto}>📅 Enviado em: {item.projeto.enviadoEm}</Text>
+                  <Text style={styles.dataProjeto}>Enviado em: {item.projeto.enviadoEm}</Text>
                 </View>
               ) : null}
 
@@ -412,20 +409,20 @@ export default function NovasEscolasPortarias({ navigation }) {
                   >
                     <Text style={styles.btnCriarEscolaTexto}>
                       {item.status === 'negado'
-                        ? '✎ Reformular e Reenviar Projeto ao D.I.'
+                        ? 'Reformular e Reenviar Projeto ao D.I.'
                         : '+ Criar Projeto de Escola & Múltiplas Turmas'}
                     </Text>
                   </Pressable>
                 ) : item.status === 'pendente' ? (
                   <View style={styles.boxAvisoPendente}>
                     <Text style={styles.textoAvisoPendente}>
-                      ⏳ Projeto enviado! Aguardando o D.I. analisar para aprovar ou negar.
+                      Projeto enviado! Aguardando o D.I. analisar para aprovar ou negar.
                     </Text>
                   </View>
                 ) : (
                   <View style={styles.boxAvisoAprovado}>
                     <Text style={styles.textoAvisoAprovado}>
-                      ✓ Escola homologada e aprovada pelo D.I.!
+                      Escola homologada e aprovada pelo D.I.!
                     </Text>
                   </View>
                 )}
@@ -449,7 +446,7 @@ export default function NovasEscolasPortarias({ navigation }) {
               <View style={styles.boxPortariaModal}>
                 <View style={styles.linhaTopoPortariaModal}>
                   <Text style={styles.badgePortariaModal}>
-                    📜 {pedidoSelecionado?.portaria?.numero || pedidoSelecionado?.numeroPortaria || 'Portaria do D.I.'}
+                    {pedidoSelecionado?.portaria?.numero || pedidoSelecionado?.numeroPortaria || 'Portaria do D.I.'}
                   </Text>
                   <Text style={styles.dataPortariaModal}>
                     {pedidoSelecionado?.portaria?.dataFormatada || pedidoSelecionado?.portaria?.data || pedidoSelecionado?.dataCriacao || ''}
@@ -508,7 +505,7 @@ export default function NovasEscolasPortarias({ navigation }) {
 
               {/* SEÇÃO DINÂMICA DE MÚLTIPLAS TURMAS E SALAS */}
               <View style={styles.linhaCabecalhoTurmas}>
-                <Text style={styles.secaoModalTitulo}>🏫 Turmas & Salas Planejadas ({turmasPlanejadas.length})</Text>
+                <Text style={styles.secaoModalTitulo}>Turmas e Salas Planejadas ({turmasPlanejadas.length})</Text>
                 <Pressable style={styles.btnMaisTurma} onPress={adicionarTurma}>
                   <Text style={styles.btnMaisTurmaTexto}>+ Adicionar Turma</Text>
                 </Pressable>
@@ -520,7 +517,7 @@ export default function NovasEscolasPortarias({ navigation }) {
                     <Text style={styles.rotuloTurmaItem}>Turma #{idx + 1}</Text>
                     {turmasPlanejadas.length > 1 && (
                       <Pressable onPress={() => removerTurma(idx)} hitSlop={6}>
-                        <Text style={styles.btnExcluirTurma}>✕ Remover</Text>
+                        <Text style={styles.btnExcluirTurma}>Remover</Text>
                       </Pressable>
                     )}
                   </View>

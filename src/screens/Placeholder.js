@@ -4,7 +4,7 @@ import { View, Text, StyleSheet } from 'react-native';
 export default function Placeholder() {
   return (
     <View style={styles.container}>
-      <Text style={styles.titulo}>🚧 Em Construção 🚧</Text>
+      <Text style={styles.titulo}>Em construção</Text>
       <Text>Esta funcionalidade do diário logo estará disponível.</Text>
     </View>
   );

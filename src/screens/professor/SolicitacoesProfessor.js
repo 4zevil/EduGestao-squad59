@@ -7,9 +7,9 @@ import {
   Text,
   TextInput,
   View,
-  Alert,
   useWindowDimensions,
 } from 'react-native';
+import { mostrarAviso } from '../../utils/avisos';
 
 import professores from '../../data/professores.json';
 import aulas from '../../data/aulas.json';
@@ -43,7 +43,7 @@ export default function SolicitacoesProfessor({ navigation, professor }) {
 
       setSolicitacoes(minhasSolicitacoes);
     } catch (erro) {
-      Alert.alert('Erro', erro.message);
+      mostrarAviso('Erro', erro.message);
     } finally {
       setCarregando(false);
     }

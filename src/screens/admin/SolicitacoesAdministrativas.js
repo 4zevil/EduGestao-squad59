@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import {
-  Alert,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -9,13 +8,13 @@ import {
   View,
   useWindowDimensions,
 } from 'react-native';
+import { mostrarAviso } from '../../utils/avisos';
 
 import professores from '../../data/professores.json';
-import aulas from '../../data/aulas.json';
-import turmas from '../../data/turmas.json';
+import aulasIniciais from '../../data/aulas.json';
+import turmasIniciais from '../../data/turmas.json';
+import { carregarTurmas } from '../../utils/turmasStorage';
 import disciplinas from '../../data/disciplinas.json';
-import { carregarTurmas, adicionarTurma, salvarTurmas } from '../../utils/turmasStorage';
-import { carregarEscolas, salvarEscolas } from '../../utils/escolasStorage';
 
 import {
   carregarSolicitacoes,
@@ -57,6 +56,8 @@ export default function SolicitacoesAdministrativas({ navigation }) {
   const [busca, setBusca] = useState('');
   const [carregando, setCarregando] = useState(true);
   const [pareceres, setPareceres] = useState({});
+  const [aulas, setAulas] = useState(aulasIniciais);
+  const [turmas, setTurmas] = useState(turmasIniciais);
 
   async function carregarDados() {
     try {
@@ -67,8 +68,14 @@ export default function SolicitacoesAdministrativas({ navigation }) {
         (s) => s.tipo === 'reposicao' || s.tipo === 'antecipacao' || s.aulaId || s.professorId
       );
       setSolicitacoes(apenasAulas);
+      const [listaAulas, listaTurmas] = await Promise.all([
+        carregarAulas().catch(() => aulasIniciais),
+        carregarTurmas(),
+      ]);
+      if (Array.isArray(listaAulas)) setAulas(listaAulas);
+      if (Array.isArray(listaTurmas)) setTurmas(listaTurmas);
     } catch (erro) {
-      Alert.alert('Erro', erro.message);
+      mostrarAviso('Erro', erro.message);
     } finally {
       setCarregando(false);
     }
@@ -104,7 +111,7 @@ export default function SolicitacoesAdministrativas({ navigation }) {
     const justificativa = (pareceres[id] || '').trim();
 
     if (decisao === 'negada' && !justificativa) {
-      Alert.alert('Atenção', 'Informe o motivo para negar a solicitação.');
+      mostrarAviso('Atenção', 'Informe o motivo para negar a solicitação.');
       return;
     }
 
@@ -112,61 +119,9 @@ export default function SolicitacoesAdministrativas({ navigation }) {
       const solicitacao = solicitacoes.find((s) => s.id === id);
       await responderSolicitacao(id, decisao, justificativa);
 
-      // Ao aprovar, aplica a alteração no sistema conforme o tipo de solicitação
+      // Ao aprovar reposição ou antecipação, cria a nova aula no calendário do professor
       if (decisao === 'aprovada' && solicitacao) {
-        // Se for aprovação de PROJETO DE NOVA ESCOLA: salva nova escola e suas turmas no JSON
-        if (solicitacao.tipo === 'projeto_nova_escola') {
-          try {
-            const escolasAtuais = await carregarEscolas();
-            const novaEscolaId = `ESC${Date.now()}`;
-            const novaEscola = {
-              id: novaEscolaId,
-              nome: solicitacao.escolaNome || solicitacao.dados?.nomeEscola || 'Nova Escola Estadual',
-              codigo: String(Date.now()).slice(-6),
-              cidade: solicitacao.dados?.municipio || 'Aracaju',
-              municipio: solicitacao.dados?.municipio || 'Aracaju',
-              estado: 'SE',
-              uf: 'SE',
-              bairro: solicitacao.dados?.bairro || 'Centro',
-              endereco: `${solicitacao.dados?.bairro || 'Centro'}, ${solicitacao.dados?.municipio || 'Aracaju'}/SE`,
-              seriesOfertadas: solicitacao.dados?.series,
-              materiasOfertadas: solicitacao.dados?.disciplinas,
-            };
-            escolasAtuais.push(novaEscola);
-            await salvarEscolas(escolasAtuais);
-
-            // Se o projeto tinha turmas planejadas, adiciona cada uma em turmas.json
-            if (Array.isArray(solicitacao.dados?.turmas) && solicitacao.dados.turmas.length > 0) {
-              const turmasAtuais = await carregarTurmas();
-              solicitacao.dados.turmas.forEach((t, i) => {
-                turmasAtuais.push({
-                  id: `TUR${Date.now()}_${i}`,
-                  escolaId: novaEscolaId,
-                  turma: t.nome,
-                  sala: t.sala,
-                  alunos: parseInt(t.alunos, 10) || 30,
-                  turno: t.turno || 'Manhã',
-                });
-              });
-              await salvarTurmas(turmasAtuais);
-            }
-          } catch (e) {
-            console.warn('Erro ao salvar nova escola aprovada:', e.message);
-          }
-        } else if (solicitacao.tipo === 'turma' && solicitacao.dadosTurma) {
-          try {
-            const turmasExistentes = await carregarTurmas();
-            const idx = turmasExistentes.findIndex((t) => t.id === solicitacao.dadosTurma.id);
-            if (idx >= 0) {
-              turmasExistentes[idx] = { ...turmasExistentes[idx], ...solicitacao.dadosTurma };
-            } else {
-              turmasExistentes.push(solicitacao.dadosTurma);
-            }
-            await salvarTurmas(turmasExistentes);
-          } catch (e) {
-            console.warn('Erro ao persistir turma aprovada:', e.message);
-          }
-        } else if (solicitacao.tipo === 'reposicao' || solicitacao.tipo === 'antecipacao') {
+        if (solicitacao.tipo === 'reposicao' || solicitacao.tipo === 'antecipacao') {
           const todasAulas = await carregarAulas();
           const aulaOriginal = todasAulas.find((a) => a.id === solicitacao.aulaId);
 
@@ -190,12 +145,10 @@ export default function SolicitacoesAdministrativas({ navigation }) {
         }
       }
 
-      Alert.alert(
+      mostrarAviso(
         'Sucesso',
         decisao === 'aprovada'
-          ? (solicitacao.tipo === 'projeto_nova_escola'
-              ? 'Projeto aprovado pelo D.I.! A nova escola e suas turmas foram salvas e criadas no sistema.'
-              : 'Solicitação aprovada e aplicada no sistema!')
+          ? 'Solicitação aprovada. A nova aula foi adicionada ao calendário do professor.'
           : 'Solicitação negada com sucesso.'
       );
 
@@ -203,7 +156,7 @@ export default function SolicitacoesAdministrativas({ navigation }) {
       setPareceres((prev) => ({ ...prev, [id]: '' }));
       carregarDados();
     } catch (erro) {
-      Alert.alert('Erro', erro.message);
+      mostrarAviso('Erro', erro.message);
     }
   }
 
@@ -273,7 +226,7 @@ export default function SolicitacoesAdministrativas({ navigation }) {
                   </Text>
 
                   <Text style={[styles.status, { color: corStatus(item.status) }]}>
-                    ● {item.status}
+                    {item.status}
                   </Text>
                 </View>
 

@@ -67,7 +67,7 @@ export default function TelaEscolas({ navigation }) {
             </Text>
 
             <Text style={styles.link}>
-              Visualizar escola →
+              Visualizar escola
             </Text>
           </Pressable>
         ))

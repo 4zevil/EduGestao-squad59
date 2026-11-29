@@ -36,7 +36,7 @@ export async function carregarPedidosDI(pedidosIniciais = []) {
   }
 }
 
-// Salva a lista de pedidos no servidor ou storage
+// Salva a lista de pedidos no servidor
 export async function salvarPedidosDI(pedidosNovos) {
   try {
     const resposta = await fetch(`${API_URL}/pedidosEscolasDI`, {
@@ -48,10 +48,10 @@ export async function salvarPedidosDI(pedidosNovos) {
       body: JSON.stringify(pedidosNovos),
     });
     if (!resposta.ok) {
-      throw new Error('Falha ao sincronizar pedidos com servidor.');
+      throw new Error(`HTTP ${resposta.status}`);
     }
   } catch (erro) {
-    console.warn('API offline ao salvar pedidos DI:', erro.message);
+    throw new Error(`Não foi possível salvar os pedidos de escolas. Verifique se o servidor (npm run server) está ligado. (${erro.message})`);
   }
 }
 

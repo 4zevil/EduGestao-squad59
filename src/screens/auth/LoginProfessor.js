@@ -1,3 +1,4 @@
+import { useVisual } from '../../components/common/Preferencias';
 import { useState } from 'react';
 import {
   KeyboardAvoidingView,
@@ -17,6 +18,7 @@ import { colors, spacing, borderRadius, layout } from '../../styles/theme';
 
 // Tela responsável pela autenticação do professor.
 export default function LoginProfessor({ onEntrar, onAcessoAdministrador, navigation }) {
+  const { visual } = useVisual();
   const { width } = useWindowDimensions();
   const formWidth = Math.min(width - spacing.lg * 2, layout.maxFormWidth);
 
@@ -48,16 +50,16 @@ export default function LoginProfessor({ onEntrar, onAcessoAdministrador, naviga
 
   return (
     <KeyboardAvoidingView
-      style={styles.root}
+      style={visual(styles.root)}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <ScrollView
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={styles.scrollContainer}
+        contentContainerStyle={visual(styles.scrollContainer)}
       >
-        <View style={[styles.card, { width: formWidth }]}>
-          <Text style={styles.title}>Login do Professor</Text>
-          <Text style={styles.subtitle}>
+        <View style={visual([styles.card, { width: formWidth }])}>
+          <Text style={visual(styles.title)}>Login do Professor</Text>
+          <Text style={visual(styles.subtitle)}>
             Informe seus dados para continuar.
           </Text>
 
@@ -88,25 +90,25 @@ export default function LoginProfessor({ onEntrar, onAcessoAdministrador, naviga
             returnKeyType="done"
           />
 
-          {erro ? <Text style={styles.error}>{erro}</Text> : null}
+          {erro ? <Text style={visual(styles.error)}>{erro}</Text> : null}
 
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Entrar"
-            style={({ pressed }) => [
+            style={visual(({ pressed }) => [
               styles.button,
               pressed && styles.buttonPressed,
-            ]}
+            ])}
             onPress={entrar}
           >
-            <Text style={styles.buttonText}>Entrar</Text>
+            <Text style={visual(styles.buttonText)}>Entrar</Text>
           </Pressable>
 
           {(navigation || onAcessoAdministrador) && (
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Acessar como administrador"
-              style={styles.switchButton}
+              style={visual(styles.switchButton)}
               onPress={() => {
                 if (onAcessoAdministrador) {
                   onAcessoAdministrador();
@@ -115,7 +117,7 @@ export default function LoginProfessor({ onEntrar, onAcessoAdministrador, naviga
                 }
               }}
             >
-              <Text style={styles.switchButtonText}>
+              <Text style={visual(styles.switchButtonText)}>
                 É administrador? Acesse por aqui
               </Text>
             </Pressable>

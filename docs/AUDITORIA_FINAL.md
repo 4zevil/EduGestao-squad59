@@ -36,6 +36,14 @@ Referência: histórias do código final do projeto Taiga jois-squad-59, recuper
 
 ## Limites da validação
 
+### Organização dos painéis e preferências
+
+Os três painéis usam sino de notificações e engrenagem de configurações no cabeçalho. A saída fica no fim das configurações e limpa o histórico de navegação. O perfil exibe nome, setor e código, sem expor CPF ou oferecer edição cadastral sem fluxo administrativo.
+
+Tema claro, escuro ou do dispositivo, texto ampliado, contraste reforçado e indicador de notificações são persistidos localmente. A adaptação visual cobre telas, campos, modais e componentes compartilhados. Leitura de notificações é separada por perfil e código; mudanças de estado geram novos itens. Falhas de consulta são exibidas com opção de atualizar.
+
+Validação adicional: 51 testes aprovados; notificações dos três perfis, abertura do destino, marcação de leitura, saída, persistência após recarga e configurações a 320 px. Notificações são consultadas no aplicativo, sem serviço de push.
+
 O preview responsivo não substitui o aplicativo nativo: falta conferência em aparelho físico, especialmente teclado, áreas seguras e gesto de voltar. Não havia dispositivo Android ou emulador disponível. A compilação Hermes verifica o bundle, sem comprovar essas interações.
 
 A persistência continua baseada em múltiplos arquivos JSON. As operações foram ordenadas para permitir nova tentativa e evitar falso sucesso, mas não constituem uma transação atômica de banco de dados.

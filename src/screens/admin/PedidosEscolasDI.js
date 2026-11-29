@@ -1,3 +1,4 @@
+import { useVisual } from '../../components/common/Preferencias';
 import React, { useCallback, useMemo, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
@@ -27,6 +28,7 @@ import {
 const pedidosIniciais = montarPedidosEscolasDI(escolas, pedidosJSON);
 
 function CardPedido({ pedido, onAbrir }) {
+  const { visual, cor: corVisual } = useVisual();
   const { escola, portaria } = pedido;
 
   return (
@@ -34,31 +36,31 @@ function CardPedido({ pedido, onAbrir }) {
       accessibilityRole="button"
       accessibilityLabel={`Abrir pedido de ${escola.nome}, status ${CATEGORIAS_DI.find((item) => item.id === pedido.status)?.singular}`}
       onPress={onAbrir}
-      style={({ pressed }) => [styles.card, pressed && styles.cardPressionado]}
+      style={visual(({ pressed }) => [styles.card, pressed && styles.cardPressionado])}
     >
-      <View style={styles.cardPrincipal}>
-        <View style={styles.iconeEscola}>
-          <Ionicons name="business-outline" size={24} color="#5877A5" />
+      <View style={visual(styles.cardPrincipal)}>
+        <View style={visual(styles.iconeEscola)}>
+          <Ionicons name="business-outline" size={24} color={corVisual("#5877A5")} />
         </View>
 
-        <View style={styles.cardInfo}>
-          <Text style={styles.nomeEscola} numberOfLines={2}>{escola.nome}</Text>
-          <View style={styles.linhaLocal}>
-            <Ionicons name="location-outline" size={13} color="#8692A2" />
-            <Text style={styles.local} numberOfLines={1}>
+        <View style={visual(styles.cardInfo)}>
+          <Text style={visual(styles.nomeEscola)} numberOfLines={2}>{escola.nome}</Text>
+          <View style={visual(styles.linhaLocal)}>
+            <Ionicons name="location-outline" size={13} color={corVisual("#8692A2")} />
+            <Text style={visual(styles.local)} numberOfLines={1}>
               {escola.municipio}/{escola.uf} · {escola.bairro}
             </Text>
           </View>
-          <Text style={styles.identificador} numberOfLines={1}>
+          <Text style={visual(styles.identificador)} numberOfLines={1}>
             {portaria.numero} · INEP {escola.codigoInep}
           </Text>
         </View>
-        <Ionicons name="chevron-forward" size={18} color="#A0ACBA" />
+        <Ionicons name="chevron-forward" size={18} color={corVisual("#A0ACBA")} />
       </View>
 
-      <View style={styles.cardRodape}>
+      <View style={visual(styles.cardRodape)}>
         <StatusPedidoDI status={pedido.status} pequeno />
-        <Text style={styles.atualizacao}>
+        <Text style={visual(styles.atualizacao)}>
           Atualizado em {formatarDataDI(pedido.atualizadoEm)}
         </Text>
       </View>
@@ -67,6 +69,7 @@ function CardPedido({ pedido, onAbrir }) {
 }
 
 export default function PedidosEscolasDI({ navigation }) {
+  const { visual, cor: corVisual } = useVisual();
   const [pesquisa, setPesquisa] = useState('');
   const [categoriaAtiva, setCategoriaAtiva] = useState('todas');
   const [pedidos, setPedidos] = useState(pedidosIniciais);
@@ -97,17 +100,17 @@ export default function PedidosEscolasDI({ navigation }) {
   const filtrosAtivos = pesquisa.trim().length > 0 || categoriaAtiva !== 'todas';
 
   return (
-    <SafeAreaView style={styles.tela} edges={['bottom']}>
-      <StatusBar style="dark" />
+    <SafeAreaView style={visual(styles.tela)} edges={['bottom']}>
+      <StatusBar style={visual("dark")} />
 
 
-      <CampoPesquisa value={pesquisa} onChangeText={setPesquisa} placeholder="Escola, município, portaria ou INEP" style={{ marginHorizontal: 20 }} />
+      <CampoPesquisa value={pesquisa} onChangeText={setPesquisa} placeholder="Escola, município, portaria ou INEP" style={visual({ marginHorizontal: 20 })} />
 
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        style={styles.rolagemFiltros}
-        contentContainerStyle={styles.filtros}
+        style={visual(styles.rolagemFiltros)}
+        contentContainerStyle={visual(styles.filtros)}
       >
         {[{ id: 'todas', titulo: 'Todas', cor: '#2457C5', fundo: '#E8EFFD' }, ...CATEGORIAS_DI].map((categoria) => {
           const ativa = categoriaAtiva === categoria.id;
@@ -120,16 +123,16 @@ export default function PedidosEscolasDI({ navigation }) {
               accessibilityState={{ selected: ativa }}
               accessibilityLabel={`${categoria.titulo}, ${quantidade} pedidos`}
               onPress={() => setCategoriaAtiva(categoria.id)}
-              style={[
+              style={visual([
                 styles.filtro,
                 { backgroundColor: ativa ? '#2D5DA7' : categoria.fundo },
-              ]}
+              ])}
             >
-              <View style={[styles.pontoFiltro, { backgroundColor: ativa ? '#fff' : categoria.cor }]} />
-              <Text style={[styles.textoFiltro, { color: ativa ? '#fff' : categoria.cor }]}>
+              <View style={visual([styles.pontoFiltro, { backgroundColor: ativa ? '#fff' : categoria.cor }])} />
+              <Text style={visual([styles.textoFiltro, { color: ativa ? '#fff' : categoria.cor }])}>
                 {categoria.titulo}
               </Text>
-              <Text style={[styles.contagemFiltro, { color: ativa ? '#fff' : categoria.cor }]}>
+              <Text style={visual([styles.contagemFiltro, { color: ativa ? '#fff' : categoria.cor }])}>
                 {quantidade}
               </Text>
             </Pressable>
@@ -137,8 +140,8 @@ export default function PedidosEscolasDI({ navigation }) {
         })}
       </ScrollView>
 
-      <View style={styles.linhaResumo}>
-        <Text style={styles.contagem}>
+      <View style={visual(styles.linhaResumo)}>
+        <Text style={visual(styles.contagem)}>
           {filtrados.length} {filtrados.length === 1 ? 'pedido encontrado' : 'pedidos encontrados'}
         </Text>
         {filtrosAtivos ? (
@@ -150,15 +153,15 @@ export default function PedidosEscolasDI({ navigation }) {
               setCategoriaAtiva('todas');
             }}
           >
-            <Text style={styles.limparFiltros}>Limpar filtros</Text>
+            <Text style={visual(styles.limparFiltros)}>Limpar filtros</Text>
           </Pressable>
         ) : (
-          <Text style={styles.ordenacao}>Mais recentes primeiro</Text>
+          <Text style={visual(styles.ordenacao)}>Mais recentes primeiro</Text>
         )}
       </View>
 
       <FlatList
-        style={styles.lista}
+        style={visual(styles.lista)}
         data={filtrados}
         keyExtractor={(pedido) => pedido.id}
         renderItem={({ item }) => (
@@ -167,15 +170,15 @@ export default function PedidosEscolasDI({ navigation }) {
             onAbrir={() => navigation.navigate('DetalhePedidoEscolaDI', { pedidoId: item.id })}
           />
         )}
-        contentContainerStyle={styles.conteudoLista}
+        contentContainerStyle={visual(styles.conteudoLista)}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={
-          <View style={styles.vazio}>
-            <Ionicons name="search-outline" size={30} color="#8E9DB2" />
-            <Text style={styles.vazioTitulo}>Nenhum pedido encontrado</Text>
-            <Text style={styles.vazioTexto}>Tente outro nome ou altere o filtro selecionado.</Text>
+          <View style={visual(styles.vazio)}>
+            <Ionicons name="search-outline" size={30} color={corVisual("#8E9DB2")} />
+            <Text style={visual(styles.vazioTitulo)}>Nenhum pedido encontrado</Text>
+            <Text style={visual(styles.vazioTexto)}>Tente outro nome ou altere o filtro selecionado.</Text>
           </View>
         }
       />

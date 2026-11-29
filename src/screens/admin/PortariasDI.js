@@ -1,3 +1,4 @@
+import { useVisual } from '../../components/common/Preferencias';
 import React, { useCallback, useMemo, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
@@ -17,6 +18,7 @@ import { carregarPedidosPrefeitura, carregarPortarias } from '../../utils/portar
 import { filtrarPedidosPrefeituraDI, formatarDataPrefeituraDI, ordenarPedidosPrefeituraDI } from '../../utils/pedidosPrefeituraDI';
 
 export default function PortariasDI({ navigation }) {
+  const { visual, cor: corVisual } = useVisual();
   const [pesquisa, setPesquisa] = useState('');
   const [pedidos, setPedidos] = useState(pedidosPrefeituraInicial);
   const [portarias, setPortarias] = useState([]);
@@ -82,32 +84,32 @@ export default function PortariasDI({ navigation }) {
         accessibilityRole="button"
         accessibilityLabel={`Abrir solicitação ${item.id}`}
         onPress={() => abrirPedido(item)}
-        style={({ pressed }) => [
+        style={visual(({ pressed }) => [
           styles.card,
           pressed && styles.cardPressionado,
-        ]}
+        ])}
       >
-        <View style={styles.cardCabecalho}>
-          <View style={[styles.iconeCard, jaEmitida && styles.iconeCardEmitida]}>
+        <View style={visual(styles.cardCabecalho)}>
+          <View style={visual([styles.iconeCard, jaEmitida && styles.iconeCardEmitida])}>
             <Ionicons
               name={jaEmitida ? 'shield-checkmark' : 'document-text-outline'}
               size={23}
-              color={jaEmitida ? '#166534' : '#5877A5'}
+              color={corVisual(jaEmitida ? '#166534' : '#5877A5')}
             />
           </View>
 
-          <View style={styles.cardIdentificacao}>
-            <View style={styles.linhaCodigo}>
-              <Text style={styles.codigo}>{item.id}</Text>
+          <View style={visual(styles.cardIdentificacao)}>
+            <View style={visual(styles.linhaCodigo)}>
+              <Text style={visual(styles.codigo)}>{item.id}</Text>
               {jaEmitida && (
-                <View style={styles.miniBadge}>
-                  <Text style={styles.miniBadgeTexto}>
+                <View style={visual(styles.miniBadge)}>
+                  <Text style={visual(styles.miniBadgeTexto)}>
                     {portariaEmitida?.numero || 'Portaria Emitida'}
                   </Text>
                 </View>
               )}
             </View>
-            <Text style={styles.nomeEscola}>
+            <Text style={visual(styles.nomeEscola)}>
               {item.nomeEscolaProposta}
             </Text>
           </View>
@@ -115,36 +117,36 @@ export default function PortariasDI({ navigation }) {
           <Ionicons
             name="chevron-forward"
             size={19}
-            color="#9AA8B9"
+            color={corVisual("#9AA8B9")}
           />
         </View>
 
-        <Text style={styles.assunto}>{item.assunto}</Text>
+        <Text style={visual(styles.assunto)}>{item.assunto}</Text>
 
-        <View style={styles.localizacao}>
+        <View style={visual(styles.localizacao)}>
           <Ionicons
             name="location-outline"
             size={15}
-            color="#8797AA"
+            color={corVisual("#8797AA")}
           />
-          <Text style={styles.municipio}>
+          <Text style={visual(styles.municipio)}>
             {item.municipio}/{item.uf}
           </Text>
         </View>
 
-        <View style={styles.cardRodape}>
-          <View style={[styles.status, jaEmitida ? styles.statusAprovada : styles.statusPendente]}>
+        <View style={visual(styles.cardRodape)}>
+          <View style={visual([styles.status, jaEmitida ? styles.statusAprovada : styles.statusPendente])}>
             <Ionicons
               name={jaEmitida ? 'checkmark-circle-outline' : 'time-outline'}
               size={14}
-              color={jaEmitida ? '#166534' : '#9B7520'}
+              color={corVisual(jaEmitida ? '#166534' : '#9B7520')}
             />
-            <Text style={[styles.statusTexto, jaEmitida ? styles.statusTextoAprovada : styles.statusTextoPendente]}>
+            <Text style={visual([styles.statusTexto, jaEmitida ? styles.statusTextoAprovada : styles.statusTextoPendente])}>
               {jaEmitida ? `Portaria ${portariaEmitida?.numero || ''} salva` : 'Aguardando portaria'}
             </Text>
           </View>
 
-          <Text style={styles.data}>
+          <Text style={visual(styles.data)}>
             {formatarDataPrefeituraDI(item.dataSolicitacao)}
           </Text>
         </View>
@@ -154,23 +156,23 @@ export default function PortariasDI({ navigation }) {
 
   return (
     <SafeAreaView
-      style={styles.tela}
+      style={visual(styles.tela)}
       edges={['bottom']}
     >
-      <StatusBar style="dark" />
+      <StatusBar style={visual("dark")} />
 
 
-      <CampoPesquisa value={pesquisa} onChangeText={setPesquisa} placeholder="Pesquisar escola, município ou processo..." style={{ marginHorizontal: 20, marginTop: 14 }} />
+      <CampoPesquisa value={pesquisa} onChangeText={setPesquisa} placeholder="Pesquisar escola, município ou processo..." style={visual({ marginHorizontal: 20, marginTop: 14 })} />
 
-      <View style={styles.resumo}>
-        <Text style={styles.contagem}>
+      <View style={visual(styles.resumo)}>
+        <Text style={visual(styles.contagem)}>
           {pedidosFiltrados.length}{' '}
           {pedidosFiltrados.length === 1
             ? 'solicitação encontrada'
             : 'solicitações encontradas'}
         </Text>
 
-        <Text style={styles.ordenacao}>
+        <Text style={visual(styles.ordenacao)}>
           {portarias.length} {portarias.length === 1 ? 'portaria emitida' : 'portarias emitidas'}
         </Text>
       </View>
@@ -179,23 +181,23 @@ export default function PortariasDI({ navigation }) {
         data={pedidosFiltrados}
         keyExtractor={(item) => item.id}
         renderItem={renderizarPedido}
-        style={styles.lista}
-        contentContainerStyle={styles.conteudoLista}
+        style={visual(styles.lista)}
+        contentContainerStyle={visual(styles.conteudoLista)}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={
-          <View style={styles.vazio}>
+          <View style={visual(styles.vazio)}>
             <Ionicons
               name="search-outline"
               size={32}
-              color="#8E9DB2"
+              color={corVisual("#8E9DB2")}
             />
 
-            <Text style={styles.vazioTitulo}>
+            <Text style={visual(styles.vazioTitulo)}>
               Nenhum pedido encontrado
             </Text>
 
-            <Text style={styles.vazioDescricao}>
+            <Text style={visual(styles.vazioDescricao)}>
               Tente pesquisar outro nome ou município.
             </Text>
           </View>

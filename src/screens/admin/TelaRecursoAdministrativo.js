@@ -1,3 +1,4 @@
+import { useVisual } from '../../components/common/Preferencias';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import escolas from '../../data/escolas.json';
 
@@ -27,11 +28,12 @@ const recursos = {
 };
 
 export default function TelaRecursoAdministrativo({ route }) {
+  const { visual } = useVisual();
   if (route.name === 'DadosAcademicos') {
     return (
-      <View style={styles.container}>
-        <Text style={styles.titulo}>Dados acadêmicos</Text>
-        <Text style={styles.descricao}>
+      <View style={visual(styles.container)}>
+        <Text style={visual(styles.titulo)}>Dados acadêmicos</Text>
+        <Text style={visual(styles.descricao)}>
           A edição de dados acadêmicos estará disponível em breve.
         </Text>
       </View>
@@ -41,16 +43,16 @@ export default function TelaRecursoAdministrativo({ route }) {
   const recurso = recursos[route.name];
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.conteudo}>
-      <Text style={styles.titulo}>{recurso.titulo}</Text>
-      <Text style={styles.descricao}>{recurso.descricao}</Text>
+    <ScrollView style={visual(styles.container)} contentContainerStyle={visual(styles.conteudo)}>
+      <Text style={visual(styles.titulo)}>{recurso.titulo}</Text>
+      <Text style={visual(styles.descricao)}>{recurso.descricao}</Text>
       {recurso.itens.length === 0 ? (
-        <Text style={styles.vazio}>{recurso.vazio}</Text>
+        <Text style={visual(styles.vazio)}>{recurso.vazio}</Text>
       ) : (
         recurso.itens.map((item) => (
-          <View key={item.id} style={styles.card}>
-            <Text style={styles.tituloItem}>{item.titulo}</Text>
-            <Text style={styles.detalheItem}>{item.detalhe}</Text>
+          <View key={item.id} style={visual(styles.card)}>
+            <Text style={visual(styles.tituloItem)}>{item.titulo}</Text>
+            <Text style={visual(styles.detalheItem)}>{item.detalhe}</Text>
           </View>
         ))
       )}

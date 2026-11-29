@@ -1,3 +1,4 @@
+import { useVisual } from '../../components/common/Preferencias';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
@@ -34,6 +35,7 @@ function formatarDataBR(data) {
 }
 
 export default function DetalhePortariaDI({ navigation, route }) {
+  const { visual, cor: corVisual } = useVisual();
   const pedidoId = route.params?.pedidoId;
 
   const [pedidos, setPedidos] = useState(pedidosPrefeituraData);
@@ -235,10 +237,10 @@ export default function DetalhePortariaDI({ navigation, route }) {
 
   if (carregando) {
     return (
-      <SafeAreaView style={styles.tela}>
-        <View style={styles.naoEncontrado}>
-          <ActivityIndicator size="large" color="#2457C5" />
-          <Text style={styles.textoCarregando}>Carregando portaria...</Text>
+      <SafeAreaView style={visual(styles.tela)}>
+        <View style={visual(styles.naoEncontrado)}>
+          <ActivityIndicator size="large" color={corVisual("#2457C5")} />
+          <Text style={visual(styles.textoCarregando)}>Carregando portaria...</Text>
         </View>
       </SafeAreaView>
     );
@@ -246,12 +248,12 @@ export default function DetalhePortariaDI({ navigation, route }) {
 
   if (!pedido) {
     return (
-      <SafeAreaView style={styles.tela}>
-        <View style={styles.naoEncontrado}>
-          <Ionicons name="alert-circle-outline" size={36} color="#8A9EB8" />
-          <Text style={styles.titulo}>Pedido não encontrado</Text>
+      <SafeAreaView style={visual(styles.tela)}>
+        <View style={visual(styles.naoEncontrado)}>
+          <Ionicons name="alert-circle-outline" size={36} color={corVisual("#8A9EB8")} />
+          <Text style={visual(styles.titulo)}>Pedido não encontrado</Text>
           <Pressable onPress={() => navigation.goBack()}>
-            <Text style={styles.linkVoltar}>Voltar à lista</Text>
+            <Text style={visual(styles.linkVoltar)}>Voltar à lista</Text>
           </Pressable>
         </View>
       </SafeAreaView>
@@ -259,26 +261,26 @@ export default function DetalhePortariaDI({ navigation, route }) {
   }
 
   return (
-    <SafeAreaView style={styles.tela} edges={['bottom']}>
-      <StatusBar style="dark" />
+    <SafeAreaView style={visual(styles.tela)} edges={['bottom']}>
+      <StatusBar style={visual("dark")} />
 
       {/* Cabeçalho */}
 
       {/* Identificação da Escola */}
-      <View style={styles.areaEscola}>
-        <View style={styles.linhaInfoEscola}>
-          <Ionicons name="business-outline" size={18} color="#2457C5" />
-          <Text style={styles.nomeEscola}>{pedido.nomeEscolaProposta}</Text>
+      <View style={visual(styles.areaEscola)}>
+        <View style={visual(styles.linhaInfoEscola)}>
+          <Ionicons name="business-outline" size={18} color={corVisual("#2457C5")} />
+          <Text style={visual(styles.nomeEscola)}>{pedido.nomeEscolaProposta}</Text>
         </View>
 
-        <View style={styles.linhaBadges}>
-          <View style={styles.etiquetaMun}>
-            <Ionicons name="location-outline" size={13} color="#475569" />
-            <Text style={styles.etiquetaMunTexto}>{pedido.municipio}/{pedido.uf}</Text>
+        <View style={visual(styles.linhaBadges)}>
+          <View style={visual(styles.etiquetaMun)}>
+            <Ionicons name="location-outline" size={13} color={corVisual("#475569")} />
+            <Text style={visual(styles.etiquetaMunTexto)}>{pedido.municipio}/{pedido.uf}</Text>
           </View>
 
-          <View style={[styles.etiquetaStatus, portariaJaSalva ? styles.statusEmitida : styles.statusPendente]}>
-            <Text style={[styles.statusTexto, portariaJaSalva ? styles.textoEmitida : styles.textoPendente]}>
+          <View style={visual([styles.etiquetaStatus, portariaJaSalva ? styles.statusEmitida : styles.statusPendente])}>
+            <Text style={visual([styles.statusTexto, portariaJaSalva ? styles.textoEmitida : styles.textoPendente])}>
               {portariaJaSalva ? `Portaria ${portariaJaSalva.numero} Emitida` : 'Aguardando Emissão'}
             </Text>
           </View>
@@ -286,13 +288,13 @@ export default function DetalhePortariaDI({ navigation, route }) {
       </View>
 
       {/* Abas */}
-      <View style={styles.abas}>
+      <View style={visual(styles.abas)}>
         <Pressable
           accessibilityRole="tab"
           onPress={() => setAbaAtiva('pedido')}
-          style={[styles.aba, abaAtiva === 'pedido' && styles.abaAtiva]}
+          style={visual([styles.aba, abaAtiva === 'pedido' && styles.abaAtiva])}
         >
-          <Text style={[styles.textoAba, abaAtiva === 'pedido' && styles.textoAbaAtiva]}>
+          <Text style={visual([styles.textoAba, abaAtiva === 'pedido' && styles.textoAbaAtiva])}>
             1. Pedido Prefeitura
           </Text>
         </Pressable>
@@ -300,9 +302,9 @@ export default function DetalhePortariaDI({ navigation, route }) {
         <Pressable
           accessibilityRole="tab"
           onPress={() => setAbaAtiva('redacao')}
-          style={[styles.aba, abaAtiva === 'redacao' && styles.abaAtiva]}
+          style={visual([styles.aba, abaAtiva === 'redacao' && styles.abaAtiva])}
         >
-          <Text style={[styles.textoAba, abaAtiva === 'redacao' && styles.textoAbaAtiva]}>
+          <Text style={visual([styles.textoAba, abaAtiva === 'redacao' && styles.textoAbaAtiva])}>
             2. Redação Legal
           </Text>
         </Pressable>
@@ -310,57 +312,57 @@ export default function DetalhePortariaDI({ navigation, route }) {
         <Pressable
           accessibilityRole="tab"
           onPress={() => setAbaAtiva('documento')}
-          style={[styles.aba, abaAtiva === 'documento' && styles.abaAtiva]}
+          style={visual([styles.aba, abaAtiva === 'documento' && styles.abaAtiva])}
         >
-          <Text style={[styles.textoAba, abaAtiva === 'documento' && styles.textoAbaAtiva]}>
+          <Text style={visual([styles.textoAba, abaAtiva === 'documento' && styles.textoAbaAtiva])}>
             3. Documento Final
           </Text>
         </Pressable>
       </View>
 
       <ScrollView
-        style={styles.rolagem}
-        contentContainerStyle={styles.conteudo}
+        style={visual(styles.rolagem)}
+        contentContainerStyle={visual(styles.conteudo)}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
         {/* ABA 1: PEDIDO DA PREFEITURA */}
         {abaAtiva === 'pedido' && (
           <>
-            <Text style={styles.tituloSecao}>Informações da Solicitação Municipal</Text>
+            <Text style={visual(styles.tituloSecao)}>Informações da Solicitação Municipal</Text>
 
-            <View style={styles.cartao}>
-              <Text style={styles.rotulo}>Código do Pedido</Text>
-              <Text style={styles.valor}>{pedido.id}</Text>
+            <View style={visual(styles.cartao)}>
+              <Text style={visual(styles.rotulo)}>Código do Pedido</Text>
+              <Text style={visual(styles.valor)}>{pedido.id}</Text>
 
-              <View style={styles.separador} />
+              <View style={visual(styles.separador)} />
 
-              <Text style={styles.rotulo}>Município Solicitante</Text>
-              <Text style={styles.valor}>{pedido.municipio}/{pedido.uf}</Text>
+              <Text style={visual(styles.rotulo)}>Município Solicitante</Text>
+              <Text style={visual(styles.valor)}>{pedido.municipio}/{pedido.uf}</Text>
 
-              <View style={styles.separador} />
+              <View style={visual(styles.separador)} />
 
-              <Text style={styles.rotulo}>Assunto</Text>
-              <Text style={styles.valor}>{pedido.assunto}</Text>
+              <Text style={visual(styles.rotulo)}>Assunto</Text>
+              <Text style={visual(styles.valor)}>{pedido.assunto}</Text>
 
-              <View style={styles.separador} />
+              <View style={visual(styles.separador)} />
 
-              <Text style={styles.rotulo}>Data da Solicitação</Text>
-              <Text style={styles.valor}>{formatarDataBR(pedido.dataSolicitacao)}</Text>
+              <Text style={visual(styles.rotulo)}>Data da Solicitação</Text>
+              <Text style={visual(styles.valor)}>{formatarDataBR(pedido.dataSolicitacao)}</Text>
             </View>
 
-            <Text style={styles.tituloSecao}>Texto Encaminhado pela Prefeitura</Text>
-            <View style={styles.cartao}>
-              <Text style={styles.textoDocumento}>{pedido.textoPrefeitura}</Text>
+            <Text style={visual(styles.tituloSecao)}>Texto Encaminhado pela Prefeitura</Text>
+            <View style={visual(styles.cartao)}>
+              <Text style={visual(styles.textoDocumento)}>{pedido.textoPrefeitura}</Text>
             </View>
 
             <Pressable
               accessibilityRole="button"
-              style={styles.botaoPrincipal}
+              style={visual(styles.botaoPrincipal)}
               onPress={() => setAbaAtiva('redacao')}
             >
-              <Ionicons name="arrow-forward-outline" size={18} color="#FFFFFF" />
-              <Text style={styles.botaoPrincipalTexto}>Avançar para Redação Legal</Text>
+              <Ionicons name="arrow-forward-outline" size={18} color={corVisual("#FFFFFF")} />
+              <Text style={visual(styles.botaoPrincipalTexto)}>Avançar para Redação Legal</Text>
             </Pressable>
           </>
         )}
@@ -368,26 +370,26 @@ export default function DetalhePortariaDI({ navigation, route }) {
         {/* ABA 2: REDAÇÃO LEGAL POR PARTES SEPARADAS */}
         {abaAtiva === 'redacao' && (
           <>
-            <View style={styles.avisoAutomatica}>
-              <Ionicons name="sparkles" size={18} color="#2563EB" />
-              <View style={{ flex: 1 }}>
-                <Text style={styles.avisoAutoTitulo}>Dados Automáticos Gerados pelo Sistema</Text>
-                <Text style={styles.avisoAutoDescricao}>
+            <View style={visual(styles.avisoAutomatica)}>
+              <Ionicons name="sparkles" size={18} color={corVisual("#2563EB")} />
+              <View style={visual({ flex: 1 })}>
+                <Text style={visual(styles.avisoAutoTitulo)}>Dados Automáticos Gerados pelo Sistema</Text>
+                <Text style={visual(styles.avisoAutoDescricao)}>
                   O número da portaria e a data são preenchidos automaticamente com base no padrão legal vigente.
                 </Text>
               </View>
             </View>
 
             {/* SEÇÃO 1: NÚMERO E DATA (AUTOMÁTICOS) */}
-            <Text style={styles.tituloSecao}>1. Identificação do Ato (Automático)</Text>
-            <View style={styles.cartao}>
+            <Text style={visual(styles.tituloSecao)}>1. Identificação do Ato (Automático)</Text>
+            <View style={visual(styles.cartao)}>
               <CampoTexto rotulo="Número da portaria" value={numeroPortaria} editable={false} />
               <CampoTexto rotulo="Data de emissão" value={dataFormatada} editable={false} />
             </View>
 
             {/* SEÇÃO 2: EMENTA */}
-            <Text style={styles.tituloSecao}>2. Ementa (Objeto Resumido)</Text>
-            <View style={styles.cartao}>
+            <Text style={visual(styles.tituloSecao)}>2. Ementa (Objeto Resumido)</Text>
+            <View style={visual(styles.cartao)}>
               <CampoTexto
                 rotulo="Resumo formal da decisão administrativa que autoriza a criação da escola."
                 value={ementa}
@@ -398,8 +400,8 @@ export default function DetalhePortariaDI({ navigation, route }) {
             </View>
 
             {/* SEÇÃO 3: PREÂMBULO E CONSIDERANDOS */}
-            <Text style={styles.tituloSecao}>3. Preâmbulo e Motivação (Considerandos)</Text>
-            <View style={styles.cartao}>
+            <Text style={visual(styles.tituloSecao)}>3. Preâmbulo e Motivação (Considerandos)</Text>
+            <View style={visual(styles.cartao)}>
               <CampoTexto
                 rotulo="Identificação da autoridade competente e os fundamentos jurídicos e fáticos que motivam a expedição do ato."
                 value={preambulo}
@@ -410,8 +412,8 @@ export default function DetalhePortariaDI({ navigation, route }) {
             </View>
 
             {/* SEÇÃO 4: ARTIGOS NORMATIVOS */}
-            <Text style={styles.tituloSecao}>4. Disposições Normativas (Artigos)</Text>
-            <View style={styles.cartao}>
+            <Text style={visual(styles.tituloSecao)}>4. Disposições Normativas (Artigos)</Text>
+            <View style={visual(styles.cartao)}>
               <CampoTexto
                 rotulo="Artigo 1º · Objeto da Autorização"
                 value={artigo1}
@@ -420,7 +422,7 @@ export default function DetalhePortariaDI({ navigation, route }) {
                 placeholder="Art. 1º Autorizar a abertura..."
               />
 
-              <View style={styles.espacoSeparador} />
+              <View style={visual(styles.espacoSeparador)} />
 
               <CampoTexto
                 rotulo="Artigo 2º · Determinação ao G.U.E."
@@ -430,7 +432,7 @@ export default function DetalhePortariaDI({ navigation, route }) {
                 placeholder="Art. 2º Determinar ao G.U.E. o planejamento..."
               />
 
-              <View style={styles.espacoSeparador} />
+              <View style={visual(styles.espacoSeparador)} />
 
               <CampoTexto
                 rotulo="Artigo 3º · Exigências e Homologação Técnica"
@@ -440,7 +442,7 @@ export default function DetalhePortariaDI({ navigation, route }) {
                 placeholder="Art. 3º O projeto elaborado pelo G.U.E. deverá..."
               />
 
-              <View style={styles.espacoSeparador} />
+              <View style={visual(styles.espacoSeparador)} />
 
               <CampoTexto
                 rotulo="Artigo 4º · Cláusula de Vigência"
@@ -452,10 +454,10 @@ export default function DetalhePortariaDI({ navigation, route }) {
             </View>
 
             {/* SEÇÃO 5: LOCAL E AUTORIDADE SIGNATÁRIA */}
-            <Text style={styles.tituloSecao}>5. Localidade e Autoridade Signatária</Text>
-            <View style={styles.cartao}>
-              <View style={styles.gradeDupla}>
-                <View style={styles.colunaMeio}>
+            <Text style={visual(styles.tituloSecao)}>5. Localidade e Autoridade Signatária</Text>
+            <View style={visual(styles.cartao)}>
+              <View style={visual(styles.gradeDupla)}>
+                <View style={visual(styles.colunaMeio)}>
                   <CampoTexto
                     rotulo="Localidade"
                     value={localidade}
@@ -464,7 +466,7 @@ export default function DetalhePortariaDI({ navigation, route }) {
                   />
                 </View>
 
-                <View style={styles.colunaMeio}>
+                <View style={visual(styles.colunaMeio)}>
                   <CampoTexto
                     rotulo="Data por Extenso"
                     value={dataExtenso}
@@ -474,7 +476,7 @@ export default function DetalhePortariaDI({ navigation, route }) {
                 </View>
               </View>
 
-              <View style={styles.espacoSeparador} />
+              <View style={visual(styles.espacoSeparador)} />
 
               <CampoTexto
                 rotulo="Cargo / Órgão Signatário"
@@ -486,28 +488,28 @@ export default function DetalhePortariaDI({ navigation, route }) {
             </View>
 
             {/* BOTÕES DE AÇÃO */}
-            <View style={styles.linhaBotoes}>
+            <View style={visual(styles.linhaBotoes)}>
               <Pressable
                 accessibilityRole="button"
-                style={[styles.botaoSecundario, { flex: 1 }]}
+                style={visual([styles.botaoSecundario, { flex: 1 }])}
                 onPress={() => setAbaAtiva('documento')}
               >
-                <Ionicons name="document-text-outline" size={18} color="#2457C5" />
-                <Text style={styles.botaoSecundarioTexto}>Ver Texto Completo</Text>
+                <Ionicons name="document-text-outline" size={18} color={corVisual("#2457C5")} />
+                <Text style={visual(styles.botaoSecundarioTexto)}>Ver Texto Completo</Text>
               </Pressable>
 
               <Pressable
                 accessibilityRole="button"
-                style={[styles.botaoPrincipal, { flex: 1.2 }, salvando && { opacity: 0.7 }]}
+                style={visual([styles.botaoPrincipal, { flex: 1.2 }, salvando && { opacity: 0.7 }])}
                 onPress={salvarPortariaOficial}
                 disabled={salvando}
               >
                 {salvando ? (
-                  <ActivityIndicator size="small" color="#FFFFFF" />
+                  <ActivityIndicator size="small" color={corVisual("#FFFFFF")} />
                 ) : (
-                  <Ionicons name="cloud-upload-outline" size={18} color="#FFFFFF" />
+                  <Ionicons name="cloud-upload-outline" size={18} color={corVisual("#FFFFFF")} />
                 )}
-                <Text style={styles.botaoPrincipalTexto}>
+                <Text style={visual(styles.botaoPrincipalTexto)}>
                   {salvando ? 'Salvando...' : 'Emitir portaria'}
                 </Text>
               </Pressable>
@@ -518,43 +520,43 @@ export default function DetalhePortariaDI({ navigation, route }) {
         {/* ABA 3: DOCUMENTO LEGAL UNIFICADO COMPLETO */}
         {abaAtiva === 'documento' && (
           <>
-            <View style={styles.cabecalhoDocumento}>
-              <Text style={styles.tituloSecao}>Texto Legal Unificado da Portaria</Text>
-              <Text style={styles.descricaoSecao}>
+            <View style={visual(styles.cabecalhoDocumento)}>
+              <Text style={visual(styles.tituloSecao)}>Texto Legal Unificado da Portaria</Text>
+              <Text style={visual(styles.descricaoSecao)}>
                 Todos os campos separados foram consolidados neste documento oficial único, salvo no sistema.
               </Text>
             </View>
 
             {/* FOLHA OFICIAL SIMULADA */}
-            <View style={styles.folhaOficial}>
+            <View style={visual(styles.folhaOficial)}>
 
-              <Text style={styles.textoDocumentoFinalSelectable} selectable>
+              <Text style={visual(styles.textoDocumentoFinalSelectable)} selectable>
                 {textoDocumentoUnificado}
               </Text>
             </View>
 
-            <View style={styles.linhaBotoes}>
+            <View style={visual(styles.linhaBotoes)}>
               <Pressable
                 accessibilityRole="button"
-                style={[styles.botaoSecundario, { flex: 1 }]}
+                style={visual([styles.botaoSecundario, { flex: 1 }])}
                 onPress={() => setAbaAtiva('redacao')}
               >
-                <Ionicons name="create-outline" size={18} color="#2457C5" />
-                <Text style={styles.botaoSecundarioTexto}>Editar Partes</Text>
+                <Ionicons name="create-outline" size={18} color={corVisual("#2457C5")} />
+                <Text style={visual(styles.botaoSecundarioTexto)}>Editar Partes</Text>
               </Pressable>
 
               <Pressable
                 accessibilityRole="button"
-                style={[styles.botaoPrincipal, { flex: 1.2 }, salvando && { opacity: 0.7 }]}
+                style={visual([styles.botaoPrincipal, { flex: 1.2 }, salvando && { opacity: 0.7 }])}
                 onPress={salvarPortariaOficial}
                 disabled={salvando}
               >
                 {salvando ? (
-                  <ActivityIndicator size="small" color="#FFFFFF" />
+                  <ActivityIndicator size="small" color={corVisual("#FFFFFF")} />
                 ) : (
-                  <Ionicons name="save-outline" size={18} color="#FFFFFF" />
+                  <Ionicons name="save-outline" size={18} color={corVisual("#FFFFFF")} />
                 )}
-                <Text style={styles.botaoPrincipalTexto}>
+                <Text style={visual(styles.botaoPrincipalTexto)}>
                   {salvando ? 'Salvando...' : portariaJaSalva ? 'Atualizar portaria' : 'Salvar Portaria (JSON)'}
                 </Text>
               </Pressable>

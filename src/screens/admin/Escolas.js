@@ -1,3 +1,4 @@
+import { useVisual } from '../../components/common/Preferencias';
 import DetalhesRecolhiveis from '../../components/common/DetalhesRecolhiveis';
 import ModalFormulario from '../../components/common/ModalFormulario';
 import React, { useCallback, useEffect, useState } from 'react';
@@ -67,8 +68,9 @@ function separarItens(texto) {
 }
 
 function Caixinhas({ opcoes, selecionadas, onAlternar }) {
+  const { visual, cor: corVisual } = useVisual();
   return (
-    <View style={styles.grupoCaixinhas}>
+    <View style={visual(styles.grupoCaixinhas)}>
       {opcoes.map((opcao) => {
         const marcada = selecionadas.includes(opcao);
         return (
@@ -76,15 +78,15 @@ function Caixinhas({ opcoes, selecionadas, onAlternar }) {
             key={opcao}
             accessibilityRole="checkbox"
             accessibilityState={{ checked: marcada }}
-            style={[styles.caixinha, marcada && styles.caixinhaMarcada]}
+            style={visual([styles.caixinha, marcada && styles.caixinhaMarcada])}
             onPress={() => onAlternar(opcao)}
           >
             <Ionicons
               name={marcada ? 'checkbox' : 'square-outline'}
               size={18}
-              color={marcada ? '#2457C5' : '#94A3B8'}
+              color={corVisual(marcada ? '#2457C5' : '#94A3B8')}
             />
-            <Text style={[styles.textoCaixinha, marcada && styles.textoCaixinhaMarcada]}>
+            <Text style={visual([styles.textoCaixinha, marcada && styles.textoCaixinhaMarcada])}>
               {opcao}
             </Text>
           </Pressable>
@@ -95,6 +97,7 @@ function Caixinhas({ opcoes, selecionadas, onAlternar }) {
 }
 
 export default function EscolasScreen({ navigation }) {
+  const { visual, cor: corVisual } = useVisual();
   const { alunos: alunosData, professorTurmas: professorTurmasData } = useDadosAcademicos();
   const [escolas, setEscolas] = useState(escolasIniciais);
   const [turmasData, setTurmasData] = useState(turmasIniciais);
@@ -267,93 +270,93 @@ export default function EscolasScreen({ navigation }) {
     const turmasDaEscola = obterTurmasDaEscola(escolaSelecionada.id);
 
     return (
-      <ScrollView style={styles.container} contentContainerStyle={styles.conteudo}>
+      <ScrollView style={visual(styles.container)} contentContainerStyle={visual(styles.conteudo)}>
 
-        <Text style={styles.titulo}>{escolaSelecionada.nome?.trim()}</Text>
+        <Text style={visual(styles.titulo)}>{escolaSelecionada.nome?.trim()}</Text>
         <DetalhesRecolhiveis titulo="Dados cadastrais da escola">
 
         {/* Card com todos os dados da escola */}
-        <View style={styles.card}>
-          <Text style={styles.rotulo}>Código da Escola:</Text>
-          <Text style={styles.valor}>{escolaSelecionada.codigo || 'Não informado'}</Text>
+        <View style={visual(styles.card)}>
+          <Text style={visual(styles.rotulo)}>Código da Escola:</Text>
+          <Text style={visual(styles.valor)}>{escolaSelecionada.codigo || 'Não informado'}</Text>
 
           {escolaSelecionada.codigoInep ? (
             <>
-              <Text style={styles.rotulo}>Código INEP:</Text>
-              <Text style={styles.valor}>{escolaSelecionada.codigoInep}</Text>
+              <Text style={visual(styles.rotulo)}>Código INEP:</Text>
+              <Text style={visual(styles.valor)}>{escolaSelecionada.codigoInep}</Text>
             </>
           ) : null}
 
-          <Text style={styles.rotulo}>Endereço:</Text>
-          <Text style={styles.valor}>{escolaSelecionada.endereco || 'Não informado'}</Text>
+          <Text style={visual(styles.rotulo)}>Endereço:</Text>
+          <Text style={visual(styles.valor)}>{escolaSelecionada.endereco || 'Não informado'}</Text>
 
-          <Text style={styles.rotulo}>Município / UF:</Text>
-          <Text style={styles.valor}>
+          <Text style={visual(styles.rotulo)}>Município / UF:</Text>
+          <Text style={visual(styles.valor)}>
             {escolaSelecionada.cidade || escolaSelecionada.municipio || 'Aracaju'} -{' '}
             {escolaSelecionada.estado || escolaSelecionada.uf || 'SE'}
           </Text>
 
           {escolaSelecionada.bairro ? (
             <>
-              <Text style={styles.rotulo}>Bairro:</Text>
-              <Text style={styles.valor}>{escolaSelecionada.bairro}</Text>
+              <Text style={visual(styles.rotulo)}>Bairro:</Text>
+              <Text style={visual(styles.valor)}>{escolaSelecionada.bairro}</Text>
             </>
           ) : null}
 
           {escolaSelecionada.cep ? (
             <>
-              <Text style={styles.rotulo}>CEP:</Text>
-              <Text style={styles.valor}>{escolaSelecionada.cep}</Text>
+              <Text style={visual(styles.rotulo)}>CEP:</Text>
+              <Text style={visual(styles.valor)}>{escolaSelecionada.cep}</Text>
             </>
           ) : null}
 
           {escolaSelecionada.rede ? (
             <>
-              <Text style={styles.rotulo}>Rede:</Text>
-              <Text style={styles.valor}>{escolaSelecionada.rede}</Text>
+              <Text style={visual(styles.rotulo)}>Rede:</Text>
+              <Text style={visual(styles.valor)}>{escolaSelecionada.rede}</Text>
             </>
           ) : null}
 
           {escolaSelecionada.diretoriaRegional ? (
             <>
-              <Text style={styles.rotulo}>Diretoria Regional:</Text>
-              <Text style={styles.valor}>{escolaSelecionada.diretoriaRegional}</Text>
+              <Text style={visual(styles.rotulo)}>Diretoria Regional:</Text>
+              <Text style={visual(styles.valor)}>{escolaSelecionada.diretoriaRegional}</Text>
             </>
           ) : null}
         </View>
 
         </DetalhesRecolhiveis>
         {/* Informações Curriculares e Pedagógicas (Editáveis via solicitação ao DI) */}
-        <View style={styles.cardDestaque}>
-          <View style={styles.linhaTituloAcao}>
-            <Text style={styles.tituloCardDestaque}>Matriz Curricular & Séries</Text>
+        <View style={visual(styles.cardDestaque)}>
+          <View style={visual(styles.linhaTituloAcao)}>
+            <Text style={visual(styles.tituloCardDestaque)}>Matriz Curricular & Séries</Text>
             <Pressable
-              style={styles.btnEditarCurriculo}
+              style={visual(styles.btnEditarCurriculo)}
               onPress={() => abrirEdicaoEscola(escolaSelecionada)}
             >
-              <Ionicons name="create-outline" size={15} color="#fff" />
-              <Text style={styles.btnEditarTexto}>Solicitar Edição</Text>
+              <Ionicons name="create-outline" size={15} color={corVisual("#fff")} />
+              <Text style={visual(styles.btnEditarTexto)}>Solicitar Edição</Text>
             </Pressable>
           </View>
-          <Text style={styles.textoAjudaAcao}>
+          <Text style={visual(styles.textoAjudaAcao)}>
             (Alterações em séries, matérias e ementas geram solicitação para aprovação do D.I.)
           </Text>
 
-          <View style={styles.divisor} />
+          <View style={visual(styles.divisor)} />
 
-          <Text style={styles.rotulo}>Séries Atendidas:</Text>
-          <Text style={styles.valor}>
+          <Text style={visual(styles.rotulo)}>Séries Atendidas:</Text>
+          <Text style={visual(styles.valor)}>
             {escolaSelecionada.seriesOfertadas || 'Ensino Fundamental II (6º ao 9º) e Ensino Médio'}
           </Text>
 
-          <Text style={styles.rotulo}>Matérias Ofertadas:</Text>
-          <Text style={styles.valor}>
+          <Text style={visual(styles.rotulo)}>Matérias Ofertadas:</Text>
+          <Text style={visual(styles.valor)}>
             {escolaSelecionada.materiasOfertadas ||
               disciplinasData.map((d) => d.nome).join(' · ')}
           </Text>
 
-          <Text style={styles.rotulo}>Ementas Vigentes:</Text>
-          <Text style={styles.valor}>
+          <Text style={visual(styles.rotulo)}>Ementas Vigentes:</Text>
+          <Text style={visual(styles.valor)}>
             {escolaSelecionada.ementas ||
               escolaSelecionada.ementasCadastradas ||
               'Matemática, História, Geografia (Conforme BNCC e D.I.)'}
@@ -361,16 +364,16 @@ export default function EscolasScreen({ navigation }) {
         </View>
 
         {/* Seção de Turmas e Alunos */}
-        <View style={styles.cabecalhoTurmas}>
-          <Text style={styles.subtituloSecao}>Turmas da Escola ({turmasDaEscola.length})</Text>
-          <Pressable style={styles.btnNovaTurma} onPress={() => abrirModalTurma(null)}>
-            <Text style={styles.btnNovaTurmaTexto}>+ Criar Turma</Text>
+        <View style={visual(styles.cabecalhoTurmas)}>
+          <Text style={visual(styles.subtituloSecao)}>Turmas da Escola ({turmasDaEscola.length})</Text>
+          <Pressable style={visual(styles.btnNovaTurma)} onPress={() => abrirModalTurma(null)}>
+            <Text style={visual(styles.btnNovaTurmaTexto)}>+ Criar Turma</Text>
           </Pressable>
         </View>
 
         {turmasDaEscola.length === 0 ? (
-          <View style={styles.cardVazio}>
-            <Text style={styles.textoVazio}>Nenhuma turma cadastrada nesta escola.</Text>
+          <View style={visual(styles.cardVazio)}>
+            <Text style={visual(styles.textoVazio)}>Nenhuma turma cadastrada nesta escola.</Text>
           </View>
         ) : (
           turmasDaEscola.map((turma) => {
@@ -378,52 +381,52 @@ export default function EscolasScreen({ navigation }) {
             const vinculos = obterProfessoresEMaterias(turma.id);
 
             return (
-              <View key={turma.id} style={styles.cardTurma}>
-                <View style={styles.cabecalhoCardTurma}>
+              <View key={turma.id} style={visual(styles.cardTurma)}>
+                <View style={visual(styles.cabecalhoCardTurma)}>
                   <View>
-                    <Text style={styles.nomeTurma}>{turma.turma || turma.nome}</Text>
-                    <Text style={styles.infoTurma}>
+                    <Text style={visual(styles.nomeTurma)}>{turma.turma || turma.nome}</Text>
+                    <Text style={visual(styles.infoTurma)}>
                       Sala: {turma.sala || 'N/A'} · Total de alunos: {turma.alunos || alunos.length}
                     </Text>
                   </View>
                   <Pressable
-                    style={styles.btnEditarTurma}
+                    style={visual(styles.btnEditarTurma)}
                     onPress={() => abrirModalTurma(turma)}
                   >
-                    <Text style={styles.btnEditarTurmaTexto}>Editar</Text>
+                    <Text style={visual(styles.btnEditarTurmaTexto)}>Editar</Text>
                   </Pressable>
                 </View>
 
                 {/* Vínculo de Professores e Disciplinas */}
                 <DetalhesRecolhiveis titulo={`Professores e disciplinas (${vinculos.length})`}>
-                <View style={styles.areaProfessores}>
-                  <Text style={styles.rotuloPequeno}>Professores / Disciplinas:</Text>
+                <View style={visual(styles.areaProfessores)}>
+                  <Text style={visual(styles.rotuloPequeno)}>Professores / Disciplinas:</Text>
                   {vinculos.length > 0 ? (
                     vinculos.map((v, i) => (
-                      <Text key={i} style={styles.itemProfessor}>
+                      <Text key={i} style={visual(styles.itemProfessor)}>
                         • {v.disciplina}: {v.professor} ({v.aulasSemanais} aulas/sem)
                       </Text>
                     ))
                   ) : (
-                    <Text style={styles.itemProfessorMudo}>Sem professores vinculados</Text>
+                    <Text style={visual(styles.itemProfessorMudo)}>Sem professores vinculados</Text>
                   )}
                 </View>
 
                 </DetalhesRecolhiveis>
                 {/* Lista de Alunos da Turma */}
                 <DetalhesRecolhiveis titulo={`Alunos matriculados (${alunos.length})`}>
-                <View style={styles.areaAlunos}>
-                  <Text style={styles.rotuloPequeno}>
+                <View style={visual(styles.areaAlunos)}>
+                  <Text style={visual(styles.rotuloPequeno)}>
                     Alunos Matriculados ({alunos.length > 0 ? alunos.length : 'Amostra'}):
                   </Text>
                   {alunos.length > 0 ? (
                     alunos.map((aluno) => (
-                      <Text key={aluno.id} style={styles.itemAluno}>
+                      <Text key={aluno.id} style={visual(styles.itemAluno)}>
                         {aluno.nome} (Cód: {aluno.codigo})
                       </Text>
                     ))
                   ) : (
-                    <Text style={styles.itemAlunoMudo}>
+                    <Text style={visual(styles.itemAlunoMudo)}>
                       Matrículas ativas no sistema G.U.E ({turma.alunos || 0} alunos registrados).
                     </Text>
                   )}
@@ -436,18 +439,18 @@ export default function EscolasScreen({ navigation }) {
 
         {/* MODAL DE EDIÇÃO DE SÉRIES, MATÉRIAS E EMENTAS */}
         <ModalFormulario visible={modalEditarEscola} titulo={'Alteração curricular'} onFechar={() => setModalEditarEscola(false)}>
-              <Text style={styles.subModal}>
+              <Text style={visual(styles.subModal)}>
                 As alterações passarão por análise e aprovação do D.I.
               </Text>
 
-              <Text style={styles.labelInput}>Séries ofertadas (*):</Text>
+              <Text style={visual(styles.labelInput)}>Séries ofertadas (*):</Text>
               <Caixinhas
                 opcoes={[...new Set([...SERIES_OPCOES, ...editSeries])]}
                 selecionadas={editSeries}
                 onAlternar={(item) => alternarItem(editSeries, setEditSeries, item)}
               />
 
-              <Text style={styles.labelInput}>Matérias / Disciplinas ofertadas (*):</Text>
+              <Text style={visual(styles.labelInput)}>Matérias / Disciplinas ofertadas (*):</Text>
               <Caixinhas
                 opcoes={opcoesMaterias}
                 selecionadas={editMaterias}
@@ -471,18 +474,18 @@ export default function EscolasScreen({ navigation }) {
                 multiline
               />
 
-              <View style={styles.botoesModal}>
+              <View style={visual(styles.botoesModal)}>
                 <Pressable
-                  style={styles.btnCancelarModal}
+                  style={visual(styles.btnCancelarModal)}
                   onPress={() => setModalEditarEscola(false)}
                 >
-                  <Text style={styles.textoBtnCancelar}>Cancelar</Text>
+                  <Text style={visual(styles.textoBtnCancelar)}>Cancelar</Text>
                 </Pressable>
                 <Pressable
-                  style={styles.btnSalvarModal}
+                  style={visual(styles.btnSalvarModal)}
                   onPress={enviarSolicitacaoEscola}
                 >
-                  <Text style={styles.textoBtnSalvar}>Enviar ao D.I.</Text>
+                  <Text style={visual(styles.textoBtnSalvar)}>Enviar ao D.I.</Text>
                 </Pressable>
               </View>
       </ModalFormulario>
@@ -494,10 +497,10 @@ export default function EscolasScreen({ navigation }) {
 
   // TELA INICIAL: LISTA DE ESCOLAS EXISTENTES
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.conteudo}>
-      <CampoPesquisa value={busca} onChangeText={setBusca} placeholder="Pesquisar por nome, cidade ou código..." style={{ marginBottom: 14 }} />
+    <ScrollView style={visual(styles.container)} contentContainerStyle={visual(styles.conteudo)}>
+      <CampoPesquisa value={busca} onChangeText={setBusca} placeholder="Pesquisar por nome, cidade ou código..." style={visual({ marginBottom: 14 })} />
 
-      <Text style={styles.contagem}>
+      <Text style={visual(styles.contagem)}>
         {escolasFiltradas.length} escola(s) encontrada(s)
       </Text>
 
@@ -507,34 +510,34 @@ export default function EscolasScreen({ navigation }) {
         return (
           <Pressable
             key={escola.id}
-            style={styles.cardEscolaItem}
+            style={visual(styles.cardEscolaItem)}
             onPress={() => setEscolaSelecionada(escola)}
           >
-            <View style={styles.linhaTopoCard}>
-              <Text style={styles.nomeEscolaItem}>{escola.nome?.trim()}</Text>
-              <Text style={styles.badgeTurmas}>{turmas.length} turmas</Text>
+            <View style={visual(styles.linhaTopoCard)}>
+              <Text style={visual(styles.nomeEscolaItem)}>{escola.nome?.trim()}</Text>
+              <Text style={visual(styles.badgeTurmas)}>{turmas.length} turmas</Text>
             </View>
 
-            <View style={styles.linhaInfo}>
-              <Ionicons name="location-outline" size={14} color="#64748B" />
-              <Text style={styles.infoItem}>
+            <View style={visual(styles.linhaInfo)}>
+              <Ionicons name="location-outline" size={14} color={corVisual("#64748B")} />
+              <Text style={visual(styles.infoItem)}>
                 {escola.cidade || escola.municipio || 'Aracaju'} - {escola.estado || escola.uf || 'SE'}
                 {escola.bairro ? ` · ${escola.bairro}` : ''}
               </Text>
             </View>
 
-            <View style={styles.linhaInfo}>
-              <Ionicons name="pricetag-outline" size={14} color="#64748B" />
-              <Text style={styles.infoItem}>
+            <View style={visual(styles.linhaInfo)}>
+              <Ionicons name="pricetag-outline" size={14} color={corVisual("#64748B")} />
+              <Text style={visual(styles.infoItem)}>
                 Código: {escola.codigo || escola.codigoInep || escola.id}
               </Text>
             </View>
 
-            <View style={styles.divisorCard} />
+            <View style={visual(styles.divisorCard)} />
 
-            <View style={styles.linhaRodapeCard}>
-              <Text style={styles.textoAcessar}>Acessar detalhes completos</Text>
-              <Ionicons name="chevron-forward" size={18} color="#2457C5" />
+            <View style={visual(styles.linhaRodapeCard)}>
+              <Text style={visual(styles.textoAcessar)}>Acessar detalhes completos</Text>
+              <Ionicons name="chevron-forward" size={18} color={corVisual("#2457C5")} />
             </View>
           </Pressable>
         );

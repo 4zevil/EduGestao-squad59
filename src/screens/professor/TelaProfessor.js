@@ -1,3 +1,4 @@
+import { useVisual } from '../../components/common/Preferencias';
 // Importa os recursos necessários do React e React Native.
 import React, { useState, useEffect } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -128,6 +129,7 @@ export default function TelaProfessor({
   nome,
   codigoProfessor,
 }) {
+  const { visual, cor: corVisual } = useVisual();
   const navigation = useNavigation();
 
   const [listaAulas, setListaAulas] = useState(aulas);
@@ -202,24 +204,13 @@ export default function TelaProfessor({
     },
     { titulo: 'Diário', icone: 'create-outline', contador: quantidadeDiariosPendentes, onPress: () => navigation.navigate('Diario') },
     { titulo: 'Solicitações', icone: 'swap-horizontal-outline', onPress: () => navigation.navigate('Solicitacoes') },
-    { titulo: 'Avisos', icone: 'notifications-outline', onPress: () => navigation.navigate('Avisos') },
   ];
 
   return (
-    <ScrollView style={styles.tela} contentContainerStyle={styles.conteudo}>
+    <ScrollView style={visual(styles.tela)} contentContainerStyle={visual(styles.conteudo)}>
       <Saudacao
         nome={nome}
         perfil="Professor"
-        direita={
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Abrir avisos"
-            style={styles.botaoAvisos}
-            onPress={() => navigation.navigate('Avisos')}
-          >
-            <Ionicons name="notifications-outline" size={24} color={CORES.primaria} />
-          </Pressable>
-        }
       />
 
       <CartaoDestaque
@@ -232,13 +223,13 @@ export default function TelaProfessor({
       >
         {dadosProximaAula ? (
           <>
-            <Text style={styles.detalheAula}>
+            <Text style={visual(styles.detalheAula)}>
               {formatarDataCurta(dadosProximaAula.data)} às {dadosProximaAula.horario} · Sala {dadosProximaAula.sala}
             </Text>
-            <View style={styles.botoesAula}>
+            <View style={visual(styles.botoesAula)}>
               <Pressable
                 accessibilityRole="button"
-                style={({ pressed }) => [styles.botaoAula, pressed && styles.pressionado]}
+                style={visual(({ pressed }) => [styles.botaoAula, pressed && styles.pressionado])}
                 onPress={() =>
                   navigation.navigate('TurmaEspecifica', {
                     turmaId: dadosProximaAula.turmaId,
@@ -246,42 +237,42 @@ export default function TelaProfessor({
                   })
                 }
               >
-                <Ionicons name="people-outline" size={18} color={CORES.primaria} />
-                <Text style={styles.textoBotaoAula}>Abrir turma</Text>
+                <Ionicons name="people-outline" size={18} color={corVisual(CORES.primaria)} />
+                <Text style={visual(styles.textoBotaoAula)}>Abrir turma</Text>
               </Pressable>
               <Pressable
                 accessibilityRole="button"
-                style={({ pressed }) => [styles.botaoAula, pressed && styles.pressionado]}
+                style={visual(({ pressed }) => [styles.botaoAula, pressed && styles.pressionado])}
                 onPress={() => navigation.navigate('NovoDiario')}
               >
-                <Ionicons name="create-outline" size={18} color={CORES.primaria} />
-                <Text style={styles.textoBotaoAula}>Criar diário</Text>
+                <Ionicons name="create-outline" size={18} color={corVisual(CORES.primaria)} />
+                <Text style={visual(styles.textoBotaoAula)}>Criar diário</Text>
               </Pressable>
             </View>
           </>
         ) : null}
       </CartaoDestaque>
 
-      <View style={styles.resumos}>
+      <View style={visual(styles.resumos)}>
         <Pressable
           accessibilityRole="button"
-          style={({ pressed }) => [styles.resumo, pressed && styles.pressionado]}
+          style={visual(({ pressed }) => [styles.resumo, pressed && styles.pressionado])}
           onPress={() => navigation.navigate('Calendario')}
         >
-          <Text style={styles.numeroResumo}>{quantidadeAulasHoje}</Text>
-          <Text style={styles.textoResumo}>
+          <Text style={visual(styles.numeroResumo)}>{quantidadeAulasHoje}</Text>
+          <Text style={visual(styles.textoResumo)}>
             {quantidadeAulasHoje === 1 ? 'aula hoje' : 'aulas hoje'}
           </Text>
         </Pressable>
         <Pressable
           accessibilityRole="button"
-          style={({ pressed }) => [styles.resumo, pressed && styles.pressionado]}
+          style={visual(({ pressed }) => [styles.resumo, pressed && styles.pressionado])}
           onPress={() => navigation.navigate('Diario')}
         >
-          <Text style={[styles.numeroResumo, quantidadeDiariosPendentes > 0 && styles.numeroAlerta]}>
+          <Text style={visual([styles.numeroResumo, quantidadeDiariosPendentes > 0 && styles.numeroAlerta])}>
             {quantidadeDiariosPendentes}
           </Text>
-          <Text style={styles.textoResumo}>
+          <Text style={visual(styles.textoResumo)}>
             {quantidadeDiariosPendentes === 1 ? 'diário pendente' : 'diários pendentes'}
           </Text>
         </Pressable>
@@ -292,7 +283,7 @@ export default function TelaProfessor({
 
       <TituloSecao>Hoje</TituloSecao>
       {aulasDeHoje.length === 0 ? (
-        <Text style={styles.vazio}>Você não tem aulas agendadas para hoje.</Text>
+        <Text style={visual(styles.vazio)}>Você não tem aulas agendadas para hoje.</Text>
       ) : (
         aulasDeHoje.map((aula) => {
           const dadosAula = obterDadosAula(aula);

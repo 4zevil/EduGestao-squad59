@@ -1,3 +1,4 @@
+import { useVisual } from '../../components/common/Preferencias';
 import React, { useMemo, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import {
@@ -37,6 +38,7 @@ function getEstiloStatus(statusCode) {
 }
 
 export default function EscolasEmAnaliseDI({ navigation }) {
+  const { visual, cor: corVisual } = useVisual();
   const [pesquisa, setPesquisa] = useState('');
   const [filtroStatus, setFiltroStatus] = useState('todos');
   const [escolaSelecionada, setEscolaSelecionada] = useState(null);
@@ -59,74 +61,74 @@ export default function EscolasEmAnaliseDI({ navigation }) {
     const estilo = getEstiloStatus(item.statusCode);
 
     return (
-      <View style={styles.card}>
-        <View style={styles.cardCabecalho}>
-          <Text style={styles.codigoTag}>{item.id}</Text>
+      <View style={visual(styles.card)}>
+        <View style={visual(styles.cardCabecalho)}>
+          <Text style={visual(styles.codigoTag)}>{item.id}</Text>
           <View
-            style={[
+            style={visual([
               styles.badgeStatus,
               { backgroundColor: estilo.fundo, borderColor: estilo.borda },
-            ]}
+            ])}
           >
-            <View style={[styles.pontoStatus, { backgroundColor: estilo.texto }]} />
-            <Text style={[styles.textoStatus, { color: estilo.texto }]}>
+            <View style={visual([styles.pontoStatus, { backgroundColor: estilo.texto }])} />
+            <Text style={visual([styles.textoStatus, { color: estilo.texto }])}>
               {item.status}
             </Text>
           </View>
         </View>
 
-        <Text style={styles.nomeEscola}>{item.nome}</Text>
-        <Text style={styles.tipoEscola}>{item.tipo}</Text>
+        <Text style={visual(styles.nomeEscola)}>{item.nome}</Text>
+        <Text style={visual(styles.tipoEscola)}>{item.tipo}</Text>
 
-        <View style={styles.dadosBloco}>
-          <View style={styles.dadoLinha}>
-            <Ionicons name="location-outline" size={16} color="#64748B" style={styles.dadoIcone} />
-            <Text style={styles.dadoTexto}>
+        <View style={visual(styles.dadosBloco)}>
+          <View style={visual(styles.dadoLinha)}>
+            <Ionicons name="location-outline" size={16} color={corVisual("#64748B")} style={visual(styles.dadoIcone)} />
+            <Text style={visual(styles.dadoTexto)}>
               {item.municipio} - {item.uf} ({item.bairro})
             </Text>
           </View>
 
-          <View style={styles.dadoLinha}>
-            <Ionicons name="person-outline" size={16} color="#64748B" style={styles.dadoIcone} />
-            <Text style={styles.dadoTexto}>
-              <Text style={styles.dadoLabel}>Criado por: </Text>
+          <View style={visual(styles.dadoLinha)}>
+            <Ionicons name="person-outline" size={16} color={corVisual("#64748B")} style={visual(styles.dadoIcone)} />
+            <Text style={visual(styles.dadoTexto)}>
+              <Text style={visual(styles.dadoLabel)}>Criado por: </Text>
               {item.criadoPorGue} ({item.codigoGue})
             </Text>
           </View>
 
-          <View style={styles.dadoLinha}>
-            <Ionicons name="school-outline" size={16} color="#64748B" style={styles.dadoIcone} />
-            <Text style={styles.dadoTexto}>
-              Capacidade: <Text style={styles.dadoDestaque}>{item.capacidadeAlunos} alunos</Text> ({item.salasAula} salas)
+          <View style={visual(styles.dadoLinha)}>
+            <Ionicons name="school-outline" size={16} color={corVisual("#64748B")} style={visual(styles.dadoIcone)} />
+            <Text style={visual(styles.dadoTexto)}>
+              Capacidade: <Text style={visual(styles.dadoDestaque)}>{item.capacidadeAlunos} alunos</Text> ({item.salasAula} salas)
             </Text>
           </View>
         </View>
 
-        <View style={styles.progressoBloco}>
-          <View style={styles.progressoCabecalho}>
-            <Text style={styles.progressoTitulo}>Progresso da Análise D.I.</Text>
-            <Text style={styles.progressoPorcentagem}>{item.progresso}%</Text>
+        <View style={visual(styles.progressoBloco)}>
+          <View style={visual(styles.progressoCabecalho)}>
+            <Text style={visual(styles.progressoTitulo)}>Progresso da Análise D.I.</Text>
+            <Text style={visual(styles.progressoPorcentagem)}>{item.progresso}%</Text>
           </View>
-          <View style={styles.progressoTrilha}>
-            <View style={[styles.progressoBarra, { width: `${item.progresso}%` }]} />
+          <View style={visual(styles.progressoTrilha)}>
+            <View style={visual([styles.progressoBarra, { width: `${item.progresso}%` }])} />
           </View>
         </View>
 
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`Ver detalhes do projeto de ${item.nome}`}
-          style={({ pressed }) => [styles.botaoDetalhes, pressed && styles.botaoDetalhesPressionado]}
+          style={visual(({ pressed }) => [styles.botaoDetalhes, pressed && styles.botaoDetalhesPressionado])}
           onPress={() => setEscolaSelecionada(item)}
         >
-          <Text style={styles.textoBotaoDetalhes}>Ver Detalhes do Projeto</Text>
+          <Text style={visual(styles.textoBotaoDetalhes)}>Ver Detalhes do Projeto</Text>
         </Pressable>
       </View>
     );
   }
 
   return (
-    <SafeAreaView style={styles.tela} edges={['bottom']}>
-      <StatusBar style="dark" />
+    <SafeAreaView style={visual(styles.tela)} edges={['bottom']}>
+      <StatusBar style={visual("dark")} />
 
       {/* Cabeçalho */}
 
@@ -135,40 +137,40 @@ export default function EscolasEmAnaliseDI({ navigation }) {
         data={escolasFiltradas}
         keyExtractor={(item) => item.id}
         renderItem={renderCard}
-        contentContainerStyle={styles.listaConteudo}
+        contentContainerStyle={visual(styles.listaConteudo)}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={
           <>
             {/* Ribbon de Estatísticas */}
-            <View style={styles.metricasContainer}>
-              <View style={styles.cardMetrica}>
-                <Text style={[styles.valorMetrica, { color: '#0284C7' }]}>{estatisticas.total}</Text>
-                <Text style={styles.rotuloMetrica}>Total GUE</Text>
+            <View style={visual(styles.metricasContainer)}>
+              <View style={visual(styles.cardMetrica)}>
+                <Text style={visual([styles.valorMetrica, { color: '#0284C7' }])}>{estatisticas.total}</Text>
+                <Text style={visual(styles.rotuloMetrica)}>Total GUE</Text>
               </View>
-              <View style={styles.cardMetrica}>
-                <Text style={[styles.valorMetrica, { color: '#D97706' }]}>{estatisticas.emAnalise}</Text>
-                <Text style={styles.rotuloMetrica}>Em Análise</Text>
+              <View style={visual(styles.cardMetrica)}>
+                <Text style={visual([styles.valorMetrica, { color: '#D97706' }])}>{estatisticas.emAnalise}</Text>
+                <Text style={visual(styles.rotuloMetrica)}>Em Análise</Text>
               </View>
-              <View style={styles.cardMetrica}>
-                <Text style={[styles.valorMetrica, { color: '#B45309' }]}>{estatisticas.aguardandoDocs}</Text>
-                <Text style={styles.rotuloMetrica}>Aguard. Docs</Text>
+              <View style={visual(styles.cardMetrica)}>
+                <Text style={visual([styles.valorMetrica, { color: '#B45309' }])}>{estatisticas.aguardandoDocs}</Text>
+                <Text style={visual(styles.rotuloMetrica)}>Aguard. Docs</Text>
               </View>
-              <View style={styles.cardMetrica}>
-                <Text style={[styles.valorMetrica, { color: '#16A34A' }]}>{estatisticas.prontos}</Text>
-                <Text style={styles.rotuloMetrica}>Vistoria/Homol.</Text>
+              <View style={visual(styles.cardMetrica)}>
+                <Text style={visual([styles.valorMetrica, { color: '#16A34A' }])}>{estatisticas.prontos}</Text>
+                <Text style={visual(styles.rotuloMetrica)}>Vistoria/Homol.</Text>
               </View>
             </View>
 
             {/* Barra de Pesquisa */}
-            <CampoPesquisa value={pesquisa} onChangeText={setPesquisa} placeholder="Pesquisar por escola, código, município ou gestor GUE..." style={{ marginBottom: 12 }} />
+            <CampoPesquisa value={pesquisa} onChangeText={setPesquisa} placeholder="Pesquisar por escola, código, município ou gestor GUE..." style={visual({ marginBottom: 12 })} />
 
             {/* Chips de Filtros de Status */}
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
-              style={styles.scrollFiltros}
-              contentContainerStyle={styles.containerFiltros}
+              style={visual(styles.scrollFiltros)}
+              contentContainerStyle={visual(styles.containerFiltros)}
             >
               {STATUS_ANALISE_OPCOES.map((opcao) => {
                 const ativo = filtroStatus === opcao.id;
@@ -177,17 +179,17 @@ export default function EscolasEmAnaliseDI({ navigation }) {
                     key={opcao.id}
                     accessibilityRole="button"
                     accessibilityState={{ selected: ativo }}
-                    style={[
+                    style={visual([
                       styles.chip,
                       { backgroundColor: ativo ? opcao.cor : '#F1F5F9' },
-                    ]}
+                    ])}
                     onPress={() => setFiltroStatus(opcao.id)}
                   >
                     <Text
-                      style={[
+                      style={visual([
                         styles.textoChip,
                         { color: ativo ? '#FFFFFF' : '#475569' },
-                      ]}
+                      ])}
                     >
                       {opcao.rotulo}
                     </Text>
@@ -197,8 +199,8 @@ export default function EscolasEmAnaliseDI({ navigation }) {
             </ScrollView>
 
             {/* Resumo e Limpeza de Filtros */}
-            <View style={styles.linhaResumo}>
-              <Text style={styles.textoResumo}>
+            <View style={visual(styles.linhaResumo)}>
+              <Text style={visual(styles.textoResumo)}>
                 {escolasFiltradas.length}{' '}
                 {escolasFiltradas.length === 1 ? 'escola encontrada' : 'escolas encontradas'}
               </Text>
@@ -211,17 +213,17 @@ export default function EscolasEmAnaliseDI({ navigation }) {
                     setFiltroStatus('todos');
                   }}
                 >
-                  <Text style={styles.textoLimparFiltros}>Limpar filtros</Text>
+                  <Text style={visual(styles.textoLimparFiltros)}>Limpar filtros</Text>
                 </Pressable>
               )}
             </View>
           </>
         }
         ListEmptyComponent={
-          <View style={styles.vazioContainer}>
-            <Ionicons name="search-outline" size={36} color="#94A3B8" style={styles.vazioIcone} />
-            <Text style={styles.vazioTitulo}>Nenhuma escola encontrada</Text>
-            <Text style={styles.vazioTexto}>
+          <View style={visual(styles.vazioContainer)}>
+            <Ionicons name="search-outline" size={36} color={corVisual("#94A3B8")} style={visual(styles.vazioIcone)} />
+            <Text style={visual(styles.vazioTitulo)}>Nenhuma escola encontrada</Text>
+            <Text style={visual(styles.vazioTexto)}>
               Não foram encontrados projetos de escolas com os critérios de busca selecionados.
             </Text>
           </View>
@@ -235,97 +237,97 @@ export default function EscolasEmAnaliseDI({ navigation }) {
         transparent={true}
         onRequestClose={() => setEscolaSelecionada(null)}
       >
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalContainer}>
+        <View style={visual(styles.modalOverlay)}>
+          <View style={visual(styles.modalContainer)}>
             {escolaSelecionada && (
               <>
-                <View style={styles.modalCabecalho}>
-                  <View style={{ flex: 1, paddingRight: 10 }}>
-                    <Text style={styles.codigoTag}>{escolaSelecionada.id}</Text>
-                    <Text style={styles.modalTitulo}>{escolaSelecionada.nome}</Text>
-                    <Text style={styles.modalSubtitulo}>{escolaSelecionada.tipo}</Text>
+                <View style={visual(styles.modalCabecalho)}>
+                  <View style={visual({ flex: 1, paddingRight: 10 })}>
+                    <Text style={visual(styles.codigoTag)}>{escolaSelecionada.id}</Text>
+                    <Text style={visual(styles.modalTitulo)}>{escolaSelecionada.nome}</Text>
+                    <Text style={visual(styles.modalSubtitulo)}>{escolaSelecionada.tipo}</Text>
                   </View>
                   <Pressable
                     accessibilityRole="button"
                     accessibilityLabel="Fechar modal"
                     onPress={() => setEscolaSelecionada(null)}
-                    style={styles.modalBotaoFechar}
+                    style={visual(styles.modalBotaoFechar)}
                   >
-                    <Ionicons name="close" size={20} color="#334155" />
+                    <Ionicons name="close" size={20} color={corVisual("#334155")} />
                   </Pressable>
                 </View>
 
-                <ScrollView style={styles.modalConteudo} showsVerticalScrollIndicator={false}>
-                  <View style={styles.modalGrid}>
-                    <View style={styles.modalItem}>
-                      <Text style={styles.modalItemLabel}>Município / UF</Text>
-                      <Text style={styles.modalItemValor}>
+                <ScrollView style={visual(styles.modalConteudo)} showsVerticalScrollIndicator={false}>
+                  <View style={visual(styles.modalGrid)}>
+                    <View style={visual(styles.modalItem)}>
+                      <Text style={visual(styles.modalItemLabel)}>Município / UF</Text>
+                      <Text style={visual(styles.modalItemValor)}>
                         {escolaSelecionada.municipio} - {escolaSelecionada.uf} ({escolaSelecionada.bairro})
                       </Text>
                     </View>
-                    <View style={styles.modalItem}>
-                      <Text style={styles.modalItemLabel}>Responsável GUE</Text>
-                      <Text style={styles.modalItemValor}>
+                    <View style={visual(styles.modalItem)}>
+                      <Text style={visual(styles.modalItemLabel)}>Responsável GUE</Text>
+                      <Text style={visual(styles.modalItemValor)}>
                         {escolaSelecionada.criadoPorGue} ({escolaSelecionada.codigoGue})
                       </Text>
                     </View>
-                    <View style={styles.modalItem}>
-                      <Text style={styles.modalItemLabel}>Submissão</Text>
-                      <Text style={styles.modalItemValor}>
+                    <View style={visual(styles.modalItem)}>
+                      <Text style={visual(styles.modalItemLabel)}>Submissão</Text>
+                      <Text style={visual(styles.modalItemValor)}>
                         {formatarDataBR(escolaSelecionada.dataCriacao)}
                       </Text>
                     </View>
-                    <View style={styles.modalItem}>
-                      <Text style={styles.modalItemLabel}>Previsão de Abertura</Text>
-                      <Text style={styles.modalItemValor}>
+                    <View style={visual(styles.modalItem)}>
+                      <Text style={visual(styles.modalItemLabel)}>Previsão de Abertura</Text>
+                      <Text style={visual(styles.modalItemValor)}>
                         {formatarDataBR(escolaSelecionada.previsaoConclusao)}
                       </Text>
                     </View>
-                    <View style={styles.modalItem}>
-                      <Text style={styles.modalItemLabel}>Capacidade</Text>
-                      <Text style={styles.modalItemValor}>
+                    <View style={visual(styles.modalItem)}>
+                      <Text style={visual(styles.modalItemLabel)}>Capacidade</Text>
+                      <Text style={visual(styles.modalItemValor)}>
                         {escolaSelecionada.capacidadeAlunos} alunos ({escolaSelecionada.salasAula} salas)
                       </Text>
                     </View>
-                    <View style={styles.modalItem}>
-                      <Text style={styles.modalItemLabel}>Status Atual</Text>
-                      <Text style={[styles.modalItemValor, { fontWeight: '700', color: '#0284C7' }]}>
+                    <View style={visual(styles.modalItem)}>
+                      <Text style={visual(styles.modalItemLabel)}>Status Atual</Text>
+                      <Text style={visual([styles.modalItemValor, { fontWeight: '700', color: '#0284C7' }])}>
                         {escolaSelecionada.status} ({escolaSelecionada.progresso}%)
                       </Text>
                     </View>
                   </View>
 
-                  <View style={styles.modalSecao}>
-                    <Text style={styles.modalSecaoTitulo}>Justificativa do Projeto (G.U.E)</Text>
-                    <Text style={styles.modalDescricao}>{escolaSelecionada.descricao}</Text>
+                  <View style={visual(styles.modalSecao)}>
+                    <Text style={visual(styles.modalSecaoTitulo)}>Justificativa do Projeto (G.U.E)</Text>
+                    <Text style={visual(styles.modalDescricao)}>{escolaSelecionada.descricao}</Text>
                   </View>
 
-                  <View style={styles.modalSecao}>
-                    <Text style={styles.modalSecaoTitulo}>Checklist de Homologação</Text>
+                  <View style={visual(styles.modalSecao)}>
+                    <Text style={visual(styles.modalSecaoTitulo)}>Checklist de Homologação</Text>
                     {escolaSelecionada.etapas.map((etapa, idx) => (
                       <View
                         key={idx}
-                        style={[
+                        style={visual([
                           styles.etapaItem,
                           etapa.concluido ? styles.etapaConcluida : styles.etapaPendente,
-                        ]}
+                        ])}
                       >
-                        <Ionicons name={etapa.concluido ? 'checkmark-circle' : 'time-outline'} size={18} color={etapa.concluido ? '#15803D' : '#946200'} style={styles.etapaIcone} />
-                        <View style={{ flex: 1 }}>
-                          <Text style={styles.etapaNome}>{etapa.nome}</Text>
-                          <Text style={styles.etapaData}>{etapa.data}</Text>
+                        <Ionicons name={etapa.concluido ? 'checkmark-circle' : 'time-outline'} size={18} color={corVisual(etapa.concluido ? '#15803D' : '#946200')} style={visual(styles.etapaIcone)} />
+                        <View style={visual({ flex: 1 })}>
+                          <Text style={visual(styles.etapaNome)}>{etapa.nome}</Text>
+                          <Text style={visual(styles.etapaData)}>{etapa.data}</Text>
                         </View>
                       </View>
                     ))}
                   </View>
                 </ScrollView>
 
-                <View style={styles.modalRodape}>
+                <View style={visual(styles.modalRodape)}>
                   <Pressable
-                    style={styles.botaoFecharAcao}
+                    style={visual(styles.botaoFecharAcao)}
                     onPress={() => setEscolaSelecionada(null)}
                   >
-                    <Text style={styles.textoBotaoFecharAcao}>Fechar</Text>
+                    <Text style={visual(styles.textoBotaoFecharAcao)}>Fechar</Text>
                   </Pressable>
                 </View>
               </>

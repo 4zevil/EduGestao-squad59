@@ -1,3 +1,4 @@
+import { useVisual } from '../../components/common/Preferencias';
 import React, { useState } from 'react';
 
 import {
@@ -18,6 +19,7 @@ import professoresData from '../../data/professores.json';
 
 
 export default function MinhasEmentas({ navigation, route }) {
+  const { visual } = useVisual();
   const { turmas: turmasData, professorTurmas: professorTurmasData } = useDadosAcademicos();
 
   const nomeProfessorLogado = route.params?.nomeProfessor;
@@ -98,22 +100,22 @@ export default function MinhasEmentas({ navigation, route }) {
 
   return (
 
-    <View style={styles.container}>
+    <View style={visual(styles.container)}>
       {/* Barra de pesquisa */}
-      <CampoPesquisa value={pesquisa} onChangeText={setPesquisa} placeholder="Pesquisar por ementa" style={{ marginBottom: 15 }} />
+      <CampoPesquisa value={pesquisa} onChangeText={setPesquisa} placeholder="Pesquisar por ementa" style={visual({ marginBottom: 15 })} />
 
       {/* Filtros */}
-      <View style={styles.filtros}>
+      <View style={visual(styles.filtros)}>
 
-        <View style={styles.filtro}>
-          <Text style={styles.label}>
+        <View style={visual(styles.filtro)}>
+          <Text style={visual(styles.label)}>
             Filtrar por turma
           </Text>
 
           <Picker
             selectedValue={turmaSelecionada}
             onValueChange={setTurmaSelecionada}
-            style={styles.picker}
+            style={visual(styles.picker)}
           >
             {turmas.map(turma => (
               <Picker.Item
@@ -125,15 +127,15 @@ export default function MinhasEmentas({ navigation, route }) {
           </Picker>
         </View>
 
-        <View style={styles.filtro}>
-          <Text style={styles.label}>
+        <View style={visual(styles.filtro)}>
+          <Text style={visual(styles.label)}>
             Filtrar por matéria
           </Text>
 
           <Picker
             selectedValue={materiaSelecionada}
             onValueChange={setMateriaSelecionada}
-            style={styles.picker}
+            style={visual(styles.picker)}
           >
             {materias.map(materia => (
               <Picker.Item
@@ -148,7 +150,7 @@ export default function MinhasEmentas({ navigation, route }) {
       </View>
 
       {/* Lista de ementas */}
-      <Text style={styles.subtitulo}>
+      <Text style={visual(styles.subtitulo)}>
         Ementas cadastradas
       </Text>
 
@@ -160,7 +162,7 @@ export default function MinhasEmentas({ navigation, route }) {
 
             <Pressable
               key={item.id}
-              style={styles.card}
+              style={visual(styles.card)}
               onPress={() =>
                 // TelaEmentaEspecifica lê os campos "disciplina" e "turma"
                 navigation.navigate('EmentaEspecifica', {
@@ -173,35 +175,35 @@ export default function MinhasEmentas({ navigation, route }) {
               }
             >
 
-              <View style={styles.cardTopo}>
+              <View style={visual(styles.cardTopo)}>
 
-                <Text style={styles.turma}>
+                <Text style={visual(styles.turma)}>
                   {item.nomeTurma}
                 </Text>
 
-                <Text style={styles.identificacao}>
+                <Text style={visual(styles.identificacao)}>
                   {item.id}
                 </Text>
 
               </View>
 
-              <Text style={styles.materia}>
+              <Text style={visual(styles.materia)}>
                 {item.nomeMateria}
               </Text>
 
-              <Text style={styles.nomeEmenta}>
+              <Text style={visual(styles.nomeEmenta)}>
                 Status: {item.status || 'Não informado'}
               </Text>
 
-              <Text style={styles.informacao}>
+              <Text style={visual(styles.informacao)}>
                 Professor: {item.nomeProfessor}
               </Text>
 
-              <Text style={styles.informacao}>
+              <Text style={visual(styles.informacao)}>
                 Sala: {item.sala}
               </Text>
 
-              <Text style={styles.visualizar}>
+              <Text style={visual(styles.visualizar)}>
                 Visualizar ementa
               </Text>
 
@@ -211,7 +213,7 @@ export default function MinhasEmentas({ navigation, route }) {
 
         ) : (
 
-          <Text style={styles.semResultados}>
+          <Text style={visual(styles.semResultados)}>
             Nenhuma ementa encontrada.
           </Text>
 

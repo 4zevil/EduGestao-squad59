@@ -1,3 +1,4 @@
+import { useVisual } from '../../components/common/Preferencias';
 import professores from '../../data/professores.json';
 import disciplinas from '../../data/disciplinas.json';
 import DetalhesRecolhiveis from '../../components/common/DetalhesRecolhiveis';
@@ -56,6 +57,7 @@ function corBordaStatus(status) {
 }
 
 export default function MudancasAcademicasDI({ navigation }) {
+  const { visual, cor: corVisual } = useVisual();
   const { alunos } = useDadosAcademicos();
   const [pedidos, setPedidos] = useState([]);
   const [busca, setBusca] = useState('');
@@ -125,24 +127,24 @@ export default function MudancasAcademicasDI({ navigation }) {
   const contPendente = pedidos.filter((p) => p.status === 'pendente').length;
 
   return (
-    <SafeAreaView style={styles.tela} edges={['bottom']}>
-      <StatusBar style="dark" />
+    <SafeAreaView style={visual(styles.tela)} edges={['bottom']}>
+      <StatusBar style={visual("dark")} />
 
       {/* Cabeçalho */}
 
-      <Text style={styles.descricao}>
+      <Text style={visual(styles.descricao)}>
         Solicitações de edição enviadas pelo G.U.E: alterações curriculares, séries, ementas e turmas de escolas existentes. Aprove ou negue cada pedido abaixo.
       </Text>
 
       {/* Filtros */}
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.linhaFiltros} contentContainerStyle={{ gap: 8, paddingHorizontal: 16, paddingBottom: 8 }}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={visual(styles.linhaFiltros)} contentContainerStyle={visual({ gap: 8, paddingHorizontal: 16, paddingBottom: 8 })}>
         {FILTROS.map((f) => (
           <Pressable
             key={f.id}
-            style={[styles.chip, filtro === f.id && styles.chipAtivo]}
+            style={visual([styles.chip, filtro === f.id && styles.chipAtivo])}
             onPress={() => setFiltro(f.id)}
           >
-            <Text style={[styles.chipTexto, filtro === f.id && styles.chipTextoAtivo]}>
+            <Text style={visual([styles.chipTexto, filtro === f.id && styles.chipTextoAtivo])}>
               {f.rotulo}
             </Text>
           </Pressable>
@@ -150,44 +152,44 @@ export default function MudancasAcademicasDI({ navigation }) {
       </ScrollView>
 
       {/* Busca */}
-      <CampoPesquisa value={busca} onChangeText={setBusca} placeholder="Pesquisar por escola, turma, motivo..." style={{ marginHorizontal: 16, marginBottom: 8 }} />
+      <CampoPesquisa value={busca} onChangeText={setBusca} placeholder="Pesquisar por escola, turma, motivo..." style={visual({ marginHorizontal: 16, marginBottom: 8 })} />
 
       {/* Lista */}
-      <ScrollView style={styles.lista} contentContainerStyle={styles.listaConteudo}>
+      <ScrollView style={visual(styles.lista)} contentContainerStyle={visual(styles.listaConteudo)}>
         {carregando ? (
-          <Text style={styles.vazio}>Carregando pedidos...</Text>
+          <Text style={visual(styles.vazio)}>Carregando pedidos...</Text>
         ) : filtrados.length === 0 ? (
-          <View style={styles.vazioCard}>
-            <Ionicons name="checkmark-circle-outline" size={40} color="#CBD5E1" />
-            <Text style={styles.vazioTitulo}>Nenhum pedido encontrado</Text>
-            <Text style={styles.vazioDescricao}>
+          <View style={visual(styles.vazioCard)}>
+            <Ionicons name="checkmark-circle-outline" size={40} color={corVisual("#CBD5E1")} />
+            <Text style={visual(styles.vazioTitulo)}>Nenhum pedido encontrado</Text>
+            <Text style={visual(styles.vazioDescricao)}>
               Quando o G.U.E. enviar solicitações de edição de escolas ou turmas, elas aparecerão aqui para aprovação.
             </Text>
           </View>
         ) : (
           filtrados.map((item) => (
-            <View key={item.id} style={styles.card}>
+            <View key={item.id} style={visual(styles.card)}>
               {/* Cabeçalho do card */}
-              <View style={styles.cardCabecalho}>
-                <View style={[styles.tipoPilula, { backgroundColor: '#EFF6FF' }]}>
-                  <Text style={[styles.tipoTexto, { color: '#1D4ED8' }]}>{rotuloTipo(item)}</Text>
+              <View style={visual(styles.cardCabecalho)}>
+                <View style={visual([styles.tipoPilula, { backgroundColor: '#EFF6FF' }])}>
+                  <Text style={visual([styles.tipoTexto, { color: '#1D4ED8' }])}>{rotuloTipo(item)}</Text>
                 </View>
-                <View style={[styles.statusBadge, { backgroundColor: bgStatus(item.status), borderColor: corBordaStatus(item.status) }]}>
-                  <Text style={[styles.statusTexto, { color: corStatus(item.status) }]}>
+                <View style={visual([styles.statusBadge, { backgroundColor: bgStatus(item.status), borderColor: corBordaStatus(item.status) }])}>
+                  <Text style={visual([styles.statusTexto, { color: corStatus(item.status) }])}>
                     {item.status.toUpperCase()}
                   </Text>
                 </View>
               </View>
 
               {/* Escola */}
-              <Text style={styles.nomeEscola}>{item.escolaNome || 'Escola não identificada'}</Text>
-              <Text style={styles.dataInfo}>Enviado em {item.dataCriacao || '—'} · {item.id}</Text>
+              <Text style={visual(styles.nomeEscola)}>{item.escolaNome || 'Escola não identificada'}</Text>
+              <Text style={visual(styles.dataInfo)}>Enviado em {item.dataCriacao || '—'} · {item.id}</Text>
 
               {/* Dados da turma */}
               {item.dadosTurma && (
-                <View style={styles.secaoDados}>
-                  <Text style={styles.rotuloCampo}>Turma proposta</Text>
-                  <Text style={styles.valorCampo}>
+                <View style={visual(styles.secaoDados)}>
+                  <Text style={visual(styles.rotuloCampo)}>Turma proposta</Text>
+                  <Text style={visual(styles.valorCampo)}>
                     {item.dadosTurma.turma} · {item.dadosTurma.sala || 'N/A'} · {item.dadosTurma.alunos || 0} alunos · {item.dadosTurma.turno || 'N/A'}
                   </Text>
                 </View>
@@ -195,61 +197,61 @@ export default function MudancasAcademicasDI({ navigation }) {
 
               {Array.isArray(item.vinculosProfessores) ? (
                 <DetalhesRecolhiveis titulo={`Professores propostos (${item.vinculosProfessores.length})`}>
-                  {item.vinculosProfessores.map((v) => <Text key={`${v.professorId}-${v.disciplinaId}`} style={styles.valorCampo}>{professores.find((p) => p.codigo === v.professorId)?.nome || v.professorId} · {disciplinas.find((d) => d.id === v.disciplinaId)?.nome || v.disciplinaId}</Text>)}
+                  {item.vinculosProfessores.map((v) => <Text key={`${v.professorId}-${v.disciplinaId}`} style={visual(styles.valorCampo)}>{professores.find((p) => p.codigo === v.professorId)?.nome || v.professorId} · {disciplinas.find((d) => d.id === v.disciplinaId)?.nome || v.disciplinaId}</Text>)}
                 </DetalhesRecolhiveis>
               ) : null}
               {Array.isArray(item.alunosIds) ? (
                 <DetalhesRecolhiveis titulo={`Alunos propostos (${item.alunosIds.length})`}>
-                  {item.alunosIds.map((id) => <Text key={id} style={styles.valorCampo}>{alunos.find((a) => a.id === id)?.nome || id}</Text>)}
+                  {item.alunosIds.map((id) => <Text key={id} style={visual(styles.valorCampo)}>{alunos.find((a) => a.id === id)?.nome || id}</Text>)}
                 </DetalhesRecolhiveis>
               ) : null}
               {/* Dados curriculares */}
               {item.dados?.series && (
-                <View style={styles.secaoDados}>
-                  <Text style={styles.rotuloCampo}>Séries</Text>
-                  <Text style={styles.valorCampo}>{item.dados.series}</Text>
+                <View style={visual(styles.secaoDados)}>
+                  <Text style={visual(styles.rotuloCampo)}>Séries</Text>
+                  <Text style={visual(styles.valorCampo)}>{item.dados.series}</Text>
                 </View>
               )}
               {item.dados?.materias && (
-                <View style={styles.secaoDados}>
-                  <Text style={styles.rotuloCampo}>Disciplinas</Text>
-                  <Text style={styles.valorCampo}>{item.dados.materias}</Text>
+                <View style={visual(styles.secaoDados)}>
+                  <Text style={visual(styles.rotuloCampo)}>Disciplinas</Text>
+                  <Text style={visual(styles.valorCampo)}>{item.dados.materias}</Text>
                 </View>
               )}
               {item.dados?.ementas && (
-                <View style={styles.secaoDados}>
-                  <Text style={styles.rotuloCampo}>Ementas</Text>
-                  <Text style={styles.valorCampo}>{item.dados.ementas}</Text>
+                <View style={visual(styles.secaoDados)}>
+                  <Text style={visual(styles.rotuloCampo)}>Ementas</Text>
+                  <Text style={visual(styles.valorCampo)}>{item.dados.ementas}</Text>
                 </View>
               )}
 
               {/* Justificativa */}
-              <View style={styles.secaoDados}>
-                <Text style={styles.rotuloCampo}>Justificativa do G.U.E.</Text>
-                <Text style={styles.valorCampo}>{item.motivo || 'Não informada'}</Text>
+              <View style={visual(styles.secaoDados)}>
+                <Text style={visual(styles.rotuloCampo)}>Justificativa do G.U.E.</Text>
+                <Text style={visual(styles.valorCampo)}>{item.motivo || 'Não informada'}</Text>
               </View>
 
               {/* Parecer já emitido */}
               {item.status !== 'pendente' && (
-                <View style={[styles.boxParecer, { backgroundColor: item.status === 'aprovada' ? '#F0FDF4' : '#FEF2F2', borderColor: corBordaStatus(item.status) }]}>
+                <View style={visual([styles.boxParecer, { backgroundColor: item.status === 'aprovada' ? '#F0FDF4' : '#FEF2F2', borderColor: corBordaStatus(item.status) }])}>
                   <Ionicons
                     name={item.status === 'aprovada' ? 'checkmark-circle-outline' : 'close-circle-outline'}
                     size={16}
-                    color={corStatus(item.status)}
+                    color={corVisual(corStatus(item.status))}
                   />
-                  <View style={{ flex: 1, marginLeft: 8 }}>
-                    <Text style={[styles.parecerTitulo, { color: corStatus(item.status) }]}>
+                  <View style={visual({ flex: 1, marginLeft: 8 })}>
+                    <Text style={visual([styles.parecerTitulo, { color: corStatus(item.status) }])}>
                       {item.status === 'aprovada' ? 'Aprovado pelo D.I.' : 'Negado pelo D.I.'}
                     </Text>
-                    {item.parecer && item.parecer !== 'Aprovado pelo D.I.' ? <Text style={styles.parecerTexto}>{item.parecer}</Text> : null}
-                    {item.dataResposta ? <Text style={styles.parecerData}>Respondido em {item.dataResposta}</Text> : null}
+                    {item.parecer && item.parecer !== 'Aprovado pelo D.I.' ? <Text style={visual(styles.parecerTexto)}>{item.parecer}</Text> : null}
+                    {item.dataResposta ? <Text style={visual(styles.parecerData)}>Respondido em {item.dataResposta}</Text> : null}
                   </View>
                 </View>
               )}
 
               {/* Área de decisão (apenas para pendentes) */}
               {item.status === 'pendente' && (
-                <View style={styles.areaDecisao}>
+                <View style={visual(styles.areaDecisao)}>
                   <CampoTexto
                     rotulo="Parecer / Motivo"
                     placeholder="Escreva o parecer ou motivo (obrigatório para negar)..."
@@ -258,24 +260,24 @@ export default function MudancasAcademicasDI({ navigation }) {
                     value={pareceres[item.id] || ''}
                     onChangeText={(txt) => setPareceres((prev) => ({ ...prev, [item.id]: txt }))}
                   />
-                  <View style={styles.botoesDecisao}>
+                  <View style={visual(styles.botoesDecisao)}>
                     <Pressable
-                      style={[styles.btnDecisao, styles.btnNegar, salvando === item.id && { opacity: 0.6 }]}
+                      style={visual([styles.btnDecisao, styles.btnNegar, salvando === item.id && { opacity: 0.6 }])}
                       onPress={() => responder(item.id, 'negada')}
                       disabled={salvando === item.id}
                       accessibilityRole="button"
                     >
-                      <Ionicons name="close-circle-outline" size={16} color="#DC2626" />
-                      <Text style={styles.btnNegarTexto}>Negar</Text>
+                      <Ionicons name="close-circle-outline" size={16} color={corVisual("#DC2626")} />
+                      <Text style={visual(styles.btnNegarTexto)}>Negar</Text>
                     </Pressable>
                     <Pressable
-                      style={[styles.btnDecisao, styles.btnAprovar, salvando === item.id && { opacity: 0.6 }]}
+                      style={visual([styles.btnDecisao, styles.btnAprovar, salvando === item.id && { opacity: 0.6 }])}
                       onPress={() => responder(item.id, 'aprovada')}
                       disabled={salvando === item.id}
                       accessibilityRole="button"
                     >
-                      <Ionicons name="checkmark-circle-outline" size={16} color="#FFFFFF" />
-                      <Text style={styles.btnAprovarTexto}>
+                      <Ionicons name="checkmark-circle-outline" size={16} color={corVisual("#FFFFFF")} />
+                      <Text style={visual(styles.btnAprovarTexto)}>
                         {salvando === item.id ? 'Salvando...' : 'Aprovar'}
                       </Text>
                     </Pressable>

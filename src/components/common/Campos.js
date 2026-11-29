@@ -1,3 +1,4 @@
+import { useVisual } from './Preferencias';
 import React from 'react';
 import { Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -33,15 +34,16 @@ export function CampoTexto({
   maxLength,
   ...resto
 }) {
+  const { visual, cor: corVisual } = useVisual();
   const [focado, setFocado] = React.useState(false);
   const config = mascara ? MASCARAS[mascara] : null;
 
   return (
-    <View style={[estilos.grupo, style]}>
+    <View style={visual([estilos.grupo, style])}>
       {rotulo ? (
-        <Text style={estilos.rotulo}>
+        <Text style={visual(estilos.rotulo)}>
           {rotulo}
-          {obrigatorio ? <Text style={estilos.obrigatorio}> *</Text> : null}
+          {obrigatorio ? <Text style={visual(estilos.obrigatorio)}> *</Text> : null}
         </Text>
       ) : null}
       <TextInput
@@ -49,26 +51,26 @@ export function CampoTexto({
         value={value}
         onChangeText={(texto) => onChangeText?.(config ? config.formatar(texto) : texto)}
         placeholder={placeholder ?? config?.exemplo}
-        placeholderTextColor={CORES_CAMPO.placeholder}
+        placeholderTextColor={corVisual(CORES_CAMPO.placeholder)}
         keyboardType={config?.teclado ?? 'default'}
         maxLength={config ? config.maximo : (maxLength ?? (multiline ? 10000 : 200))}
         multiline={multiline}
         textAlignVertical={multiline ? 'top' : 'center'}
         onFocus={(evento) => { setFocado(true); onFocus?.(evento); }}
         onBlur={(evento) => { setFocado(false); onBlur?.(evento); }}
-        style={[
+        style={visual([
           estilos.caixa,
           Platform.OS === 'web' && { outlineStyle: 'none' },
           multiline && estilos.caixaMultilinha,
           focado && estilos.caixaFocada,
           erro && estilos.caixaErro,
-        ]}
+        ])}
         {...resto}
       />
       {erro ? (
-        <Text style={estilos.erro}>{erro}</Text>
+        <Text style={visual(estilos.erro)}>{erro}</Text>
       ) : ajuda ? (
-        <Text style={estilos.ajuda}>{ajuda}</Text>
+        <Text style={visual(estilos.ajuda)}>{ajuda}</Text>
       ) : null}
     </View>
   );
@@ -76,16 +78,17 @@ export function CampoTexto({
 
 // Barra de pesquisa padrão: ícone de lupa e botão para limpar.
 export function CampoPesquisa({ value, onChangeText, placeholder = 'Pesquisar...', style }) {
+  const { visual, cor: corVisual } = useVisual();
   return (
-    <View style={[estilos.pesquisa, style]}>
-      <Ionicons name="search-outline" size={20} color={CORES_CAMPO.ajuda} />
+    <View style={visual([estilos.pesquisa, style])}>
+      <Ionicons name="search-outline" size={20} color={corVisual(CORES_CAMPO.ajuda)} />
       <TextInput
         accessibilityLabel={placeholder}
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
-        placeholderTextColor={CORES_CAMPO.placeholder}
-        style={[estilos.textoPesquisa, Platform.OS === 'web' && { outlineStyle: 'none' }]}
+        placeholderTextColor={corVisual(CORES_CAMPO.placeholder)}
+        style={visual([estilos.textoPesquisa, Platform.OS === 'web' && { outlineStyle: 'none' }])}
         returnKeyType="search"
         maxLength={200}
         autoCorrect={false}
@@ -98,7 +101,7 @@ export function CampoPesquisa({ value, onChangeText, placeholder = 'Pesquisar...
           hitSlop={10}
           onPress={() => onChangeText('')}
         >
-          <Ionicons name="close-circle" size={20} color={CORES_CAMPO.placeholder} />
+          <Ionicons name="close-circle" size={20} color={corVisual(CORES_CAMPO.placeholder)} />
         </Pressable>
       ) : null}
     </View>

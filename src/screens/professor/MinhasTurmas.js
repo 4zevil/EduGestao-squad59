@@ -1,3 +1,4 @@
+import { useVisual } from '../../components/common/Preferencias';
 import useDadosAcademicos from '../../utils/useDadosAcademicos';
 import React, { useState, useEffect } from 'react';
 import {
@@ -23,6 +24,7 @@ import {
 } from '../../styles/theme';
 // Recebe o professor autenticado pelo App.js.
 export default function MinhasTurmas({ professor, navigation, onVoltar }) {
+  const { visual } = useVisual();
   const { turmas: turmasData, professorTurmas: professorTurmasData } = useDadosAcademicos();
   const { width } = useWindowDimensions();
 
@@ -102,7 +104,7 @@ export default function MinhasTurmas({ professor, navigation, onVoltar }) {
   function renderCard({ item }) {
     return (
       <TouchableOpacity
-        style={styles.card}
+        style={visual(styles.card)}
         activeOpacity={0.7}
 
 // Abre os detalhes da turma selecionada e envia os identificadores necessários.
@@ -114,49 +116,49 @@ onPress={() =>
 }
 
       >
-        <Text style={styles.cardTitulo}>
+        <Text style={visual(styles.cardTitulo)}>
           {item.turma} - {item.disciplina}
         </Text>
 
-        <View style={styles.infoRow}>
-          <Text style={styles.label}>Alunos:</Text>
-          <Text style={styles.valor}>{item.alunos} alunos</Text>
+        <View style={visual(styles.infoRow)}>
+          <Text style={visual(styles.label)}>Alunos:</Text>
+          <Text style={visual(styles.valor)}>{item.alunos} alunos</Text>
         </View>
 
-        <View style={styles.infoRow}>
-          <Text style={styles.label}>Dias de aula:</Text>
-          <Text style={styles.valor}>{item.dias}</Text>
+        <View style={visual(styles.infoRow)}>
+          <Text style={visual(styles.label)}>Dias de aula:</Text>
+          <Text style={visual(styles.valor)}>{item.dias}</Text>
         </View>
 
-        <View style={styles.infoRow}>
-          <Text style={styles.label}>Sala:</Text>
-          <Text style={styles.valor}>{item.sala}</Text>
+        <View style={visual(styles.infoRow)}>
+          <Text style={visual(styles.label)}>Sala:</Text>
+          <Text style={visual(styles.valor)}>{item.sala}</Text>
         </View>
       </TouchableOpacity>
     );
   }
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={visual(styles.container)}>
       <View
-        style={[
+        style={visual([
           styles.mainWrapper,
           isTabletOrDesktop && styles.mainWrapperWide,
-        ]}
+        ])}
       >
-      <Text style={styles.subtitulo}>
+      <Text style={visual(styles.subtitulo)}>
         Professor: {professor?.nome ?? 'Não identificado'}
       </Text>
 
-      <CampoPesquisa value={busca} onChangeText={handleBusca} placeholder="Pesquisar por turma ou disciplina..." style={{ marginBottom: spacing.lg }} />
+      <CampoPesquisa value={busca} onChangeText={handleBusca} placeholder="Pesquisar por turma ou disciplina..." style={visual({ marginBottom: spacing.lg })} />
 
       <FlatList
         data={turmasFiltradas}
         keyExtractor={(item) => item.associacaoId}
         renderItem={renderCard}
-        contentContainerStyle={styles.listaContainer}
+        contentContainerStyle={visual(styles.listaContainer)}
         ListEmptyComponent={
-          <Text style={styles.emptyText}>
+          <Text style={visual(styles.emptyText)}>
             Nenhuma turma encontrada para este professor.
           </Text>
         }

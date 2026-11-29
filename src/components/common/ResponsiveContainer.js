@@ -1,3 +1,4 @@
+import { useVisual } from './Preferencias';
 import React from 'react';
 import { View, StyleSheet, useWindowDimensions } from 'react-native';
 import { layout, spacing } from '../../styles/theme';
@@ -5,11 +6,12 @@ import { layout, spacing } from '../../styles/theme';
 // Componente utilitário para envolver o conteúdo das telas
 // mantendo largura máxima proporcional em telas maiores (tablets, navegadores web)
 export default function ResponsiveContainer({ children, maxWidth = layout.maxContentWidth, style }) {
+  const { visual } = useVisual();
   const { width } = useWindowDimensions();
 
   return (
-    <View style={[styles.outerContainer, style]}>
-      <View style={[styles.innerContainer, { maxWidth: Math.min(width, maxWidth) }]}>
+    <View style={visual([styles.outerContainer, style])}>
+      <View style={visual([styles.innerContainer, { maxWidth: Math.min(width, maxWidth) }])}>
         {children}
       </View>
     </View>

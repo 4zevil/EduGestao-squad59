@@ -1,22 +1,24 @@
+import { useVisual } from './Preferencias';
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 export default function DetalhesRecolhiveis({ titulo, children }) {
+  const { visual, cor: corVisual } = useVisual();
   const [aberto, setAberto] = useState(false);
   return (
-    <View style={styles.grupo}>
+    <View style={visual(styles.grupo)}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={titulo}
         accessibilityState={{ expanded: aberto }}
         onPress={() => setAberto(!aberto)}
-        style={styles.botao}
+        style={visual(styles.botao)}
       >
-        <Text style={styles.titulo}>{titulo}</Text>
-        <Ionicons name={aberto ? 'chevron-up' : 'chevron-down'} size={20} color="#2457C5" />
+        <Text style={visual(styles.titulo)}>{titulo}</Text>
+        <Ionicons name={aberto ? 'chevron-up' : 'chevron-down'} size={20} color={corVisual("#2457C5")} />
       </Pressable>
-      {aberto ? <View style={styles.conteudo}>{children}</View> : null}
+      {aberto ? <View style={visual(styles.conteudo)}>{children}</View> : null}
     </View>
   );
 }

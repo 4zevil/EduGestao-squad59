@@ -1,3 +1,4 @@
+import { useVisual } from '../../components/common/Preferencias';
 import { useState, useEffect } from 'react';
 import {
   Pressable,
@@ -49,6 +50,7 @@ function padronizarData(dataString) {
 }
 
 export default function SolicitacoesAdministrativas({ navigation }) {
+  const { visual } = useVisual();
   const { width } = useWindowDimensions();
   const isTabletOrDesktop = width >= breakpoints.tablet;
 
@@ -182,28 +184,28 @@ export default function SolicitacoesAdministrativas({ navigation }) {
   });
 
   return (
-    <ScrollView style={styles.container}>
-      <View style={[styles.conteudo, isTabletOrDesktop && styles.conteudoWide]}>
-        <View style={styles.cardResumo}>
-          <Text style={styles.textoResumo}>
+    <ScrollView style={visual(styles.container)}>
+      <View style={visual([styles.conteudo, isTabletOrDesktop && styles.conteudoWide])}>
+        <View style={visual(styles.cardResumo)}>
+          <Text style={visual(styles.textoResumo)}>
             Pendentes de análise:{' '}
-            <Text style={styles.destaqueResumo}>{pendentesCount}</Text>
+            <Text style={visual(styles.destaqueResumo)}>{pendentesCount}</Text>
           </Text>
         </View>
 
-        <CampoPesquisa value={busca} onChangeText={setBusca} placeholder="Pesquisar por professor, disciplina, turma..." style={{ marginBottom: spacing.lg }} />
+        <CampoPesquisa value={busca} onChangeText={setBusca} placeholder="Pesquisar por professor, disciplina, turma..." style={visual({ marginBottom: spacing.lg })} />
 
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
+        <View style={visual({ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 12 })}>
           {['todas', 'reposicao', 'antecipacao'].map((tipo) => (
-            <Pressable key={tipo} accessibilityRole="button" accessibilityState={{ selected: tipoFiltro === tipo }} onPress={() => setTipoFiltro(tipo)} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 10, backgroundColor: tipoFiltro === tipo ? '#2457C5' : '#E8EEFA' }}>
-              <Text style={{ color: tipoFiltro === tipo ? '#FFFFFF' : '#2457C5' }}>{tipo === 'todas' ? 'Todas' : tipo === 'reposicao' ? 'Reposição' : 'Antecipação'}</Text>
+            <Pressable key={tipo} accessibilityRole="button" accessibilityState={{ selected: tipoFiltro === tipo }} onPress={() => setTipoFiltro(tipo)} style={visual({ minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 10, backgroundColor: tipoFiltro === tipo ? '#2457C5' : '#E8EEFA' })}>
+              <Text style={visual({ color: tipoFiltro === tipo ? '#FFFFFF' : '#2457C5' })}>{tipo === 'todas' ? 'Todas' : tipo === 'reposicao' ? 'Reposição' : 'Antecipação'}</Text>
             </Pressable>
           ))}
         </View>
         {carregando ? (
-          <Text style={styles.textoVazio}>Carregando solicitações...</Text>
+          <Text style={visual(styles.textoVazio)}>Carregando solicitações...</Text>
         ) : solicitacoesFiltradas.length === 0 ? (
-          <Text style={styles.textoVazio}>Nenhuma solicitação encontrada.</Text>
+          <Text style={visual(styles.textoVazio)}>Nenhuma solicitação encontrada.</Text>
         ) : (
           solicitacoesFiltradas.map((item) => {
             const dados = obterDadosExtras(item);
@@ -212,10 +214,10 @@ export default function SolicitacoesAdministrativas({ navigation }) {
             return (
               <View
                 key={item.id}
-                style={[styles.card, ehPendente && styles.cardPendente]}
+                style={visual([styles.card, ehPendente && styles.cardPendente])}
               >
-                <View style={styles.cabecalhoCard}>
-                  <Text style={styles.tipo}>
+                <View style={visual(styles.cabecalhoCard)}>
+                  <Text style={visual(styles.tipo)}>
                     {item.tipo === 'reposicao'
                       ? 'Reposição de aula'
                       : item.tipo === 'antecipacao'
@@ -229,106 +231,106 @@ export default function SolicitacoesAdministrativas({ navigation }) {
                       : (item.tipo || 'Solicitação')}
                   </Text>
 
-                  <Text style={[styles.status, { color: corStatus(item.status) }]}>
+                  <Text style={visual([styles.status, { color: corStatus(item.status) }])}>
                     {item.status}
                   </Text>
                 </View>
 
                 {item.escolaNome ? (
-                  <Text style={styles.info}>
-                    <Text style={styles.negrito}>Escola: </Text>
+                  <Text style={visual(styles.info)}>
+                    <Text style={visual(styles.negrito)}>Escola: </Text>
                     {item.escolaNome}
                   </Text>
                 ) : null}
 
                 {item.tipo === 'alteracao_curricular_escola' ? (
-                  <View style={{ marginBottom: 8 }}>
-                    <Text style={styles.info}>
-                      <Text style={styles.negrito}>Séries propostas: </Text>
+                  <View style={visual({ marginBottom: 8 })}>
+                    <Text style={visual(styles.info)}>
+                      <Text style={visual(styles.negrito)}>Séries propostas: </Text>
                       {item.dados?.series || 'Não informado'}
                     </Text>
-                    <Text style={styles.info}>
-                      <Text style={styles.negrito}>Matérias propostas: </Text>
+                    <Text style={visual(styles.info)}>
+                      <Text style={visual(styles.negrito)}>Matérias propostas: </Text>
                       {item.dados?.materias || 'Não informado'}
                     </Text>
-                    <Text style={styles.info}>
-                      <Text style={styles.negrito}>Ementas propostas: </Text>
+                    <Text style={visual(styles.info)}>
+                      <Text style={visual(styles.negrito)}>Ementas propostas: </Text>
                       {item.dados?.ementas || 'Não informado'}
                     </Text>
                   </View>
                 ) : item.tipo === 'turma' ? (
-                  <View style={{ marginBottom: 8 }}>
-                    <Text style={styles.info}>
-                      <Text style={styles.negrito}>Turma: </Text>
+                  <View style={visual({ marginBottom: 8 })}>
+                    <Text style={visual(styles.info)}>
+                      <Text style={visual(styles.negrito)}>Turma: </Text>
                       {item.dadosTurma?.turma || 'Não informado'} (Sala: {item.dadosTurma?.sala || 'N/A'})
                     </Text>
-                    <Text style={styles.info}>
-                      <Text style={styles.negrito}>Capacidade / Alunos: </Text>
+                    <Text style={visual(styles.info)}>
+                      <Text style={visual(styles.negrito)}>Capacidade / Alunos: </Text>
                       {item.dadosTurma?.alunos || 0}
                     </Text>
                     {item.dadosVinculoProfessor ? (
-                      <Text style={styles.info}>
-                        <Text style={styles.negrito}>Vínculo Professor: </Text>
+                      <Text style={visual(styles.info)}>
+                        <Text style={visual(styles.negrito)}>Vínculo Professor: </Text>
                         {item.dadosVinculoProfessor.professor} ({item.dadosVinculoProfessor.disciplina})
                       </Text>
                     ) : null}
                   </View>
                 ) : item.tipo === 'projeto_nova_escola' ? (
-                  <View style={{ marginBottom: 8 }}>
-                    <Text style={styles.info}>
-                      <Text style={styles.negrito}>Projeto: </Text>
+                  <View style={visual({ marginBottom: 8 })}>
+                    <Text style={visual(styles.info)}>
+                      <Text style={visual(styles.negrito)}>Projeto: </Text>
                       {item.dados?.titulo || 'Criação de Unidade Escolar'}
                     </Text>
-                    <Text style={styles.info}>
-                      <Text style={styles.negrito}>Localização: </Text>
+                    <Text style={visual(styles.info)}>
+                      <Text style={visual(styles.negrito)}>Localização: </Text>
                       {item.dados?.bairro}, {item.dados?.municipio}/SE
                     </Text>
-                    <Text style={styles.info}>
-                      <Text style={styles.negrito}>Séries: </Text>
+                    <Text style={visual(styles.info)}>
+                      <Text style={visual(styles.negrito)}>Séries: </Text>
                       {item.dados?.series}
                     </Text>
-                    <Text style={styles.info}>
-                      <Text style={styles.negrito}>Turmas propostas ({item.dados?.totalTurmas || 1}): </Text>
+                    <Text style={visual(styles.info)}>
+                      <Text style={visual(styles.negrito)}>Turmas propostas ({item.dados?.totalTurmas || 1}): </Text>
                       {Array.isArray(item.dados?.turmas)
                         ? item.dados.turmas.map((t) => `${t.nome} (${t.sala} · ${t.alunos} vagas)`).join(', ')
                         : item.dados?.turma || 'Turma única'}
                     </Text>
-                    <Text style={styles.info}>
-                      <Text style={styles.negrito}>Disciplinas/Professores: </Text>
+                    <Text style={visual(styles.info)}>
+                      <Text style={visual(styles.negrito)}>Disciplinas/Professores: </Text>
                       {item.dados?.disciplinas}
                     </Text>
                   </View>
                 ) : (
                   <>
-                    <Text style={styles.info}>
-                      <Text style={styles.negrito}>Professor: </Text>
+                    <Text style={visual(styles.info)}>
+                      <Text style={visual(styles.negrito)}>Professor: </Text>
                       {dados.nomeProfessor}
                     </Text>
 
-                    <Text style={styles.info}>
-                      <Text style={styles.negrito}>Disciplina: </Text>
+                    <Text style={visual(styles.info)}>
+                      <Text style={visual(styles.negrito)}>Disciplina: </Text>
                       {dados.nomeDisciplina}
                     </Text>
 
-                    <Text style={styles.info}>
-                      <Text style={styles.negrito}>Turma: </Text>
+                    <Text style={visual(styles.info)}>
+                      <Text style={visual(styles.negrito)}>Turma: </Text>
                       {dados.nomeTurma}
                     </Text>
 
-                    <Text style={styles.info}>
-                      <Text style={styles.negrito}>Data e horário propostos: </Text>
+                    <Text style={visual(styles.info)}>
+                      <Text style={visual(styles.negrito)}>Data e horário propostos: </Text>
                       {item.novaData} às {item.novoHorario}
                     </Text>
                   </>
                 )}
 
-                <Text style={styles.motivo}>
-                  <Text style={styles.negrito}>Motivo do professor: </Text>
+                <Text style={visual(styles.motivo)}>
+                  <Text style={visual(styles.negrito)}>Motivo do professor: </Text>
                   {item.motivo}
                 </Text>
 
                 {ehPendente ? (
-                  <View style={styles.areaAcoes}>
+                  <View style={visual(styles.areaAcoes)}>
                     <CampoTexto
                       rotulo="Parecer (obrigatório se for negar)"
                       placeholder="Descreva o motivo ou observação..."
@@ -339,32 +341,32 @@ export default function SolicitacoesAdministrativas({ navigation }) {
                       multiline
                     />
 
-                    <View style={styles.linhaBotoes}>
+                    <View style={visual(styles.linhaBotoes)}>
                       <Pressable
-                        style={styles.botaoNegar}
+                        style={visual(styles.botaoNegar)}
                         disabled={salvando} onPress={() => responder(item.id, 'negada')}
                       >
-                        <Text style={styles.textoBotao}>Negar</Text>
+                        <Text style={visual(styles.textoBotao)}>Negar</Text>
                       </Pressable>
 
                       <Pressable
-                        style={styles.botaoAprovar}
+                        style={visual(styles.botaoAprovar)}
                         onPress={() => responder(item.id, 'aprovada')}
                       >
-                        <Text style={styles.textoBotao}>Aprovar</Text>
+                        <Text style={visual(styles.textoBotao)}>Aprovar</Text>
                       </Pressable>
                     </View>
                   </View>
                 ) : (
-                  <View style={styles.areaDecidida}>
-                    <Text style={styles.infoDecisao}>
-                      <Text style={styles.negrito}>Data da resposta: </Text>
+                  <View style={visual(styles.areaDecidida)}>
+                    <Text style={visual(styles.infoDecisao)}>
+                      <Text style={visual(styles.negrito)}>Data da resposta: </Text>
                       {item.dataResposta || 'Não registrada'}
                     </Text>
 
                     {item.parecer ? (
-                      <Text style={styles.infoDecisao}>
-                        <Text style={styles.negrito}>Parecer do GUE: </Text>
+                      <Text style={visual(styles.infoDecisao)}>
+                        <Text style={visual(styles.negrito)}>Parecer do GUE: </Text>
                         {item.parecer}
                       </Text>
                     ) : null}

@@ -1,3 +1,4 @@
+import { useVisual } from '../../components/common/Preferencias';
 import React, { useCallback, useMemo, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import {
@@ -37,6 +38,7 @@ function formatarAlunos(alunos) {
 }
 
 export default function DiarioConsultado({ professor, navigation }) {
+  const { visual } = useVisual();
   // Armazena os diários carregados do armazenamento local.
   const [diariosData, setDiariosData] = useState([]);
 
@@ -86,61 +88,61 @@ export default function DiarioConsultado({ professor, navigation }) {
     return (
       // Ao tocar no card, abre o diário concluído completo.
       <TouchableOpacity
-        style={styles.card}
+        style={visual(styles.card)}
         activeOpacity={0.8}
         onPress={() =>
           navigation.navigate('DetalheDiarioConsultado', { diario: item })
         }
       >
-        <View style={styles.cabecalho}>
-          <Text style={styles.cardTitulo}>{item.aula} - {item.turma}</Text>
-          <View style={styles.status}>
-            <Text style={styles.statusTexto}>Concluído</Text>
+        <View style={visual(styles.cabecalho)}>
+          <Text style={visual(styles.cardTitulo)}>{item.aula} - {item.turma}</Text>
+          <View style={visual(styles.status)}>
+            <Text style={visual(styles.statusTexto)}>Concluído</Text>
           </View>
         </View>
 
-        <View style={styles.linha}>
-          <Text style={styles.rotulo}>Professor:</Text>
-          <Text style={styles.valor}>{item.professor}</Text>
+        <View style={visual(styles.linha)}>
+          <Text style={visual(styles.rotulo)}>Professor:</Text>
+          <Text style={visual(styles.valor)}>{item.professor}</Text>
         </View>
-        <View style={styles.linha}>
-          <Text style={styles.rotulo}>Data e hora da aula:</Text>
-          <Text style={styles.valor}>
+        <View style={visual(styles.linha)}>
+          <Text style={visual(styles.rotulo)}>Data e hora da aula:</Text>
+          <Text style={visual(styles.valor)}>
             {formatarDataHora(item.dataAula, item.horarioAula)}
           </Text>
         </View>
-        <View style={styles.linha}>
-          <Text style={styles.rotulo}>Diário concluído em:</Text>
-          <Text style={styles.valor}>
+        <View style={visual(styles.linha)}>
+          <Text style={visual(styles.rotulo)}>Diário concluído em:</Text>
+          <Text style={visual(styles.valor)}>
             {formatarDataHora(item.dataConclusao, item.horarioConclusao)}
           </Text>
         </View>
 
-        <View style={styles.bloco}>
-          <Text style={styles.rotulo}>Conteúdo ministrado:</Text>
-          <Text style={styles.valor}>{item.conteudoMinistrado || 'Não informado'}</Text>
+        <View style={visual(styles.bloco)}>
+          <Text style={visual(styles.rotulo)}>Conteúdo ministrado:</Text>
+          <Text style={visual(styles.valor)}>{item.conteudoMinistrado || 'Não informado'}</Text>
         </View>
-        <View style={styles.linha}>
-          <Text style={styles.rotulo}>Frequência:</Text>
-          <Text style={styles.valor}>{frequencia}</Text>
+        <View style={visual(styles.linha)}>
+          <Text style={visual(styles.rotulo)}>Frequência:</Text>
+          <Text style={visual(styles.valor)}>{frequencia}</Text>
         </View>
-        <View style={styles.bloco}>
-          <Text style={styles.rotulo}>Alunos presentes:</Text>
-          <Text style={styles.valor}>{formatarAlunos(item.alunosPresentes)}</Text>
+        <View style={visual(styles.bloco)}>
+          <Text style={visual(styles.rotulo)}>Alunos presentes:</Text>
+          <Text style={visual(styles.valor)}>{formatarAlunos(item.alunosPresentes)}</Text>
         </View>
-        <View style={styles.bloco}>
-          <Text style={styles.rotulo}>Alunos ausentes:</Text>
-          <Text style={styles.valor}>{formatarAlunos(item.alunosAusentes)}</Text>
+        <View style={visual(styles.bloco)}>
+          <Text style={visual(styles.rotulo)}>Alunos ausentes:</Text>
+          <Text style={visual(styles.valor)}>{formatarAlunos(item.alunosAusentes)}</Text>
         </View>
 
-        <Text style={styles.verDiario}>Ver diário completo ›</Text>
+        <Text style={visual(styles.verDiario)}>Ver diário completo ›</Text>
       </TouchableOpacity>
     );
   }
 
   return (
-    <SafeAreaView style={styles.container}>
-      <Text style={styles.subtitulo}>
+    <SafeAreaView style={visual(styles.container)}>
+      <Text style={visual(styles.subtitulo)}>
         Aqui aparecem somente os diários concluídos pelo professor logado.
       </Text>
 
@@ -148,9 +150,9 @@ export default function DiarioConsultado({ professor, navigation }) {
         data={diariosConcluidos}
         keyExtractor={(item) => item.id}
         renderItem={renderDiario}
-        contentContainerStyle={styles.lista}
+        contentContainerStyle={visual(styles.lista)}
         ListEmptyComponent={
-          <Text style={styles.vazio}>
+          <Text style={visual(styles.vazio)}>
             Nenhum diário concluído foi encontrado para este professor.
           </Text>
         }

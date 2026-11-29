@@ -1,3 +1,4 @@
+import { useVisual } from '../../components/common/Preferencias';
 import React, { useCallback, useState } from 'react';
 import { ScrollView, StyleSheet, Text } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
@@ -66,6 +67,7 @@ export function ultimasSolicitacoesDI({ pedidosEscolas, pedidosEdicao, pedidosPr
 }
 
 export default function TelaDI({ route, navigation }) {
+  const { visual } = useVisual();
   const nome = route.params?.nome ?? 'Administrador';
   const [dados, setDados] = useState({ pedidosEscolas: [], pedidosEdicao: [], pedidosPrefeitura: [] });
 
@@ -118,7 +120,7 @@ export default function TelaDI({ route, navigation }) {
   ];
 
   return (
-    <ScrollView style={styles.tela} contentContainerStyle={styles.conteudo}>
+    <ScrollView style={visual(styles.tela)} contentContainerStyle={visual(styles.conteudo)}>
       <Saudacao nome={nome} perfil="Diretoria de Inspeção" />
 
       <CartaoDestaque
@@ -132,7 +134,7 @@ export default function TelaDI({ route, navigation }) {
 
       <TituloSecao>Últimas solicitações</TituloSecao>
       {ultimas.length === 0 ? (
-        <Text style={styles.vazio}>Nenhuma solicitação aguardando o D.I.</Text>
+        <Text style={visual(styles.vazio)}>Nenhuma solicitação aguardando o D.I.</Text>
       ) : (
         ultimas.map((item) => (
           <ItemLista

@@ -1,3 +1,4 @@
+import { useVisual } from '../../components/common/Preferencias';
 import React from 'react';
 
 import {
@@ -9,6 +10,7 @@ import {
 } from 'react-native';
 
 export default function TelaEscolaEspecifica({ route, navigation }) {
+  const { visual } = useVisual();
 
   // Recebe os dados da escola selecionada na tela anterior
   const escola = route.params?.escola;
@@ -16,16 +18,16 @@ export default function TelaEscolaEspecifica({ route, navigation }) {
   // Verifica se os dados da escola foram recebidos
   if (!escola) {
     return (
-      <View style={styles.container}>
-        <Text style={styles.titulo}>
+      <View style={visual(styles.container)}>
+        <Text style={visual(styles.titulo)}>
           Escola não encontrada.
         </Text>
 
         <Pressable
-          style={styles.botao}
+          style={visual(styles.botao)}
           onPress={() => navigation.goBack()}
         >
-          <Text style={styles.textoBotao}>Voltar</Text>
+          <Text style={visual(styles.textoBotao)}>Voltar</Text>
         </Pressable>
       </View>
     );
@@ -33,56 +35,56 @@ export default function TelaEscolaEspecifica({ route, navigation }) {
 
   return (
     <ScrollView
-      style={styles.fundo}
-      contentContainerStyle={styles.container}
+      style={visual(styles.fundo)}
+      contentContainerStyle={visual(styles.container)}
     >
 
-      <Text style={styles.titulo}>
+      <Text style={visual(styles.titulo)}>
         Dados da escola
       </Text>
 
-      <Text style={styles.descricao}>
+      <Text style={visual(styles.descricao)}>
         Confira as informações da escola selecionada.
       </Text>
 
-      <View style={styles.card}>
+      <View style={visual(styles.card)}>
 
-        <Text style={styles.rotulo}>Nome da escola</Text>
-        <Text style={styles.valor}>{escola.nome.trim()}</Text>
+        <Text style={visual(styles.rotulo)}>Nome da escola</Text>
+        <Text style={visual(styles.valor)}>{escola.nome.trim()}</Text>
 
-        <View style={styles.divisor} />
+        <View style={visual(styles.divisor)} />
 
-        <Text style={styles.rotulo}>Identificação</Text>
-        <Text style={styles.valor}>{escola.id}</Text>
+        <Text style={visual(styles.rotulo)}>Identificação</Text>
+        <Text style={visual(styles.valor)}>{escola.id}</Text>
 
-        <View style={styles.divisor} />
+        <View style={visual(styles.divisor)} />
 
-        <Text style={styles.rotulo}>Código da escola</Text>
-        <Text style={styles.valor}>{escola.codigo}</Text>
+        <Text style={visual(styles.rotulo)}>Código da escola</Text>
+        <Text style={visual(styles.valor)}>{escola.codigo}</Text>
 
-        <View style={styles.divisor} />
+        <View style={visual(styles.divisor)} />
 
-        <Text style={styles.rotulo}>Endereço</Text>
-        <Text style={styles.valor}>{escola.endereco}</Text>
+        <Text style={visual(styles.rotulo)}>Endereço</Text>
+        <Text style={visual(styles.valor)}>{escola.endereco}</Text>
 
-        <View style={styles.divisor} />
+        <View style={visual(styles.divisor)} />
 
-        <Text style={styles.rotulo}>Cidade</Text>
-        <Text style={styles.valor}>{escola.cidade}</Text>
+        <Text style={visual(styles.rotulo)}>Cidade</Text>
+        <Text style={visual(styles.valor)}>{escola.cidade}</Text>
 
-        <View style={styles.divisor} />
+        <View style={visual(styles.divisor)} />
 
-        <Text style={styles.rotulo}>Estado</Text>
-        <Text style={styles.valor}>{escola.estado}</Text>
+        <Text style={visual(styles.rotulo)}>Estado</Text>
+        <Text style={visual(styles.valor)}>{escola.estado}</Text>
 
       </View>
 
-      <View style={styles.cardFuturo}>
-        <Text style={styles.tituloFuturo}>
+      <View style={visual(styles.cardFuturo)}>
+        <Text style={visual(styles.tituloFuturo)}>
           Funcionalidades futuras
         </Text>
 
-        <Text style={styles.textoFuturo}>
+        <Text style={visual(styles.textoFuturo)}>
           Aqui poderão ser adicionadas funcionalidades para
           gerenciar alunos, professores, turmas e outras
           informações relacionadas à escola.

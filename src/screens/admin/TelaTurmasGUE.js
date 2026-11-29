@@ -1,3 +1,4 @@
+import { useVisual } from '../../components/common/Preferencias';
 import ModalFormulario from '../../components/common/ModalFormulario';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -18,8 +19,9 @@ import useDadosAcademicos from '../../utils/useDadosAcademicos';
 const TURNOS = ['Manhã', 'Tarde', 'Noite', 'Integral'];
 
 function Opcoes({ opcoes, selecionada, onSelecionar }) {
+  const { visual } = useVisual();
   return (
-    <View style={styles.opcoes}>
+    <View style={visual(styles.opcoes)}>
       {opcoes.map((opcao) => {
         const marcada = opcao.valor === selecionada;
         return (
@@ -27,10 +29,10 @@ function Opcoes({ opcoes, selecionada, onSelecionar }) {
             key={opcao.valor}
             accessibilityRole="radio"
             accessibilityState={{ checked: marcada }}
-            style={[styles.opcao, marcada && styles.opcaoMarcada]}
+            style={visual([styles.opcao, marcada && styles.opcaoMarcada])}
             onPress={() => onSelecionar(opcao.valor)}
           >
-            <Text style={[styles.textoOpcao, marcada && styles.textoOpcaoMarcada]} numberOfLines={2}>
+            <Text style={visual([styles.textoOpcao, marcada && styles.textoOpcaoMarcada])} numberOfLines={2}>
               {opcao.rotulo}
             </Text>
           </Pressable>
@@ -41,6 +43,7 @@ function Opcoes({ opcoes, selecionada, onSelecionar }) {
 }
 
 export default function TelaTurmasGUE({ route }) {
+  const { visual, cor: corVisual } = useVisual();
   const { alunos, professorTurmas } = useDadosAcademicos();
   const formularioAberto = useRef(null);
   const [alunosIds, setAlunosIds] = useState([]);
@@ -170,26 +173,26 @@ export default function TelaTurmasGUE({ route }) {
   }
 
   return (
-    <View style={styles.tela}>
-      <ScrollView contentContainerStyle={styles.conteudo}>
-        <View style={styles.indicadores}>
-          <View style={styles.indicador}>
-            <Text style={styles.numero}>{turmas.length}</Text>
-            <Text style={styles.rotulo}>Turmas</Text>
+    <View style={visual(styles.tela)}>
+      <ScrollView contentContainerStyle={visual(styles.conteudo)}>
+        <View style={visual(styles.indicadores)}>
+          <View style={visual(styles.indicador)}>
+            <Text style={visual(styles.numero)}>{turmas.length}</Text>
+            <Text style={visual(styles.rotulo)}>Turmas</Text>
           </View>
-          <View style={styles.indicador}>
-            <Text style={styles.numero}>{escolas.length}</Text>
-            <Text style={styles.rotulo}>Escolas</Text>
+          <View style={visual(styles.indicador)}>
+            <Text style={visual(styles.numero)}>{escolas.length}</Text>
+            <Text style={visual(styles.rotulo)}>Escolas</Text>
           </View>
         </View>
 
         <Pressable
           accessibilityRole="button"
-          style={({ pressed }) => [styles.botaoPrincipal, pressed && styles.pressionado]}
+          style={visual(({ pressed }) => [styles.botaoPrincipal, pressed && styles.pressionado])}
           onPress={() => abrirFormulario(null)}
         >
-          <Ionicons name="add" size={20} color="#FFFFFF" />
-          <Text style={styles.textoBotaoPrincipal}>Solicitar nova turma</Text>
+          <Ionicons name="add" size={20} color={corVisual("#FFFFFF")} />
+          <Text style={visual(styles.textoBotaoPrincipal)}>Solicitar nova turma</Text>
         </Pressable>
 
         <CampoPesquisa
@@ -198,12 +201,12 @@ export default function TelaTurmasGUE({ route }) {
           placeholder="Pesquisar por turma, escola ou sala..."
         />
 
-        <Text style={styles.resultados}>
+        <Text style={visual(styles.resultados)}>
           {turmasFiltradas.length} turma(s) · toque para solicitar edição
         </Text>
 
         {turmasFiltradas.length === 0 ? (
-          <Text style={styles.vazio}>Nenhuma turma encontrada.</Text>
+          <Text style={visual(styles.vazio)}>Nenhuma turma encontrada.</Text>
         ) : (
           turmasFiltradas.map((turma) => (
             <ItemLista
@@ -218,25 +221,25 @@ export default function TelaTurmasGUE({ route }) {
       </ScrollView>
 
       <ModalFormulario visible={modalVisivel} titulo={turmaEmEdicao ? 'Solicitar edição da turma' : 'Solicitar nova turma'} onFechar={() => setModalVisivel(false)}>
-            <Text style={styles.subtituloModal}>A solicitação vai para o D.I. aprovar ou negar.</Text>
+            <Text style={visual(styles.subtituloModal)}>A solicitação vai para o D.I. aprovar ou negar.</Text>
 
-            <Text style={styles.rotuloCampo}>
-              Escola <Text style={styles.obrigatorio}>*</Text>
+            <Text style={visual(styles.rotuloCampo)}>
+              Escola <Text style={visual(styles.obrigatorio)}>*</Text>
             </Text>
             {turmaEmEdicao ? (
-              <Text style={styles.escolaFixa}>{nomeDaEscola(escolaId)}</Text>
+              <Text style={visual(styles.escolaFixa)}>{nomeDaEscola(escolaId)}</Text>
             ) : (
               <Selecao rotulo="Escola da turma" opcoes={escolas.map((escola) => ({ valor: escola.id, rotulo: escola.nome?.trim() }))} value={escolaId} onChange={setEscolaId} />
             )}
 
             <Selecao rotulo="Série" value={serie} onChange={setSerie} opcoes={['1º Ano', '2º Ano', '3º Ano', '4º Ano', '5º Ano', '6º Ano', '7º Ano', '8º Ano', '9º Ano', '1ª série do Ensino Médio', '2ª série do Ensino Médio', '3ª série do Ensino Médio', 'EJA'].map((s) => ({ valor: s, rotulo: s }))} />
             <CampoTexto rotulo="Nome da turma" obrigatorio placeholder="Ex.: 7º Ano A" value={nomeTurma} onChangeText={setNomeTurma} />
-            <View style={styles.linha}>
-              <CampoTexto style={styles.metade} rotulo="Sala" obrigatorio placeholder="Ex.: Sala 10" value={sala} onChangeText={setSala} />
-              <CampoTexto style={styles.metade} rotulo="Alunos" obrigatorio mascara="numero" placeholder="Ex.: 30" value={quantidadeAlunos} onChangeText={setQuantidadeAlunos} />
+            <View style={visual(styles.linha)}>
+              <CampoTexto style={visual(styles.metade)} rotulo="Sala" obrigatorio placeholder="Ex.: Sala 10" value={sala} onChangeText={setSala} />
+              <CampoTexto style={visual(styles.metade)} rotulo="Alunos" obrigatorio mascara="numero" placeholder="Ex.: 30" value={quantidadeAlunos} onChangeText={setQuantidadeAlunos} />
             </View>
 
-            <Text style={styles.rotuloCampo}>Turno</Text>
+            <Text style={visual(styles.rotuloCampo)}>Turno</Text>
             <Opcoes
               opcoes={TURNOS.map((t) => ({ valor: t, rotulo: t }))}
               selecionada={turno}
@@ -253,12 +256,12 @@ export default function TelaTurmasGUE({ route }) {
               onChangeText={setJustificativa}
             />
 
-            <View style={styles.botoesModal}>
-              <Pressable style={styles.botaoCancelar} onPress={() => setModalVisivel(false)}>
-                <Text style={styles.textoCancelar}>Cancelar</Text>
+            <View style={visual(styles.botoesModal)}>
+              <Pressable style={visual(styles.botaoCancelar)} onPress={() => setModalVisivel(false)}>
+                <Text style={visual(styles.textoCancelar)}>Cancelar</Text>
               </Pressable>
-              <Pressable style={styles.botaoEnviar} disabled={enviando} onPress={enviarSolicitacao}>
-                <Text style={styles.textoEnviar}>Enviar ao D.I.</Text>
+              <Pressable style={visual(styles.botaoEnviar)} disabled={enviando} onPress={enviarSolicitacao}>
+                <Text style={visual(styles.textoEnviar)}>Enviar ao D.I.</Text>
               </Pressable>
             </View>
       </ModalFormulario>

@@ -1,7 +1,10 @@
 import React from 'react';
 import { createStackNavigator } from '@react-navigation/stack';
 
-import BotaoSair from '../components/common/BotaoSair';
+import AcoesPainel from '../components/common/AcoesPainel';
+import Configuracoes from '../screens/common/Configuracoes';
+import Notificacoes from '../screens/common/Notificacoes';
+import { usePreferencias } from '../components/common/Preferencias';
 
 // Telas de autenticação.
 import LoginProfessor from '../screens/auth/LoginProfessor';
@@ -78,18 +81,29 @@ const opcoesPadrao = {
   cardStyle: { backgroundColor: '#F4F7FC' },
 };
 
-// Telas iniciais de cada perfil: sem seta de voltar e com "Sair" à direita.
-function opcoesTelaInicial(titulo, aoSair) {
+// Ações compartilhadas pelas telas iniciais de cada perfil.
+function opcoesTelaInicial(titulo, navigation, perfil, nome, codigo) {
   return {
     title: titulo,
     headerLeft: () => null,
-    headerRight: () => <BotaoSair onPress={aoSair} />,
+    headerRight: () => <AcoesPainel navigation={navigation} perfil={perfil} nome={nome} codigo={codigo} />,
   };
 }
 
 export default function AppNavigator({ professorLogado, setProfessorLogado }) {
+  const { escuro, preferencias } = usePreferencias();
+  const opcoes = { ...opcoesPadrao,
+    headerStyle: { ...opcoesPadrao.headerStyle, backgroundColor: escuro ? '#182433' : '#FFFFFF', borderBottomColor: escuro ? '#63758A' : '#E3E9F2' },
+    headerTintColor: escuro ? '#94BDFF' : '#2457C5',
+    headerTitleStyle: { ...opcoesPadrao.headerTitleStyle, fontSize: preferencias.textoAmpliado ? 21 : 18, color: escuro ? '#E2E8F0' : '#172B4D' },
+    cardStyle: { backgroundColor: escuro ? '#101923' : '#F4F7FC' },
+  };
   return (
-    <Stack.Navigator initialRouteName="Inicio" screenOptions={opcoesPadrao}>
+    <Stack.Navigator initialRouteName="Inicio" screenOptions={opcoes}>
+      <Stack.Screen name="Configuracoes" options={{ title: 'Configurações' }}>
+        {props => <Configuracoes {...props} aoSair={() => setProfessorLogado(null)} />}
+      </Stack.Screen>
+      <Stack.Screen name="Notificacoes" component={Notificacoes} options={{ title: 'Notificações' }} />
       {/* Escolha do perfil de acesso. */}
       <Stack.Screen name="Inicio" component={TelaInicial} options={{ headerShown: false }} />
 
@@ -111,10 +125,7 @@ export default function AppNavigator({ professorLogado, setProfessorLogado }) {
       <Stack.Screen
         name="TelaPrincipal"
         options={({ navigation }) =>
-          opcoesTelaInicial('Início', () => {
-            setProfessorLogado(null);
-            navigation.replace('Inicio');
-          })
+          opcoesTelaInicial('Início', navigation, 'professor', professorLogado?.nome, professorLogado?.codigo)
         }
       >
         {(props) => (
@@ -161,7 +172,7 @@ export default function AppNavigator({ professorLogado, setProfessorLogado }) {
       <Stack.Screen
         name="DI"
         component={TelaDI}
-        options={({ navigation }) => opcoesTelaInicial('Painel D.I.', () => navigation.replace('Inicio'))}
+        options={({ navigation, route }) => opcoesTelaInicial('Painel D.I.', navigation, 'DI', route.params?.nome, route.params?.codigo)}
       />
       <Stack.Screen name="PedidosEscolasDI" component={PedidosEscolasDI} options={{ title: 'Pedidos de escolas' }} />
       <Stack.Screen name="DetalhePedidoEscolaDI" component={DetalhePedidoEscolaDI} options={{ title: 'Pedido' }} />
@@ -177,7 +188,7 @@ export default function AppNavigator({ professorLogado, setProfessorLogado }) {
       <Stack.Screen
         name="GUE"
         component={TelaAdministrativa}
-        options={({ navigation }) => opcoesTelaInicial('Painel G.U.E.', () => navigation.replace('Inicio'))}
+        options={({ navigation, route }) => opcoesTelaInicial('Painel G.U.E.', navigation, 'GUE', route.params?.nome, route.params?.codigo)}
       />
       <Stack.Screen name="Escolas" component={EscolasScreen} options={{ title: 'Escolas' }} />
       <Stack.Screen name="EscolaEspecifica" component={TelaEscolaEspecifica} options={{ title: 'Escola' }} />

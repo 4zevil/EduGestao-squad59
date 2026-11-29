@@ -1,10 +1,12 @@
+import { useVisual } from '../components/common/Preferencias';
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 
 export default function Placeholder() {
+  const { visual } = useVisual();
   return (
-    <View style={styles.container}>
-      <Text style={styles.titulo}>Em construção</Text>
+    <View style={visual(styles.container)}>
+      <Text style={visual(styles.titulo)}>Em construção</Text>
       <Text>Esta funcionalidade do diário logo estará disponível.</Text>
     </View>
   );

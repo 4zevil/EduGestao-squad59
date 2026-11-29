@@ -1,20 +1,22 @@
+import { useVisual } from './Preferencias';
 import React from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function ModalFormulario({ visible, titulo, onFechar, children }) {
+  const { visual, cor: corVisual } = useVisual();
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onFechar}>
-      <KeyboardAvoidingView style={styles.fundo} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <SafeAreaView edges={['bottom']} style={styles.folha}>
-          <View style={styles.cabecalho}>
-            <Text accessibilityRole="header" style={styles.titulo}>{titulo}</Text>
-            <Pressable accessibilityRole="button" accessibilityLabel="Fechar formulário" onPress={onFechar} style={styles.fechar}>
-              <Ionicons name="close" size={24} color="#2457C5" />
+      <KeyboardAvoidingView style={visual(styles.fundo)} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <SafeAreaView edges={['bottom']} style={visual(styles.folha)}>
+          <View style={visual(styles.cabecalho)}>
+            <Text accessibilityRole="header" style={visual(styles.titulo)}>{titulo}</Text>
+            <Pressable accessibilityRole="button" accessibilityLabel="Fechar formulário" onPress={onFechar} style={visual(styles.fechar)}>
+              <Ionicons name="close" size={24} color={corVisual("#2457C5")} />
             </Pressable>
           </View>
-          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.conteudo}>
+          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={visual(styles.conteudo)}>
             {children}
           </ScrollView>
         </SafeAreaView>

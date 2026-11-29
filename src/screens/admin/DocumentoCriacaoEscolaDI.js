@@ -1,3 +1,4 @@
+import { useVisual } from '../../components/common/Preferencias';
 import React, { useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
@@ -83,15 +84,16 @@ function alternar(lista, valor) {
 }
 
 function Opcao({ rotulo, selecionada, onPress }) {
+  const { visual } = useVisual();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ selected: selecionada }}
       accessibilityLabel={rotulo}
       onPress={onPress}
-      style={[styles.opcao, selecionada && styles.opcaoSelecionada]}
+      style={visual([styles.opcao, selecionada && styles.opcaoSelecionada])}
     >
-      <Text style={[styles.textoOpcao, selecionada && styles.textoOpcaoSelecionada]}>
+      <Text style={visual([styles.textoOpcao, selecionada && styles.textoOpcaoSelecionada])}>
         {rotulo}
       </Text>
     </Pressable>
@@ -99,16 +101,18 @@ function Opcao({ rotulo, selecionada, onPress }) {
 }
 
 function Secao({ titulo, dica, children }) {
+  const { visual } = useVisual();
   return (
-    <View style={styles.secao}>
-      <Text style={styles.tituloSecao}>{titulo}</Text>
-      <Text style={styles.dicaSecao}>{dica}</Text>
-      <View style={styles.opcoes}>{children}</View>
+    <View style={visual(styles.secao)}>
+      <Text style={visual(styles.tituloSecao)}>{titulo}</Text>
+      <Text style={visual(styles.dicaSecao)}>{dica}</Text>
+      <View style={visual(styles.opcoes)}>{children}</View>
     </View>
   );
 }
 
 export default function DocumentoCriacaoEscolaDI({ navigation }) {
+  const { visual, cor: corVisual } = useVisual();
   const [nome, setNome] = useState('');
   const [endereco, setEndereco] = useState('');
   const [series, setSeries] = useState([]);
@@ -148,22 +152,22 @@ export default function DocumentoCriacaoEscolaDI({ navigation }) {
   }
 
   return (
-    <SafeAreaView style={styles.tela} edges={['bottom']}>
-      <StatusBar style="dark" />
+    <SafeAreaView style={visual(styles.tela)} edges={['bottom']}>
+      <StatusBar style={visual("dark")} />
 
 
       <ScrollView
-        style={styles.rolagem}
-        contentContainerStyle={styles.conteudo}
+        style={visual(styles.rolagem)}
+        contentContainerStyle={visual(styles.conteudo)}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.documento}>
-          <Text style={styles.seloDocumento}>DIRETORIA DE INSPEÇÃO</Text>
-          <Text style={styles.tituloDocumento}>
+        <View style={visual(styles.documento)}>
+          <Text style={visual(styles.seloDocumento)}>DIRETORIA DE INSPEÇÃO</Text>
+          <Text style={visual(styles.tituloDocumento)}>
             Documento de criação de novas escolas do D.I.
           </Text>
-          <Text style={styles.metaDocumento}>DI-CRI/2026 · 17/11/2026 · processo ilustrativo</Text>
-          <Text style={styles.textoDocumento}>
+          <Text style={visual(styles.metaDocumento)}>DI-CRI/2026 · 17/11/2026 · processo ilustrativo</Text>
+          <Text style={visual(styles.textoDocumento)}>
             Este documento registra a abertura de uma nova unidade na rede.
             Selecione o nome, o endereço, as séries, as matérias, os professores
             e os demais dados da escola. As opções são de demonstração e não
@@ -171,13 +175,13 @@ export default function DocumentoCriacaoEscolaDI({ navigation }) {
           </Text>
         </View>
 
-        <View style={styles.negacao}>
-          <View style={styles.linhaNegacao}>
-            <Ionicons name="alert-circle-outline" size={20} color="#B42318" />
-            <Text style={styles.tituloNegacao}>Motivo da negação</Text>
+        <View style={visual(styles.negacao)}>
+          <View style={visual(styles.linhaNegacao)}>
+            <Ionicons name="alert-circle-outline" size={20} color={corVisual("#B42318")} />
+            <Text style={visual(styles.tituloNegacao)}>Motivo da negação</Text>
           </View>
-          <Text style={styles.textoNegacao}>{MOTIVO_NEGACAO}</Text>
-          <Text style={styles.dataNegacao}>Parecer do D.I. em 05/11/2026 · processo ilustrativo</Text>
+          <Text style={visual(styles.textoNegacao)}>{MOTIVO_NEGACAO}</Text>
+          <Text style={visual(styles.dataNegacao)}>Parecer do D.I. em 05/11/2026 · processo ilustrativo</Text>
         </View>
 
         <Secao titulo="Nome" dica="Selecione o nome da nova escola">
@@ -291,14 +295,14 @@ export default function DocumentoCriacaoEscolaDI({ navigation }) {
         </Secao>
       </ScrollView>
 
-      <View style={styles.rodape}>
+      <View style={visual(styles.rodape)}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Enviar documento de criação de escola"
-          style={({ pressed }) => [styles.botaoEnviar, pressed && styles.botaoPressionado]}
+          style={visual(({ pressed }) => [styles.botaoEnviar, pressed && styles.botaoPressionado])}
           onPress={enviar}
         >
-          <Text style={styles.textoEnviar}>Enviar</Text>
+          <Text style={visual(styles.textoEnviar)}>Enviar</Text>
         </Pressable>
       </View>
     </SafeAreaView>

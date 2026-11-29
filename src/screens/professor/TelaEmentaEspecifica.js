@@ -1,3 +1,4 @@
+import { useVisual } from '../../components/common/Preferencias';
 // Importa o React para criar a tela.
 import React from 'react';
 
@@ -53,6 +54,7 @@ const ementa = {
 
 // Componente responsável por apresentar a ementa selecionada.
 export default function EmentaEspecifica({ navigation, route }) {
+  const { visual } = useVisual();
   // Permite receber dados de outra tela no futuro.
   // Enquanto ela não existe, usamos a ementa demonstrativa.
   const ementaSelecionada = route?.params?.ementa || ementa;
@@ -66,18 +68,18 @@ export default function EmentaEspecifica({ navigation, route }) {
   return (
     // Permite rolar a tela quando o conteúdo ultrapassa sua altura.
     <ScrollView
-      style={styles.tela}
-      contentContainerStyle={styles.conteudo}
+      style={visual(styles.tela)}
+      contentContainerStyle={visual(styles.conteudo)}
     >
       {/* Cabeçalho com botão de voltar, disciplina e exportação. */}
-      <View style={styles.cabecalho}>
+      <View style={visual(styles.cabecalho)}>
 
-        <View style={styles.informacoesCabecalho}>
-          <Text style={styles.tituloPrincipal}>
+        <View style={visual(styles.informacoesCabecalho)}>
+          <Text style={visual(styles.tituloPrincipal)}>
             {ementaSelecionada.disciplina}
           </Text>
 
-          <Text style={styles.subtituloPrincipal}>
+          <Text style={visual(styles.subtituloPrincipal)}>
             {ementaSelecionada.turma} · Ano letivo{' '}
             {ementaSelecionada.anoLetivo}
           </Text>
@@ -85,35 +87,35 @@ export default function EmentaEspecifica({ navigation, route }) {
       </View>
 
       {/* Cartão com a descrição e os dados gerais da ementa. */}
-      <View style={styles.cartaoAprovada}>
-        <Text style={styles.etiquetaAprovada}>
+      <View style={visual(styles.cartaoAprovada)}>
+        <Text style={visual(styles.etiquetaAprovada)}>
           {ementaSelecionada.status}
         </Text>
 
-        <Text style={styles.descricao}>
+        <Text style={visual(styles.descricao)}>
           {ementaSelecionada.descricao}
         </Text>
 
-        <View style={styles.divisor} />
+        <View style={visual(styles.divisor)} />
 
-        <View style={styles.dadosGerais}>
-          <View style={styles.dado}>
-            <Ionicons name="time-outline" size={18} style={styles.iconeDado} />
+        <View style={visual(styles.dadosGerais)}>
+          <View style={visual(styles.dado)}>
+            <Ionicons name="time-outline" size={18} style={visual(styles.iconeDado)} />
 
-            <View style={styles.dadoTexto}>
-              <Text style={styles.rotulo}>Carga horária</Text>
-              <Text style={styles.valor}>
+            <View style={visual(styles.dadoTexto)}>
+              <Text style={visual(styles.rotulo)}>Carga horária</Text>
+              <Text style={visual(styles.valor)}>
                 {ementaSelecionada.cargaHoraria} horas
               </Text>
             </View>
           </View>
 
-          <View style={styles.dado}>
-            <Ionicons name="grid-outline" size={18} style={styles.iconeDado} />
+          <View style={visual(styles.dado)}>
+            <Ionicons name="grid-outline" size={18} style={visual(styles.iconeDado)} />
 
-            <View style={styles.dadoTexto}>
-              <Text style={styles.rotulo}>Aulas semanais</Text>
-              <Text style={styles.valor}>
+            <View style={visual(styles.dadoTexto)}>
+              <Text style={visual(styles.rotulo)}>Aulas semanais</Text>
+              <Text style={visual(styles.valor)}>
                 {ementaSelecionada.aulasSemanais} aulas
               </Text>
             </View>
@@ -122,16 +124,16 @@ export default function EmentaEspecifica({ navigation, route }) {
       </View>
 
       {/* Seção com os objetivos de aprendizagem. */}
-      <Text style={styles.tituloSecao}>
+      <Text style={visual(styles.tituloSecao)}>
         Objetivos de aprendizagem
       </Text>
 
-      <View style={styles.cartao}>
+      <View style={visual(styles.cartao)}>
         {ementaSelecionada.objetivos.map((objetivo, indice) => (
-          <View key={indice} style={styles.linhaObjetivo}>
-            <Text style={styles.marcador}>•</Text>
+          <View key={indice} style={visual(styles.linhaObjetivo)}>
+            <Text style={visual(styles.marcador)}>•</Text>
 
-            <Text style={styles.textoObjetivo}>
+            <Text style={visual(styles.textoObjetivo)}>
               {objetivo}
             </Text>
           </View>
@@ -139,26 +141,26 @@ export default function EmentaEspecifica({ navigation, route }) {
       </View>
 
       {/* Seção com as unidades e os respectivos tópicos. */}
-      <Text style={styles.tituloSecao}>
+      <Text style={visual(styles.tituloSecao)}>
         Unidades e tópicos
       </Text>
 
-      <View style={styles.cartao}>
+      <View style={visual(styles.cartao)}>
         {ementaSelecionada.unidades.map((unidade, indice) => (
           <View key={unidade.numero}>
-            <View style={styles.linhaUnidade}>
-              <View style={styles.numeroUnidade}>
-                <Text style={styles.textoNumero}>
+            <View style={visual(styles.linhaUnidade)}>
+              <View style={visual(styles.numeroUnidade)}>
+                <Text style={visual(styles.textoNumero)}>
                   {unidade.numero}
                 </Text>
               </View>
 
-              <View style={styles.informacoesUnidade}>
-                <Text style={styles.tituloUnidade}>
+              <View style={visual(styles.informacoesUnidade)}>
+                <Text style={visual(styles.tituloUnidade)}>
                   {unidade.titulo}
                 </Text>
 
-                <Text style={styles.descricaoUnidade}>
+                <Text style={visual(styles.descricaoUnidade)}>
                   {unidade.descricao}
                 </Text>
               </View>
@@ -166,49 +168,49 @@ export default function EmentaEspecifica({ navigation, route }) {
 
             {/* Evita desenhar uma linha depois da última unidade. */}
             {indice < ementaSelecionada.unidades.length - 1 && (
-              <View style={styles.divisorUnidade} />
+              <View style={visual(styles.divisorUnidade)} />
             )}
           </View>
         ))}
       </View>
 
       {/* Seção que apresenta o andamento do conteúdo. */}
-      <Text style={styles.tituloSecao}>
+      <Text style={visual(styles.tituloSecao)}>
         Progresso do conteúdo
       </Text>
 
-      <View style={styles.cartao}>
-        <View style={styles.linhaProgresso}>
-          <Text style={styles.percentual}>
+      <View style={visual(styles.cartao)}>
+        <View style={visual(styles.linhaProgresso)}>
+          <Text style={visual(styles.percentual)}>
             {progresso}% ministrado
           </Text>
 
-          <Text style={styles.contagemAulas}>
+          <Text style={visual(styles.contagemAulas)}>
             {ementaSelecionada.aulasMinistradas} de{' '}
             {ementaSelecionada.totalAulas} aulas
           </Text>
         </View>
 
         {/* Barra visual que representa o percentual ministrado. */}
-        <View style={styles.fundoBarra}>
+        <View style={visual(styles.fundoBarra)}>
           <View
-            style={[
+            style={visual([
               styles.barraPreenchida,
               { width: `${progresso}%` },
-            ]}
+            ])}
           />
         </View>
 
         {/* Indica o último conteúdo ministrado. */}
-        <View style={styles.etiquetaMinistrado}>
-          <Text style={styles.textoMinistrado}>
+        <View style={visual(styles.etiquetaMinistrado)}>
+          <Text style={visual(styles.textoMinistrado)}>
             Ministrado: {ementaSelecionada.conteudoMinistrado}
           </Text>
         </View>
 
         {/* Indica o conteúdo previsto para as próximas aulas. */}
-        <View style={styles.etiquetaPrevisto}>
-          <Text style={styles.textoPrevisto}>
+        <View style={visual(styles.etiquetaPrevisto)}>
+          <Text style={visual(styles.textoPrevisto)}>
             Previsto: {ementaSelecionada.proximoConteudo}
           </Text>
         </View>

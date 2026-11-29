@@ -1,3 +1,4 @@
+import { useVisual } from '../../components/common/Preferencias';
 import useDadosAcademicos from '../../utils/useDadosAcademicos';
 
 // Importa o React e o hook useState para controlar os dados da tela.
@@ -17,6 +18,7 @@ import disciplinasData from '../../data/disciplinas.json';
 
 // Define a tela que apresenta os detalhes de uma turma.
 export default function TurmaEspecifica({ route, navigation }) {
+  const { visual } = useVisual();
   const { turmas: turmasData, alunos: alunosData, professorTurmas: professorTurmasData, escolas: escolasData } = useDadosAcademicos();
   // Recebe o ID da turma e o código do professor enviados pela tela anterior.
   const { turmaId, professorId } = route.params;
@@ -56,14 +58,14 @@ export default function TurmaEspecifica({ route, navigation }) {
   // Se o ID recebido não corresponder a nenhuma turma, apresenta uma mensagem.
   if (!turma) {
     return (
-      <View style={styles.container}>
-        <Text style={styles.titulo}>Turma não encontrada</Text>
+      <View style={visual(styles.container)}>
+        <Text style={visual(styles.titulo)}>Turma não encontrada</Text>
 
         <TouchableOpacity
-          style={styles.botao}
+          style={visual(styles.botao)}
           onPress={() => navigation.goBack()}
         >
-          <Text style={styles.textoBotao}>Voltar</Text>
+          <Text style={visual(styles.textoBotao)}>Voltar</Text>
         </TouchableOpacity>
       </View>
     );
@@ -71,60 +73,60 @@ export default function TurmaEspecifica({ route, navigation }) {
 
   // Monta a interface com os detalhes da turma.
   return (
-    <ScrollView contentContainerStyle={styles.container}>
+    <ScrollView contentContainerStyle={visual(styles.container)}>
       {/* Exibe o nome da turma selecionada. */}
-      <Text style={styles.titulo}>{turma.turma}</Text>
+      <Text style={visual(styles.titulo)}>{turma.turma}</Text>
 
-      {escola ? <Text style={styles.escola}>{escola.nome}</Text> : null}
+      {escola ? <Text style={visual(styles.escola)}>{escola.nome}</Text> : null}
 
-      <View style={styles.linhaInfo}>
-        <View style={styles.info}>
-          <Text style={styles.rotulo}>Turno</Text>
-          <Text style={styles.valor}>{turma.turno || 'Não informado'}</Text>
+      <View style={visual(styles.linhaInfo)}>
+        <View style={visual(styles.info)}>
+          <Text style={visual(styles.rotulo)}>Turno</Text>
+          <Text style={visual(styles.valor)}>{turma.turno || 'Não informado'}</Text>
         </View>
-        <View style={styles.info}>
-          <Text style={styles.rotulo}>Sala</Text>
-          <Text style={styles.valor}>{turma.sala}</Text>
+        <View style={visual(styles.info)}>
+          <Text style={visual(styles.rotulo)}>Sala</Text>
+          <Text style={visual(styles.valor)}>{turma.sala}</Text>
         </View>
-        <View style={styles.info}>
-          <Text style={styles.rotulo}>Alunos</Text>
-          <Text style={styles.valor}>{turma.alunos ?? alunosDaTurma.length}</Text>
+        <View style={visual(styles.info)}>
+          <Text style={visual(styles.rotulo)}>Alunos</Text>
+          <Text style={visual(styles.valor)}>{turma.alunos ?? alunosDaTurma.length}</Text>
         </View>
       </View>
 
       {/* Lista as disciplinas associadas ao professor nessa turma. */}
-      <Text style={styles.subtitulo}>Minhas disciplinas</Text>
+      <Text style={visual(styles.subtitulo)}>Minhas disciplinas</Text>
 
       {disciplinasDaTurma.length > 0 ? (
         disciplinasDaTurma.map((disciplina) => (
-          <View key={disciplina.id} style={styles.card}>
-            <Text style={styles.nomeDisciplina}>{disciplina.nome}</Text>
+          <View key={disciplina.id} style={visual(styles.card)}>
+            <Text style={visual(styles.nomeDisciplina)}>{disciplina.nome}</Text>
 
-            <Text style={styles.detalhe}>
+            <Text style={visual(styles.detalhe)}>
               Aulas semanais: {disciplina.aulasSemanais}
             </Text>
 
-            <Text style={styles.detalhe}>
+            <Text style={visual(styles.detalhe)}>
               Dias: {disciplina.diasSemana.join(', ')}
             </Text>
           </View>
         ))
       ) : (
-        <Text style={styles.mensagem}>
+        <Text style={visual(styles.mensagem)}>
           Nenhuma disciplina encontrada para esta turma e este professor.
         </Text>
       )}
 
       {/* Abre a lista de alunos, enviando o ID da turma selecionada. */}
       <TouchableOpacity
-        style={styles.botao}
+        style={visual(styles.botao)}
         onPress={() =>
           navigation.navigate('ListaAlunos', {
             turmaId: turma.id,
           })
         }
       >
-        <Text style={styles.textoBotao}>Ver todos os alunos</Text>
+        <Text style={visual(styles.textoBotao)}>Ver todos os alunos</Text>
       </TouchableOpacity>
     </ScrollView>
   );

@@ -1,3 +1,4 @@
+import { useVisual } from '../../components/common/Preferencias';
 import React, { useCallback, useMemo, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { FlatList, SafeAreaView, StyleSheet, Text, TouchableOpacity } from 'react-native';
@@ -41,6 +42,7 @@ function formatarStatus(status) {
 }
 
 export default function DiariosEletronicos({ professor, navigation }) {
+  const { visual } = useVisual();
   const [busca, setBusca] = useState('');
   // Guarda os diários carregados do armazenamento local.
 const [diariosData, setDiariosData] = useState([]);
@@ -138,36 +140,36 @@ useFocusEffect(
   }
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={visual(styles.container)}>
       <FlatList
         ListHeaderComponent={
           <>
             <TouchableOpacity
-              style={styles.botaoNovo}
+              style={visual(styles.botaoNovo)}
               activeOpacity={0.8}
               onPress={() => navigation.navigate('NovoDiario')}
             >
-              <Text style={styles.botaoNovoMais}>+</Text>
-              <Text style={styles.botaoNovoTexto}>Novo diário</Text>
+              <Text style={visual(styles.botaoNovoMais)}>+</Text>
+              <Text style={visual(styles.botaoNovoTexto)}>Novo diário</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
-              style={styles.botaoConsultados}
+              style={visual(styles.botaoConsultados)}
               activeOpacity={0.8}
               onPress={() => navigation.navigate('DiarioConsultado')}
             >
-              <Text style={styles.botaoConsultadosTexto}>Ver diários concluídos</Text>
+              <Text style={visual(styles.botaoConsultadosTexto)}>Ver diários concluídos</Text>
             </TouchableOpacity>
 
-            <CampoPesquisa value={busca} onChangeText={setBusca} placeholder="Pesquisar diários..." style={{ marginBottom: 20 }} />
+            <CampoPesquisa value={busca} onChangeText={setBusca} placeholder="Pesquisar diários..." style={visual({ marginBottom: 20 })} />
           </>
         }
         data={diariosFiltrados}
         keyExtractor={(item) => item.id}
         renderItem={renderCard}
-        contentContainerStyle={styles.listaContainer}
+        contentContainerStyle={visual(styles.listaContainer)}
         ListEmptyComponent={
-          <Text style={styles.emptyText}>
+          <Text style={visual(styles.emptyText)}>
             Nenhum diário encontrado para este professor.
           </Text>
         }

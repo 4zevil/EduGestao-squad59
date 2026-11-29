@@ -1,3 +1,4 @@
+import { useVisual } from '../../components/common/Preferencias';
 import React, { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
@@ -124,6 +125,7 @@ const CORES = {
 };
 
 export default function AvisosProfessor({ navigation, professor }) {
+  const { visual, cor: corVisual } = useVisual();
   const [avisos, setAvisos] = useState([]);
   const [carregando, setCarregando] = useState(true);
 
@@ -151,17 +153,17 @@ export default function AvisosProfessor({ navigation, professor }) {
   );
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.conteudo}>
-      <Text style={styles.descricao}>
+    <ScrollView style={visual(styles.container)} contentContainerStyle={visual(styles.conteudo)}>
+      <Text style={visual(styles.descricao)}>
         Respostas das suas solicitações, diários pendentes e aulas do dia.
       </Text>
 
       {carregando ? (
-        <ActivityIndicator size="large" color="#2457C5" style={styles.carregando} />
+        <ActivityIndicator size="large" color={corVisual("#2457C5")} style={visual(styles.carregando)} />
       ) : avisos.length === 0 ? (
-        <View style={styles.vazio}>
-          <Ionicons name="notifications-off-outline" size={36} color="#94A3B8" />
-          <Text style={styles.textoVazio}>Nenhum aviso no momento.</Text>
+        <View style={visual(styles.vazio)}>
+          <Ionicons name="notifications-off-outline" size={36} color={corVisual("#94A3B8")} />
+          <Text style={visual(styles.textoVazio)}>Nenhum aviso no momento.</Text>
         </View>
       ) : (
         avisos.map((aviso) => {
@@ -170,22 +172,22 @@ export default function AvisosProfessor({ navigation, professor }) {
             <Pressable
               key={aviso.id}
               accessibilityRole="button"
-              style={({ pressed }) => [styles.card, pressed && styles.cardPressionado]}
+              style={visual(({ pressed }) => [styles.card, pressed && styles.cardPressionado])}
               onPress={() => navigation.navigate(aviso.rota)}
             >
-              <View style={[styles.icone, { backgroundColor: cores.fundo }]}>
-                <Ionicons name={aviso.icone} size={22} color={cores.cor} />
+              <View style={visual([styles.icone, { backgroundColor: cores.fundo }])}>
+                <Ionicons name={aviso.icone} size={22} color={corVisual(cores.cor)} />
               </View>
-              <View style={styles.textos}>
-                <Text style={styles.tituloAviso}>{aviso.titulo}</Text>
+              <View style={visual(styles.textos)}>
+                <Text style={visual(styles.tituloAviso)}>{aviso.titulo}</Text>
                 {aviso.descricao ? (
-                  <Text style={styles.descricaoAviso}>{aviso.descricao}</Text>
+                  <Text style={visual(styles.descricaoAviso)}>{aviso.descricao}</Text>
                 ) : null}
                 {aviso.data ? (
-                  <Text style={styles.dataAviso}>Respondida em {aviso.data}</Text>
+                  <Text style={visual(styles.dataAviso)}>Respondida em {aviso.data}</Text>
                 ) : null}
               </View>
-              <Ionicons name="chevron-forward" size={18} color="#A0ACBA" />
+              <Ionicons name="chevron-forward" size={18} color={corVisual("#A0ACBA")} />
             </Pressable>
           );
         })

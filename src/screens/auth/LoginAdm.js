@@ -1,3 +1,4 @@
+import { useVisual } from '../../components/common/Preferencias';
 import { useState } from 'react';
 import {
   KeyboardAvoidingView,
@@ -22,6 +23,7 @@ const setores = [
 ];
 
 export default function LoginAdm({ navigation }) {
+  const { visual, cor: corVisual } = useVisual();
   const { width } = useWindowDimensions();
   const formWidth = Math.min(width - spacing.lg * 2, layout.maxFormWidth);
 
@@ -49,21 +51,21 @@ export default function LoginAdm({ navigation }) {
       return;
     }
 
-    navigation.replace(setor, { nome: administrador.nome });
+    navigation.replace(setor, { nome: administrador.nome, codigo: administrador.codigo });
   }
 
   return (
     <KeyboardAvoidingView
-      style={styles.root}
+      style={visual(styles.root)}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <ScrollView
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={styles.scrollContainer}
+        contentContainerStyle={visual(styles.scrollContainer)}
       >
-        <View style={[styles.card, { width: formWidth }]}>
-          <Text style={styles.title}>Login dos ADMs</Text>
-          <Text style={styles.subtitle}>Informe seus dados para continuar.</Text>
+        <View style={visual([styles.card, { width: formWidth }])}>
+          <Text style={visual(styles.title)}>Login dos ADMs</Text>
+          <Text style={visual(styles.subtitle)}>Informe seus dados para continuar.</Text>
 
           <CampoTexto
             rotulo="Código do administrador"
@@ -90,61 +92,61 @@ export default function LoginAdm({ navigation }) {
             autoComplete="off"
           />
 
-          <Text style={styles.label}>Área de acesso</Text>
+          <Text style={visual(styles.label)}>Área de acesso</Text>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Selecionar área de acesso"
             accessibilityState={{ expanded: opcoesAbertas }}
-            style={styles.select}
+            style={visual(styles.select)}
             onPress={() => setOpcoesAbertas(!opcoesAbertas)}
           >
-            <Text style={setor ? styles.selectText : styles.placeholder}>
+            <Text style={visual(setor ? styles.selectText : styles.placeholder)}>
               {setores.find((opcao) => opcao.valor === setor)?.rotulo ?? 'Selecione D.I ou G.U.E'}
             </Text>
-            <Ionicons name={opcoesAbertas ? 'chevron-up' : 'chevron-down'} size={18} color="#555" />
+            <Ionicons name={opcoesAbertas ? 'chevron-up' : 'chevron-down'} size={18} color={corVisual("#555")} />
           </Pressable>
 
           {opcoesAbertas && (
-            <View style={styles.options}>
+            <View style={visual(styles.options)}>
               {setores.map((opcao) => (
                 <Pressable
                   key={opcao.valor}
                   accessibilityRole="button"
-                  style={styles.option}
+                  style={visual(styles.option)}
                   onPress={() => {
                     setSetor(opcao.valor);
                     setOpcoesAbertas(false);
                     setErro('');
                   }}
                 >
-                  <Text style={styles.selectText}>{opcao.rotulo}</Text>
+                  <Text style={visual(styles.selectText)}>{opcao.rotulo}</Text>
                 </Pressable>
               ))}
             </View>
           )}
 
-          {erro ? <Text style={styles.error}>{erro}</Text> : null}
+          {erro ? <Text style={visual(styles.error)}>{erro}</Text> : null}
 
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Entrar"
-            style={({ pressed }) => [
+            style={visual(({ pressed }) => [
               styles.button,
               pressed && styles.buttonPressed,
-            ]}
+            ])}
             onPress={entrar}
           >
-            <Text style={styles.buttonText}>Entrar</Text>
+            <Text style={visual(styles.buttonText)}>Entrar</Text>
           </Pressable>
 
           {navigation && (
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Acessar como professor"
-              style={styles.switchButton}
+              style={visual(styles.switchButton)}
               onPress={() => navigation.navigate('LoginProfessor')}
             >
-              <Text style={styles.switchButtonText}>É professor? Acesse por aqui</Text>
+              <Text style={visual(styles.switchButtonText)}>É professor? Acesse por aqui</Text>
             </Pressable>
           )}
         </View>

@@ -1,3 +1,4 @@
+import { useVisual } from '../../components/common/Preferencias';
 import React from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
@@ -9,49 +10,50 @@ import { formatarDataPrefeituraDI } from '../../utils/pedidosPrefeituraDI';
 
 // Tela provisória: por enquanto apenas exibe o pedido enviado pela prefeitura.
 export default function PedidoPrefeituraDI({ route, navigation }) {
+  const { visual, cor: corVisual } = useVisual();
   const pedido = pedidos.find((item) => item.id === route.params?.pedidoId);
 
   return (
-    <SafeAreaView style={styles.tela} edges={['bottom']}>
-      <StatusBar style="dark" />
+    <SafeAreaView style={visual(styles.tela)} edges={['bottom']}>
+      <StatusBar style={visual("dark")} />
 
 
       {!pedido ? (
-        <View style={styles.vazio}>
-          <Ionicons name="alert-circle-outline" size={30} color="#8E9DB2" />
-          <Text style={styles.vazioTitulo}>Pedido não encontrado</Text>
-          <Text style={styles.vazioTexto}>Volte à lista e selecione outro pedido.</Text>
+        <View style={visual(styles.vazio)}>
+          <Ionicons name="alert-circle-outline" size={30} color={corVisual("#8E9DB2")} />
+          <Text style={visual(styles.vazioTitulo)}>Pedido não encontrado</Text>
+          <Text style={visual(styles.vazioTexto)}>Volte à lista e selecione outro pedido.</Text>
         </View>
       ) : (
-        <ScrollView contentContainerStyle={styles.conteudo} showsVerticalScrollIndicator={false}>
-          <View style={styles.card}>
-            <Text style={styles.rotulo}>ESCOLA PROPOSTA</Text>
-            <Text style={styles.nomeEscola}>{pedido.nomeEscolaProposta}</Text>
+        <ScrollView contentContainerStyle={visual(styles.conteudo)} showsVerticalScrollIndicator={false}>
+          <View style={visual(styles.card)}>
+            <Text style={visual(styles.rotulo)}>ESCOLA PROPOSTA</Text>
+            <Text style={visual(styles.nomeEscola)}>{pedido.nomeEscolaProposta}</Text>
 
-            <View style={styles.linhaInfo}>
-              <Ionicons name="location-outline" size={15} color="#8692A2" />
-              <Text style={styles.textoInfo}>Prefeitura de {pedido.municipio}/{pedido.uf}</Text>
+            <View style={visual(styles.linhaInfo)}>
+              <Ionicons name="location-outline" size={15} color={corVisual("#8692A2")} />
+              <Text style={visual(styles.textoInfo)}>Prefeitura de {pedido.municipio}/{pedido.uf}</Text>
             </View>
-            <View style={styles.linhaInfo}>
-              <Ionicons name="calendar-outline" size={15} color="#8692A2" />
-              <Text style={styles.textoInfo}>
+            <View style={visual(styles.linhaInfo)}>
+              <Ionicons name="calendar-outline" size={15} color={corVisual("#8692A2")} />
+              <Text style={visual(styles.textoInfo)}>
                 Recebido em {formatarDataPrefeituraDI(pedido.dataSolicitacao)}
               </Text>
             </View>
-            <View style={styles.linhaInfo}>
-              <Ionicons name="folder-outline" size={15} color="#8692A2" />
-              <Text style={styles.textoInfo}>{pedido.assunto}</Text>
+            <View style={visual(styles.linhaInfo)}>
+              <Ionicons name="folder-outline" size={15} color={corVisual("#8692A2")} />
+              <Text style={visual(styles.textoInfo)}>{pedido.assunto}</Text>
             </View>
           </View>
 
-          <View style={styles.card}>
-            <Text style={styles.rotulo}>TEXTO DA PREFEITURA</Text>
-            <Text style={styles.textoPrefeitura}>{pedido.textoPrefeitura}</Text>
+          <View style={visual(styles.card)}>
+            <Text style={visual(styles.rotulo)}>TEXTO DA PREFEITURA</Text>
+            <Text style={visual(styles.textoPrefeitura)}>{pedido.textoPrefeitura}</Text>
           </View>
 
-          <View style={styles.aviso}>
-            <Ionicons name="construct-outline" size={16} color="#946200" />
-            <Text style={styles.textoAviso}>
+          <View style={visual(styles.aviso)}>
+            <Ionicons name="construct-outline" size={16} color={corVisual("#946200")} />
+            <Text style={visual(styles.textoAviso)}>
               A redação da portaria será disponibilizada nesta tela em breve.
             </Text>
           </View>

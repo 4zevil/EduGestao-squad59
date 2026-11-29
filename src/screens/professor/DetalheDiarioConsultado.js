@@ -1,3 +1,4 @@
+import { useVisual } from '../../components/common/Preferencias';
 import React from 'react';
 import {
   SafeAreaView,
@@ -36,24 +37,25 @@ function limitarFrequencia(valor) {
 
 // Mostra a lista de alunos de um grupo (presentes ou ausentes).
 function ListaAlunos({ titulo, alunos, presente }) {
+  const { visual } = useVisual();
   return (
-    <View style={styles.card}>
-      <Text style={styles.cardTitulo}>
+    <View style={visual(styles.card)}>
+      <Text style={visual(styles.cardTitulo)}>
         {titulo} ({alunos.length})
       </Text>
 
       {alunos.length === 0 ? (
-        <Text style={styles.valor}>Nenhum</Text>
+        <Text style={visual(styles.valor)}>Nenhum</Text>
       ) : (
         alunos.map((aluno) => (
-          <View key={aluno.id} style={styles.aluno}>
+          <View key={aluno.id} style={visual(styles.aluno)}>
             <View
-              style={[
+              style={visual([
                 styles.marcador,
                 presente ? styles.marcadorPresente : styles.marcadorAusente,
-              ]}
+              ])}
             />
-            <Text style={styles.alunoNome}>{aluno.nome}</Text>
+            <Text style={visual(styles.alunoNome)}>{aluno.nome}</Text>
           </View>
         ))
       )}
@@ -62,6 +64,7 @@ function ListaAlunos({ titulo, alunos, presente }) {
 }
 
 export default function DetalheDiarioConsultado({ route }) {
+  const { visual } = useVisual();
   // Recebe o diário da lista; se vier só o id, procura no JSON.
   const diario =
     route?.params?.diario ||
@@ -69,8 +72,8 @@ export default function DetalheDiarioConsultado({ route }) {
 
   if (!diario) {
     return (
-      <SafeAreaView style={styles.container}>
-        <Text style={styles.vazio}>Diário não encontrado.</Text>
+      <SafeAreaView style={visual(styles.container)}>
+        <Text style={visual(styles.vazio)}>Diário não encontrado.</Text>
       </SafeAreaView>
     );
   }
@@ -80,69 +83,69 @@ export default function DetalheDiarioConsultado({ route }) {
   const frequencia = limitarFrequencia(diario.porcentagemFrequencia);
 
   return (
-    <SafeAreaView style={styles.container}>
-      <ScrollView contentContainerStyle={styles.conteudo}>
+    <SafeAreaView style={visual(styles.container)}>
+      <ScrollView contentContainerStyle={visual(styles.conteudo)}>
         {/* Cabeçalho com a aula, a turma e o status. */}
-        <View style={styles.cabecalho}>
-          <Text style={styles.titulo}>
+        <View style={visual(styles.cabecalho)}>
+          <Text style={visual(styles.titulo)}>
             {diario.aula} - {diario.turma}
           </Text>
-          <View style={styles.status}>
-            <Text style={styles.statusTexto}>Concluído</Text>
+          <View style={visual(styles.status)}>
+            <Text style={visual(styles.statusTexto)}>Concluído</Text>
           </View>
         </View>
-        <Text style={styles.subtitulo}>Diário {diario.id}</Text>
+        <Text style={visual(styles.subtitulo)}>Diário {diario.id}</Text>
 
         {/* Dados gerais da aula e do diário. */}
-        <View style={styles.card}>
-          <Text style={styles.cardTitulo}>Informações da aula</Text>
+        <View style={visual(styles.card)}>
+          <Text style={visual(styles.cardTitulo)}>Informações da aula</Text>
 
-          <View style={styles.linha}>
-            <Text style={styles.rotulo}>Professor:</Text>
-            <Text style={styles.valor}>{diario.professor}</Text>
+          <View style={visual(styles.linha)}>
+            <Text style={visual(styles.rotulo)}>Professor:</Text>
+            <Text style={visual(styles.valor)}>{diario.professor}</Text>
           </View>
-          <View style={styles.linha}>
-            <Text style={styles.rotulo}>Aula registrada:</Text>
-            <Text style={styles.valor}>
+          <View style={visual(styles.linha)}>
+            <Text style={visual(styles.rotulo)}>Aula registrada:</Text>
+            <Text style={visual(styles.valor)}>
               {diario.aula} ({diario.aulaId})
             </Text>
           </View>
-          <View style={styles.linha}>
-            <Text style={styles.rotulo}>Turma:</Text>
-            <Text style={styles.valor}>{diario.turma}</Text>
+          <View style={visual(styles.linha)}>
+            <Text style={visual(styles.rotulo)}>Turma:</Text>
+            <Text style={visual(styles.valor)}>{diario.turma}</Text>
           </View>
-          <View style={styles.linha}>
-            <Text style={styles.rotulo}>Data e hora da aula:</Text>
-            <Text style={styles.valor}>
+          <View style={visual(styles.linha)}>
+            <Text style={visual(styles.rotulo)}>Data e hora da aula:</Text>
+            <Text style={visual(styles.valor)}>
               {formatarDataHora(diario.dataAula, diario.horarioAula)}
             </Text>
           </View>
-          <View style={styles.linha}>
-            <Text style={styles.rotulo}>Diário concluído em:</Text>
-            <Text style={styles.valor}>
+          <View style={visual(styles.linha)}>
+            <Text style={visual(styles.rotulo)}>Diário concluído em:</Text>
+            <Text style={visual(styles.valor)}>
               {formatarDataHora(diario.dataConclusao, diario.horarioConclusao)}
             </Text>
           </View>
         </View>
 
         {/* Conteúdo dado na aula. */}
-        <View style={styles.card}>
-          <Text style={styles.cardTitulo}>Conteúdo ministrado</Text>
-          <Text style={styles.valor}>
+        <View style={visual(styles.card)}>
+          <Text style={visual(styles.cardTitulo)}>Conteúdo ministrado</Text>
+          <Text style={visual(styles.valor)}>
             {diario.conteudoMinistrado || 'Não informado'}
           </Text>
         </View>
 
         {/* Frequência com barra de progresso. */}
-        <View style={styles.card}>
-          <Text style={styles.cardTitulo}>Frequência</Text>
-          <Text style={styles.frequenciaValor}>
+        <View style={visual(styles.card)}>
+          <Text style={visual(styles.cardTitulo)}>Frequência</Text>
+          <Text style={visual(styles.frequenciaValor)}>
             {frequencia === null ? 'Não informada' : `${frequencia}%`}
           </Text>
-          <View style={styles.barraFundo}>
-            <View style={[styles.barra, { width: `${frequencia || 0}%` }]} />
+          <View style={visual(styles.barraFundo)}>
+            <View style={visual([styles.barra, { width: `${frequencia || 0}%` }])} />
           </View>
-          <Text style={styles.valor}>
+          <Text style={visual(styles.valor)}>
             {presentes.length} presente(s) e {ausentes.length} ausente(s)
           </Text>
         </View>

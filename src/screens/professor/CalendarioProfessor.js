@@ -1,3 +1,4 @@
+import { useVisual } from '../../components/common/Preferencias';
 
 import { useState, useEffect } from 'react';
 import {
@@ -50,6 +51,7 @@ export default function CalendarioProfessor({
     professorId = 'PROF123',
     onAbrirAula,
   }) {
+  const { visual } = useVisual();
   const { width } = useWindowDimensions();
   const isTabletOrDesktop = width >= breakpoints.tablet;
   const hoje = new Date();
@@ -112,37 +114,37 @@ export default function CalendarioProfessor({
   }
 
    return (
-    <ScrollView style={styles.container}>
+    <ScrollView style={visual(styles.container)}>
       <View
-        style={[
+        style={visual([
           styles.mainWrapper,
           isTabletOrDesktop && styles.mainWrapperWide,
-        ]}
+        ])}
       >
-        <View style={styles.calendario}>
-        <View style={styles.navegacao}>
-          <Pressable onPress={() => mudarMes(-1)} style={styles.seta}>
-            <Text style={styles.textoSeta}>‹</Text>
+        <View style={visual(styles.calendario)}>
+        <View style={visual(styles.navegacao)}>
+          <Pressable onPress={() => mudarMes(-1)} style={visual(styles.seta)}>
+            <Text style={visual(styles.textoSeta)}>‹</Text>
           </Pressable>
 
-          <Text style={styles.titulo}>
+          <Text style={visual(styles.titulo)}>
             {MESES[mes]} de {ano}
           </Text>
 
-          <Pressable onPress={() => mudarMes(1)} style={styles.seta}>
-            <Text style={styles.textoSeta}>›</Text>
+          <Pressable onPress={() => mudarMes(1)} style={visual(styles.seta)}>
+            <Text style={visual(styles.textoSeta)}>›</Text>
           </Pressable>
         </View>
 
-        <View style={styles.grade}>
+        <View style={visual(styles.grade)}>
           {['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map((dia, indice) => (
-            <Text key={`${dia}-${indice}`} style={styles.nomeDia}>
+            <Text key={`${dia}-${indice}`} style={visual(styles.nomeDia)}>
               {dia}
             </Text>
           ))}
 
           {Array.from({ length: primeiroDia }, (_, indice) => (
-            <View key={`vazio-${indice}`} style={styles.celula} />
+            <View key={`vazio-${indice}`} style={visual(styles.celula)} />
           ))}
 
           {Array.from({ length: quantidadeDias }, (_, indice) => {
@@ -159,27 +161,27 @@ export default function CalendarioProfessor({
               <Pressable
                 key={data}
                 onPress={() => setDataSelecionada(data)}
-                style={[
+                style={visual([
                   styles.celula,
                   temAula && styles.diaComAula,
                   selecionado && styles.diaSelecionado,
-                ]}
+                ])}
               >
                 <Text
-                  style={[
+                  style={visual([
                     styles.numeroDia,
                     selecionado && styles.textoSelecionado,
-                  ]}
+                  ])}
                 >
                   {dia}
                 </Text>
 
                 {temAula && (
                   <View
-                    style={[
+                    style={visual([
                       styles.ponto,
                       selecionado && styles.pontoSelecionado,
-                    ]}
+                    ])}
                   />
                 )}
               </Pressable>
@@ -188,13 +190,13 @@ export default function CalendarioProfessor({
         </View>
       </View>
 
-      <View style={styles.secaoAulas}>
-        <Text style={styles.dataTitulo}>
+      <View style={visual(styles.secaoAulas)}>
+        <Text style={visual(styles.dataTitulo)}>
           {formatarData(dataSelecionada)}
         </Text>
 
         {aulasDaData.length === 0 ? (
-          <Text style={styles.vazio}>
+          <Text style={visual(styles.vazio)}>
             Nenhuma aula programada neste dia.
           </Text>
         ) : (
@@ -214,25 +216,25 @@ export default function CalendarioProfessor({
               return (
                 <Pressable
                   key={aula.id}
-                  style={styles.card}
+                  style={visual(styles.card)}
                   onPress={() => onAbrirAula?.(aula)}
                 >
-                  <View style={styles.horario}>
-                    <Text style={styles.horarioTexto}>{aula.horario}</Text>
+                  <View style={visual(styles.horario)}>
+                    <Text style={visual(styles.horarioTexto)}>{aula.horario}</Text>
                   </View>
 
-                  <View style={styles.conteudoCard}>
-                    <Text style={styles.disciplina}>
+                  <View style={visual(styles.conteudoCard)}>
+                    <Text style={visual(styles.disciplina)}>
                       {disciplina?.nome ?? 'Disciplina'}
                     </Text>
                    {/* Exibe o nome da turma conforme a estrutura do JSON. */}
-<Text style={styles.turma}>
+<Text style={visual(styles.turma)}>
   {turma?.turma ?? turma?.nome ?? turma?.nomeTurma ?? 'Turma não encontrada'}
 </Text>
-                    <Text style={styles.sala}>Sala {aula.sala}</Text>
+                    <Text style={visual(styles.sala)}>Sala {aula.sala}</Text>
                   </View>
 
-                  <Text style={styles.setaCard}>›</Text>
+                  <Text style={visual(styles.setaCard)}>›</Text>
                 </Pressable>
               );
             })

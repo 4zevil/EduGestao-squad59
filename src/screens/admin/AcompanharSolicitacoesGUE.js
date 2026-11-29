@@ -1,3 +1,4 @@
+import { useVisual } from '../../components/common/Preferencias';
 import React, { useState, useEffect } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { CampoPesquisa } from '../../components/common/Campos';
@@ -7,6 +8,7 @@ import { carregarPedidosEdicao } from '../../utils/pedidosEdicaoStorage';
 
 
 export default function AcompanharSolicitacoesGUE({ navigation }) {
+  const { visual } = useVisual();
   const [pedidos, setPedidos] = useState([]);
   const [busca, setBusca] = useState('');
   const [filtroStatus, setFiltroStatus] = useState('todas');
@@ -57,14 +59,14 @@ export default function AcompanharSolicitacoesGUE({ navigation }) {
   });
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.conteudo}>
+    <ScrollView style={visual(styles.container)} contentContainerStyle={visual(styles.conteudo)}>
 
-      <Text style={styles.descricao}>
+      <Text style={visual(styles.descricao)}>
         Alterações de escolas e turmas enviadas para aprovação do D.I.
       </Text>
 
       {/* Filtros de status */}
-      <View style={styles.linhaFiltros}>
+      <View style={visual(styles.linhaFiltros)}>
         {[
           { id: 'todas', rotulo: 'Todas' },
           { id: 'pendente', rotulo: 'Pendentes' },
@@ -73,14 +75,14 @@ export default function AcompanharSolicitacoesGUE({ navigation }) {
         ].map((f) => (
           <Pressable
             key={f.id}
-            style={[styles.chipFiltro, filtroStatus === f.id && styles.chipFiltroAtivo]}
+            style={visual([styles.chipFiltro, filtroStatus === f.id && styles.chipFiltroAtivo])}
             onPress={() => setFiltroStatus(f.id)}
           >
             <Text
-              style={[
+              style={visual([
                 styles.chipFiltroTexto,
                 filtroStatus === f.id && styles.chipFiltroTextoAtivo,
-              ]}
+              ])}
             >
               {f.rotulo}
             </Text>
@@ -88,24 +90,24 @@ export default function AcompanharSolicitacoesGUE({ navigation }) {
         ))}
       </View>
 
-      <CampoPesquisa value={busca} onChangeText={setBusca} placeholder="Pesquisar por motivo, turma ou escola..." style={{ marginBottom: 10 }} />
+      <CampoPesquisa value={busca} onChangeText={setBusca} placeholder="Pesquisar por motivo, turma ou escola..." style={visual({ marginBottom: 10 })} />
 
-      <Text style={styles.contagem}>{filtradas.length} pedido(s) de edição encontrado(s)</Text>
+      <Text style={visual(styles.contagem)}>{filtradas.length} pedido(s) de edição encontrado(s)</Text>
 
       {carregando ? (
-        <Text style={styles.vazio}>Carregando pedidos de edição...</Text>
+        <Text style={visual(styles.vazio)}>Carregando pedidos de edição...</Text>
       ) : filtradas.length === 0 ? (
-        <View style={styles.cardVazio}>
-          <Text style={styles.textoCardVazio}>Nenhum pedido de edição enviado até o momento.</Text>
-          <Text style={styles.subCardVazio}>
+        <View style={visual(styles.cardVazio)}>
+          <Text style={visual(styles.textoCardVazio)}>Nenhum pedido de edição enviado até o momento.</Text>
+          <Text style={visual(styles.subCardVazio)}>
             Ao solicitar edição de turmas ou matriz curricular na tela de Escolas, seus pedidos de edição serão registrados e acompanhados aqui.
           </Text>
         </View>
       ) : (
         filtradas.map((item) => (
-          <View key={item.id} style={styles.card}>
-            <View style={styles.cabecalhoCard}>
-              <Text style={styles.tipoTitulo}>
+          <View key={item.id} style={visual(styles.card)}>
+            <View style={visual(styles.cabecalhoCard)}>
+              <Text style={visual(styles.tipoTitulo)}>
                 {item.tipo === 'edicao_turma' || item.acao === 'editar_turma'
                   ? 'Edição de Turma'
                   : item.tipo === 'criacao_turma' || item.acao === 'criar_turma'
@@ -115,86 +117,86 @@ export default function AcompanharSolicitacoesGUE({ navigation }) {
                   : 'Pedido de Edição'}
               </Text>
               <View
-                style={[
+                style={visual([
                   styles.badgeStatus,
                   { backgroundColor: bgStatus(item.status), borderColor: corStatus(item.status) },
-                ]}
+                ])}
               >
-                <Text style={[styles.badgeTexto, { color: corStatus(item.status) }]}>
+                <Text style={visual([styles.badgeTexto, { color: corStatus(item.status) }])}>
                   {item.status.toUpperCase()}
                 </Text>
               </View>
             </View>
 
             {item.escolaNome ? (
-              <Text style={styles.linhaInfo}>
-                <Text style={styles.rotulo}>Escola: </Text>
+              <Text style={visual(styles.linhaInfo)}>
+                <Text style={visual(styles.rotulo)}>Escola: </Text>
                 {item.escolaNome}
               </Text>
             ) : null}
 
             {item.dadosTurma ? (
-              <Text style={styles.linhaInfo}>
-                <Text style={styles.rotulo}>Turma: </Text>
+              <Text style={visual(styles.linhaInfo)}>
+                <Text style={visual(styles.rotulo)}>Turma: </Text>
                 {item.dadosTurma.turma} (Sala: {item.dadosTurma.sala || 'N/A'}) · Alunos:{' '}
                 {item.dadosTurma.alunos || 0}
               </Text>
             ) : null}
 
             {item.dados?.series ? (
-              <Text style={styles.linhaInfo}>
-                <Text style={styles.rotulo}>Séries: </Text>
+              <Text style={visual(styles.linhaInfo)}>
+                <Text style={visual(styles.rotulo)}>Séries: </Text>
                 {item.dados.series}
               </Text>
             ) : null}
 
             {item.dados?.materias ? (
-              <Text style={styles.linhaInfo}>
-                <Text style={styles.rotulo}>Disciplinas: </Text>
+              <Text style={visual(styles.linhaInfo)}>
+                <Text style={visual(styles.rotulo)}>Disciplinas: </Text>
                 {item.dados.materias}
               </Text>
             ) : null}
 
             {item.dados?.ementas ? (
-              <Text style={styles.linhaInfo}>
-                <Text style={styles.rotulo}>Ementas: </Text>
+              <Text style={visual(styles.linhaInfo)}>
+                <Text style={visual(styles.rotulo)}>Ementas: </Text>
                 {item.dados.ementas}
               </Text>
             ) : null}
 
-            <Text style={styles.linhaInfo}>
-              <Text style={styles.rotulo}>Justificativa enviada: </Text>
+            <Text style={visual(styles.linhaInfo)}>
+              <Text style={visual(styles.rotulo)}>Justificativa enviada: </Text>
               {item.motivo || 'Não informada'}
             </Text>
 
-            <Text style={styles.dataInfo}>
+            <Text style={visual(styles.dataInfo)}>
               Enviado em: {item.dataCriacao || 'Recente'} · ID: {item.id}
             </Text>
 
             {/* Parecer do DI (se já respondido) */}
             {item.status !== 'pendente' && (
               <View
-                style={[
+                style={visual([
                   styles.boxParecer,
                   {
                     backgroundColor: item.status === 'aprovada' ? '#F0FDF4' : '#FEF2F2',
                     borderColor: item.status === 'aprovada' ? '#86EFAC' : '#FECACA',
                   },
-                ]}
+                ])}
               >
                 <Text
-                  style={[
+                  style={visual([
                     styles.tituloParecer,
                     { color: item.status === 'aprovada' ? '#15803D' : '#DC2626' },
-                  ]}
+                  ])}
                 >
                   {item.status === 'aprovada' ? 'Parecer do D.I.: Aprovado' : 'Parecer do D.I.: Negado'}
                 </Text>
-                <Text style={styles.textoParecer}>
+                <Text style={visual(styles.textoParecer)}>
                   {item.parecer || (item.status === 'aprovada' ? 'Pedido aprovado pelo D.I.' : 'Pedido não autorizado.')}
                 </Text>
                 {item.dataResposta ? (
-                  <Text style={styles.dataParecer}>Respondido em: {item.dataResposta}</Text>
+                  <Text style={visual(styles.dataParecer)}>Respondido em: {item.dataResposta}</Text>
                 ) : null}
               </View>
             )}

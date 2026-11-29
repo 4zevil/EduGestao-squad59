@@ -1,3 +1,4 @@
+import { useVisual } from '../../components/common/Preferencias';
 
 import { useState, useEffect } from 'react';
 import {
@@ -26,6 +27,7 @@ import {
 } from '../../styles/theme';
 
 export default function SolicitacoesProfessor({ navigation, professor }) {
+  const { visual } = useVisual();
   const { width } = useWindowDimensions();
   const isTabletOrDesktop = width >= breakpoints.tablet;
 
@@ -91,30 +93,30 @@ export default function SolicitacoesProfessor({ navigation, professor }) {
   }
 
   return (
-    <ScrollView style={styles.container}>
+    <ScrollView style={visual(styles.container)}>
       <View
-        style={[
+        style={visual([
           styles.conteudo,
           isTabletOrDesktop && styles.conteudoWide,
-        ]}
+        ])}
       >
         <Pressable
-          style={styles.botaoNova}
+          style={visual(styles.botaoNova)}
           onPress={() =>
             navigation.navigate('NovaSolicitacao', { professor })
           }
         >
-          <Text style={styles.textoBotaoNova}>
+          <Text style={visual(styles.textoBotaoNova)}>
             + Nova solicitação
           </Text>
         </Pressable>
 
-        <CampoPesquisa value={busca} onChangeText={setBusca} placeholder="Pesquisar solicitações..." style={{ marginBottom: spacing.lg }} />
+        <CampoPesquisa value={busca} onChangeText={setBusca} placeholder="Pesquisar solicitações..." style={visual({ marginBottom: spacing.lg })} />
 
         {carregando ? (
-          <Text style={styles.textoVazio}>Carregando solicitações...</Text>
+          <Text style={visual(styles.textoVazio)}>Carregando solicitações...</Text>
         ) : solicitacoesFiltradas.length === 0 ? (
-          <Text style={styles.textoVazio}>
+          <Text style={visual(styles.textoVazio)}>
             Nenhuma solicitação encontrada.
           </Text>
         ) : (
@@ -122,41 +124,41 @@ export default function SolicitacoesProfessor({ navigation, professor }) {
             const dados = obterDadosAula(item.aulaId);
 
             return (
-              <View key={item.id} style={styles.card}>
-                <View style={styles.cabecalhoCard}>
-                  <Text style={styles.tipo}>
+              <View key={item.id} style={visual(styles.card)}>
+                <View style={visual(styles.cabecalhoCard)}>
+                  <Text style={visual(styles.tipo)}>
                     {item.tipo === 'reposicao'
                       ? 'Reposição de aula'
                       : 'Antecipação de aula'}
                   </Text>
 
                   <Text
-                    style={[
+                    style={visual([
                       styles.status,
                       { color: corStatus(item.status) },
-                    ]}
+                    ])}
                   >
                     {item.status}
                   </Text>
                 </View>
 
-                <Text style={styles.info}>
+                <Text style={visual(styles.info)}>
                   Aula: {dados?.disciplina?.nome || 'Não identificada'}
                 </Text>
 
-                <Text style={styles.info}>
+                <Text style={visual(styles.info)}>
                   Turma: {dados?.turma?.turma || 'Não identificada'}
                 </Text>
 
-                <Text style={styles.info}>
+                <Text style={visual(styles.info)}>
                   Nova data: {item.novaData}
                 </Text>
 
-                <Text style={styles.info}>
+                <Text style={visual(styles.info)}>
                   Novo horário: {item.novoHorario}
                 </Text>
 
-                <Text style={styles.motivo}>
+                <Text style={visual(styles.motivo)}>
                   Motivo: {item.motivo}
                 </Text>
               </View>

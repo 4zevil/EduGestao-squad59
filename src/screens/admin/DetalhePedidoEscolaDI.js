@@ -1,3 +1,4 @@
+import { useVisual } from '../../components/common/Preferencias';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
@@ -29,31 +30,34 @@ const ABAS = [
 ];
 
 function CabecalhoSecao({ titulo, extra }) {
+  const { visual } = useVisual();
   return (
-    <View style={styles.cabecalhoSecao}>
-      <Text style={styles.tituloSecao}>{titulo}</Text>
-      {extra ? <Text style={styles.extraSecao}>{extra}</Text> : null}
+    <View style={visual(styles.cabecalhoSecao)}>
+      <Text style={visual(styles.tituloSecao)}>{titulo}</Text>
+      {extra ? <Text style={visual(styles.extraSecao)}>{extra}</Text> : null}
     </View>
   );
 }
 
 function LinhaInformacao({ icone, rotulo, valor, ultima = false }) {
+  const { visual, cor: corVisual } = useVisual();
   if (!valor) return null;
 
   return (
-    <View style={[styles.linhaInformacao, ultima && styles.ultimaLinha]}>
-      <View style={styles.caixaIcone}>
-        <Ionicons name={icone} size={17} color="#6683A5" />
+    <View style={visual([styles.linhaInformacao, ultima && styles.ultimaLinha])}>
+      <View style={visual(styles.caixaIcone)}>
+        <Ionicons name={icone} size={17} color={corVisual("#6683A5")} />
       </View>
-      <View style={styles.informacao}>
-        <Text style={styles.rotulo}>{rotulo}</Text>
-        <Text style={styles.valor}>{valor}</Text>
+      <View style={visual(styles.informacao)}>
+        <Text style={visual(styles.rotulo)}>{rotulo}</Text>
+        <Text style={visual(styles.valor)}>{valor}</Text>
       </View>
     </View>
   );
 }
 
 function Resumo({ pedido }) {
+  const { visual, cor: corVisual } = useVisual();
   const { escola, parecer } = pedido;
   const projeto = pedido.projeto || (pedido.dados ? {
     titulo: pedido.dados.titulo || 'Projeto de Escola',
@@ -73,7 +77,7 @@ function Resumo({ pedido }) {
   return (
     <View>
       <CabecalhoSecao titulo="Dados da escola" />
-      <View style={styles.cartao}>
+      <View style={visual(styles.cartao)}>
         <LinhaInformacao icone="location-outline" rotulo="Localização" valor={valorEndereco} />
         <LinhaInformacao
           icone="business-outline"
@@ -89,41 +93,41 @@ function Resumo({ pedido }) {
       </View>
 
       <CabecalhoSecao titulo="Situação do pedido" />
-      <View style={[styles.cartao, styles.cartaoSituacao]}>
+      <View style={visual([styles.cartao, styles.cartaoSituacao])}>
         <StatusPedidoDI status={pedido.status} />
-        <Text style={styles.textoSituacao}>{categoria.descricao}</Text>
-        <Text style={styles.infoData}>
+        <Text style={visual(styles.textoSituacao)}>{categoria.descricao}</Text>
+        <Text style={visual(styles.infoData)}>
           Última movimentação: {formatarDataDI(pedido.atualizadoEm)}
         </Text>
       </View>
 
       <CabecalhoSecao titulo="Projeto escolar" />
-      <View style={styles.cartao}>
+      <View style={visual(styles.cartao)}>
         {projeto ? (
           <>
-            <Text style={styles.tituloCartao}>{projeto.titulo}</Text>
-            <Text style={styles.infoData}>
+            <Text style={visual(styles.tituloCartao)}>{projeto.titulo}</Text>
+            <Text style={visual(styles.infoData)}>
               Encaminhado em {formatarDataDI(projeto.enviadoEm)}
             </Text>
-            <Text style={styles.paragrafo}>{projeto.resumo}</Text>
+            <Text style={visual(styles.paragrafo)}>{projeto.resumo}</Text>
 
             {Array.isArray(turmasPropostas) && turmasPropostas.length > 0 && (
-              <View style={{ marginTop: 10, padding: 10, backgroundColor: '#EFF6FF', borderRadius: 8 }}>
-                <Text style={{ fontSize: 13, fontWeight: 'bold', color: '#1D4ED8', marginBottom: 4 }}>
+              <View style={visual({ marginTop: 10, padding: 10, backgroundColor: '#EFF6FF', borderRadius: 8 })}>
+                <Text style={visual({ fontSize: 13, fontWeight: 'bold', color: '#1D4ED8', marginBottom: 4 })}>
                   Turmas e Salas Propostas pelo G.U.E ({turmasPropostas.length}):
                 </Text>
                 {turmasPropostas.map((t, idx) => (
-                  <Text key={idx} style={{ fontSize: 12, color: '#1E293B', marginBottom: 2 }}>
+                  <Text key={idx} style={visual({ fontSize: 12, color: '#1E293B', marginBottom: 2 })}>
                     • {t.nome} — {t.sala} ({t.alunos} vagas · {t.turno})
                   </Text>
                 ))}
                 {(pedido.dados?.series || projeto.detalhes?.series) && (
-                  <Text style={{ fontSize: 12, color: '#475569', marginTop: 4, fontStyle: 'italic' }}>
+                  <Text style={visual({ fontSize: 12, color: '#475569', marginTop: 4, fontStyle: 'italic' })}>
                     Séries: {pedido.dados?.series || projeto.detalhes?.series}
                   </Text>
                 )}
                 {(pedido.dados?.disciplinas || projeto.detalhes?.disciplinas) && (
-                  <Text style={{ fontSize: 12, color: '#475569', marginTop: 2, fontStyle: 'italic' }}>
+                  <Text style={visual({ fontSize: 12, color: '#475569', marginTop: 2, fontStyle: 'italic' })}>
                     Disciplinas: {pedido.dados?.disciplinas || projeto.detalhes?.disciplinas}
                   </Text>
                 )}
@@ -131,11 +135,11 @@ function Resumo({ pedido }) {
             )}
           </>
         ) : (
-          <View style={styles.mensagemVazia}>
-            <Ionicons name="document-outline" size={24} color="#8A9EB8" />
-            <View style={styles.mensagemTexto}>
-              <Text style={styles.tituloCartao}>Projeto ainda não encaminhado</Text>
-              <Text style={styles.paragrafoSemMargem}>
+          <View style={visual(styles.mensagemVazia)}>
+            <Ionicons name="document-outline" size={24} color={corVisual("#8A9EB8")} />
+            <View style={visual(styles.mensagemTexto)}>
+              <Text style={visual(styles.tituloCartao)}>Projeto ainda não encaminhado</Text>
+              <Text style={visual(styles.paragrafoSemMargem)}>
                 A escola recebeu a portaria e ainda não enviou a proposta ao D.I.
               </Text>
             </View>
@@ -146,18 +150,18 @@ function Resumo({ pedido }) {
       {parecer && (
         <>
           <CabecalhoSecao titulo="Parecer do D.I." extra={formatarDataDI(parecer.data)} />
-          <View style={styles.cartao}>
-            <View style={styles.linhaParecer}>
+          <View style={visual(styles.cartao)}>
+            <View style={visual(styles.linhaParecer)}>
               <Ionicons
                 name={pedido.status === 'aprovado' ? 'checkmark-circle-outline' : 'alert-circle-outline'}
                 size={21}
-                color={categoria.cor}
+                color={corVisual(categoria.cor)}
               />
-              <Text style={[styles.textoParecer, { color: categoria.cor }]}>
+              <Text style={visual([styles.textoParecer, { color: categoria.cor }])}>
                 {pedido.status === 'aprovado' ? 'Projeto aceito' : 'Revisão necessária'}
               </Text>
             </View>
-            <Text style={styles.paragrafo}>{parecer.texto}</Text>
+            <Text style={visual(styles.paragrafo)}>{parecer.texto}</Text>
           </View>
         </>
       )}
@@ -166,12 +170,13 @@ function Resumo({ pedido }) {
 }
 
 function Portaria({ pedido }) {
+  const { visual, cor: corVisual } = useVisual();
   const anexos = Array.isArray(pedido.documentos) ? pedido.documentos : [];
 
   return (
     <View>
       <CabecalhoSecao titulo="Portaria recebida" />
-      <View style={styles.cartao}>
+      <View style={visual(styles.cartao)}>
         <LinhaInformacao
           icone="document-text-outline"
           rotulo="Número da portaria"
@@ -186,27 +191,27 @@ function Portaria({ pedido }) {
       </View>
 
       <CabecalhoSecao titulo="Texto da portaria" />
-      <View style={styles.cartao}>
-        <Text style={styles.paragrafoSemMargem}>{pedido.portaria.texto}</Text>
+      <View style={visual(styles.cartao)}>
+        <Text style={visual(styles.paragrafoSemMargem)}>{pedido.portaria.texto}</Text>
       </View>
 
       <CabecalhoSecao titulo="Documentos" extra={`${anexos.length} anexos`} />
-      <View style={styles.cartao}>
+      <View style={visual(styles.cartao)}>
         {anexos.length === 0 ? (
-          <View style={styles.mensagemVazia}>
-            <Ionicons name="folder-open-outline" size={24} color="#8A9EB8" />
-            <View style={styles.mensagemTexto}>
-              <Text style={styles.tituloCartao}>Nenhum anexo disponível</Text>
-              <Text style={styles.paragrafoSemMargem}>
+          <View style={visual(styles.mensagemVazia)}>
+            <Ionicons name="folder-open-outline" size={24} color={corVisual("#8A9EB8")} />
+            <View style={visual(styles.mensagemTexto)}>
+              <Text style={visual(styles.tituloCartao)}>Nenhum anexo disponível</Text>
+              <Text style={visual(styles.paragrafoSemMargem)}>
                 Não há documentos para abrir neste pedido.
               </Text>
             </View>
           </View>
         ) : (
           anexos.map((anexo, indice) => (
-            <View key={`${anexo.nome}-${indice}`} style={[styles.documento, indice > 0 && styles.documentoSeparado]}>
-              <Ionicons name="document-attach-outline" size={20} color="#5C7CA9" />
-              <Text style={styles.nomeDocumento}>{anexo.nome}</Text>
+            <View key={`${anexo.nome}-${indice}`} style={visual([styles.documento, indice > 0 && styles.documentoSeparado])}>
+              <Ionicons name="document-attach-outline" size={20} color={corVisual("#5C7CA9")} />
+              <Text style={visual(styles.nomeDocumento)}>{anexo.nome}</Text>
             </View>
           ))
         )}
@@ -216,32 +221,33 @@ function Portaria({ pedido }) {
 }
 
 function Historico({ pedido }) {
+  const { visual, cor: corVisual } = useVisual();
   const eventos = obterHistoricoPedidoDI(pedido);
   const aguardando = pedido.status === 'nova' || pedido.status === 'pendente';
 
   return (
     <View>
       <CabecalhoSecao titulo="Acompanhamento" extra={`${eventos.length} etapas`} />
-      <View style={styles.cartao}>
+      <View style={visual(styles.cartao)}>
         {eventos.map((evento, indice) => (
-          <View key={evento.id} style={styles.evento}>
-            <View style={styles.trilho}>
-              <View style={[styles.pontoEvento, indice === eventos.length - 1 && styles.ultimoPonto]} />
-              {indice < eventos.length - 1 && <View style={styles.linhaEvento} />}
+          <View key={evento.id} style={visual(styles.evento)}>
+            <View style={visual(styles.trilho)}>
+              <View style={visual([styles.pontoEvento, indice === eventos.length - 1 && styles.ultimoPonto])} />
+              {indice < eventos.length - 1 && <View style={visual(styles.linhaEvento)} />}
             </View>
-            <View style={[styles.conteudoEvento, indice === eventos.length - 1 && styles.ultimoEvento]}>
-              <Text style={styles.dataEvento}>{formatarDataDI(evento.data)}</Text>
-              <Text style={styles.tituloEvento}>{evento.titulo}</Text>
-              {evento.descricao ? <Text style={styles.descricaoEvento}>{evento.descricao}</Text> : null}
+            <View style={visual([styles.conteudoEvento, indice === eventos.length - 1 && styles.ultimoEvento])}>
+              <Text style={visual(styles.dataEvento)}>{formatarDataDI(evento.data)}</Text>
+              <Text style={visual(styles.tituloEvento)}>{evento.titulo}</Text>
+              {evento.descricao ? <Text style={visual(styles.descricaoEvento)}>{evento.descricao}</Text> : null}
             </View>
           </View>
         ))}
       </View>
 
       {aguardando && (
-        <View style={styles.avisoAndamento}>
-          <Ionicons name="time-outline" size={20} color="#9B7520" />
-          <Text style={styles.textoAvisoAndamento}>
+        <View style={visual(styles.avisoAndamento)}>
+          <Ionicons name="time-outline" size={20} color={corVisual("#9B7520")} />
+          <Text style={visual(styles.textoAvisoAndamento)}>
             {pedido.status === 'nova'
               ? 'Aguardando o envio do projeto pela escola.'
               : 'Projeto enviado ao D.I. Aguardando o parecer.'}
@@ -253,6 +259,7 @@ function Historico({ pedido }) {
 }
 
 export default function DetalhePedidoEscolaDI({ navigation, route }) {
+  const { visual, cor: corVisual } = useVisual();
   const [pedido, setPedido] = useState(null);
 
   useEffect(() => {
@@ -352,9 +359,9 @@ export default function DetalhePedidoEscolaDI({ navigation, route }) {
 
   if (carregandoPedido) {
     return (
-      <SafeAreaView style={styles.tela} edges={['bottom']}>
-        <View style={styles.conteudoNaoEncontrado}>
-          <Text style={styles.tituloCartao}>Carregando pedido...</Text>
+      <SafeAreaView style={visual(styles.tela)} edges={['bottom']}>
+        <View style={visual(styles.conteudoNaoEncontrado)}>
+          <Text style={visual(styles.tituloCartao)}>Carregando pedido...</Text>
         </View>
       </SafeAreaView>
     );
@@ -362,11 +369,11 @@ export default function DetalhePedidoEscolaDI({ navigation, route }) {
 
   if (!pedido) {
     return (
-      <SafeAreaView style={styles.tela} edges={['bottom']}>
-        <View style={styles.conteudoNaoEncontrado}>
-          <Text style={styles.tituloCartao}>Pedido não encontrado.</Text>
+      <SafeAreaView style={visual(styles.tela)} edges={['bottom']}>
+        <View style={visual(styles.conteudoNaoEncontrado)}>
+          <Text style={visual(styles.tituloCartao)}>Pedido não encontrado.</Text>
           <Pressable onPress={() => navigation.goBack()} accessibilityRole="button">
-            <Text style={styles.textoVoltar}>Voltar à lista</Text>
+            <Text style={visual(styles.textoVoltar)}>Voltar à lista</Text>
           </Pressable>
         </View>
       </SafeAreaView>
@@ -374,20 +381,20 @@ export default function DetalhePedidoEscolaDI({ navigation, route }) {
   }
 
   return (
-    <SafeAreaView style={styles.tela} edges={['bottom']}>
-      <StatusBar style="dark" />
+    <SafeAreaView style={visual(styles.tela)} edges={['bottom']}>
+      <StatusBar style={visual("dark")} />
 
-      <View style={styles.areaEscola}>
-        <Text style={styles.nomeEscola} numberOfLines={3}>{pedido.escola.nome}</Text>
-        <View style={styles.linhaStatus}>
+      <View style={visual(styles.areaEscola)}>
+        <Text style={visual(styles.nomeEscola)} numberOfLines={3}>{pedido.escola.nome}</Text>
+        <View style={visual(styles.linhaStatus)}>
           <StatusPedidoDI status={pedido.status} />
           {pedido.simulado && (
-            <Text style={styles.indicacaoExemplo}>Processo ilustrativo</Text>
+            <Text style={visual(styles.indicacaoExemplo)}>Processo ilustrativo</Text>
           )}
         </View>
       </View>
 
-      <View style={styles.abas}>
+      <View style={visual(styles.abas)}>
         {ABAS.map((aba) => {
           const ativa = abaAtiva === aba.id;
           return (
@@ -396,10 +403,10 @@ export default function DetalhePedidoEscolaDI({ navigation, route }) {
               accessibilityRole="tab"
               accessibilityState={{ selected: ativa }}
               accessibilityLabel={`Abrir ${aba.titulo}`}
-              style={[styles.aba, ativa && styles.abaAtiva]}
+              style={visual([styles.aba, ativa && styles.abaAtiva])}
               onPress={() => setAbaAtiva(aba.id)}
             >
-              <Text style={[styles.textoAba, ativa && styles.textoAbaAtiva]}>{aba.titulo}</Text>
+              <Text style={visual([styles.textoAba, ativa && styles.textoAbaAtiva])}>{aba.titulo}</Text>
             </Pressable>
           );
         })}
@@ -407,8 +414,8 @@ export default function DetalhePedidoEscolaDI({ navigation, route }) {
 
       <ScrollView
         key={abaAtiva}
-        style={styles.rolagem}
-        contentContainerStyle={styles.conteudo}
+        style={visual(styles.rolagem)}
+        contentContainerStyle={visual(styles.conteudo)}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="always"
         keyboardDismissMode="none"
@@ -420,9 +427,9 @@ export default function DetalhePedidoEscolaDI({ navigation, route }) {
         {['nova', 'pendente'].includes(
   pedido.status?.toLowerCase()
 ) && (
-          <View style={styles.areaDecisao}>
+          <View style={visual(styles.areaDecisao)}>
             <CabecalhoSecao titulo="Resposta do D.I." />
-            <Text style={styles.textoAjudaDecisao}>
+            <Text style={visual(styles.textoAjudaDecisao)}>
               Aprove o projeto ou negue informando o motivo para a escola realizar os ajustes.
             </Text>
             <CampoTexto
@@ -435,26 +442,26 @@ export default function DetalhePedidoEscolaDI({ navigation, route }) {
               blurOnSubmit={false}
               scrollEnabled
             />
-            <View style={styles.botoesDecisao}>
+            <View style={visual(styles.botoesDecisao)}>
               <Pressable
                 accessibilityRole="button"
                 disabled={salvando || pedido?.status === 'nova'}
-                style={[styles.botaoNegar, salvando && styles.botaoDesabilitado]}
+                style={visual([styles.botaoNegar, salvando && styles.botaoDesabilitado])}
                 onPress={() => decidirPedido('negado')}
                 hitSlop={8}
               >
-                <Ionicons name="close-circle-outline" size={18} color="#B42318" />
-                <Text style={styles.textoBotaoNegar}>Negar</Text>
+                <Ionicons name="close-circle-outline" size={18} color={corVisual("#B42318")} />
+                <Text style={visual(styles.textoBotaoNegar)}>Negar</Text>
               </Pressable>
               <Pressable
                 accessibilityRole="button"
                 disabled={salvando || pedido?.status === 'nova'}
-                style={[styles.botaoAprovar, salvando && styles.botaoDesabilitado]}
+                style={visual([styles.botaoAprovar, salvando && styles.botaoDesabilitado])}
                 onPress={() => decidirPedido('aprovado')}
                 hitSlop={8}
               >
-                <Ionicons name="checkmark-circle-outline" size={18} color="#FFFFFF" />
-                <Text style={styles.textoBotaoAprovar}>{salvando ? 'Salvando...' : 'Aprovar'}</Text>
+                <Ionicons name="checkmark-circle-outline" size={18} color={corVisual("#FFFFFF")} />
+                <Text style={visual(styles.textoBotaoAprovar)}>{salvando ? 'Salvando...' : 'Aprovar'}</Text>
               </Pressable>
             </View>
           </View>

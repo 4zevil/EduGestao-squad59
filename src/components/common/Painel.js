@@ -1,3 +1,4 @@
+import { useVisual } from './Preferencias';
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -25,12 +26,13 @@ export function dataPorExtenso(data = new Date()) {
 
 // Saudação no topo das telas iniciais.
 export function Saudacao({ nome, perfil, direita }) {
+  const { visual } = useVisual();
   return (
-    <View style={estilos.saudacao}>
-      <View style={estilos.saudacaoTextos}>
-        <Text style={estilos.perfil}>{perfil}</Text>
-        <Text style={estilos.nome} numberOfLines={1}>Olá, {nome}</Text>
-        <Text style={estilos.data}>{dataPorExtenso()}</Text>
+    <View style={visual(estilos.saudacao)}>
+      <View style={visual(estilos.saudacaoTextos)}>
+        <Text style={visual(estilos.perfil)}>{perfil}</Text>
+        <Text style={visual(estilos.nome)} numberOfLines={1}>Olá, {nome}</Text>
+        <Text style={visual(estilos.data)}>{dataPorExtenso()}</Text>
       </View>
       {direita}
     </View>
@@ -39,32 +41,33 @@ export function Saudacao({ nome, perfil, direita }) {
 
 // Cartão azul de destaque (pendências, próxima aula etc.).
 export function CartaoDestaque({ titulo, descricao, valor, acao, onPress, children }) {
+  const { visual, cor: corVisual } = useVisual();
   const Conteudo = (
     <>
-      <View style={estilos.destaqueLinha}>
-        <View style={estilos.destaqueTextos}>
-          <Text style={estilos.destaqueTitulo}>{titulo}</Text>
-          {descricao ? <Text style={estilos.destaqueDescricao}>{descricao}</Text> : null}
+      <View style={visual(estilos.destaqueLinha)}>
+        <View style={visual(estilos.destaqueTextos)}>
+          <Text style={visual(estilos.destaqueTitulo)}>{titulo}</Text>
+          {descricao ? <Text style={visual(estilos.destaqueDescricao)}>{descricao}</Text> : null}
         </View>
-        {valor !== undefined ? <Text style={estilos.destaqueValor}>{valor}</Text> : null}
+        {valor !== undefined ? <Text style={visual(estilos.destaqueValor)}>{valor}</Text> : null}
       </View>
       {children}
       {acao ? (
-        <View style={estilos.destaqueAcao}>
-          <Text style={estilos.destaqueAcaoTexto}>{acao}</Text>
-          <Ionicons name="chevron-forward" size={16} color="#FFFFFF" />
+        <View style={visual(estilos.destaqueAcao)}>
+          <Text style={visual(estilos.destaqueAcaoTexto)}>{acao}</Text>
+          <Ionicons name="chevron-forward" size={16} color={corVisual("#FFFFFF")} />
         </View>
       ) : null}
     </>
   );
 
-  if (!onPress) return <View style={estilos.destaque}>{Conteudo}</View>;
+  if (!onPress) return <View style={visual(estilos.destaque)}>{Conteudo}</View>;
 
   return (
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => [estilos.destaque, pressed && estilos.pressionado]}
+      style={visual(({ pressed }) => [estilos.destaque, pressed && estilos.pressionado])}
     >
       {Conteudo}
     </Pressable>
@@ -72,38 +75,40 @@ export function CartaoDestaque({ titulo, descricao, valor, acao, onPress, childr
 }
 
 export function TituloSecao({ children }) {
-  return <Text style={estilos.tituloSecao}>{children}</Text>;
+  const { visual } = useVisual();
+  return <Text style={visual(estilos.tituloSecao)}>{children}</Text>;
 }
 
 // Grade de atalhos com ícone, título e contador opcional.
 export function GradeAtalhos({ itens, colunas = 2 }) {
+  const { visual, cor: corVisual } = useVisual();
   return (
-    <View style={estilos.grade}>
+    <View style={visual(estilos.grade)}>
       {itens.map((item) => (
         <Pressable
           key={item.titulo}
           accessibilityRole="button"
           accessibilityLabel={item.titulo}
           onPress={item.onPress}
-          style={({ pressed }) => [
+          style={visual(({ pressed }) => [
             estilos.atalho,
             { width: colunas === 3 ? '31.5%' : '48.5%' },
             pressed && estilos.pressionado,
-          ]}
+          ])}
         >
-          <View style={estilos.atalhoTopo}>
-            <View style={estilos.atalhoIcone}>
-              <Ionicons name={item.icone} size={22} color={CORES.primaria} />
+          <View style={visual(estilos.atalhoTopo)}>
+            <View style={visual(estilos.atalhoIcone)}>
+              <Ionicons name={item.icone} size={22} color={corVisual(CORES.primaria)} />
             </View>
             {item.contador ? (
-              <View style={estilos.contador}>
-                <Text style={estilos.contadorTexto}>{item.contador}</Text>
+              <View style={visual(estilos.contador)}>
+                <Text style={visual(estilos.contadorTexto)}>{item.contador}</Text>
               </View>
             ) : null}
           </View>
-          <Text style={estilos.atalhoTitulo} numberOfLines={2}>{item.titulo}</Text>
+          <Text style={visual(estilos.atalhoTitulo)} numberOfLines={2}>{item.titulo}</Text>
           {item.descricao && colunas !== 3 ? (
-            <Text style={estilos.atalhoDescricao} numberOfLines={2}>{item.descricao}</Text>
+            <Text style={visual(estilos.atalhoDescricao)} numberOfLines={2}>{item.descricao}</Text>
           ) : null}
         </Pressable>
       ))}
@@ -113,24 +118,25 @@ export function GradeAtalhos({ itens, colunas = 2 }) {
 
 // Linha de lista compacta (ícone, título, detalhe e etiqueta de status).
 export function ItemLista({ icone, titulo, detalhe, etiqueta, corEtiqueta, onPress }) {
+  const { visual, cor: corVisual } = useVisual();
   return (
     <Pressable
       accessibilityRole={onPress ? 'button' : undefined}
       onPress={onPress}
       disabled={!onPress}
-      style={({ pressed }) => [estilos.item, pressed && estilos.pressionado]}
+      style={visual(({ pressed }) => [estilos.item, pressed && estilos.pressionado])}
     >
       {icone ? (
-        <View style={estilos.itemIcone}>
-          <Ionicons name={icone} size={20} color={CORES.primaria} />
+        <View style={visual(estilos.itemIcone)}>
+          <Ionicons name={icone} size={20} color={corVisual(CORES.primaria)} />
         </View>
       ) : null}
-      <View style={estilos.itemTextos}>
-        <Text style={estilos.itemTitulo} numberOfLines={2}>{titulo}</Text>
-        {detalhe ? <Text style={estilos.itemDetalhe} numberOfLines={2}>{detalhe}</Text> : null}
+      <View style={visual(estilos.itemTextos)}>
+        <Text style={visual(estilos.itemTitulo)} numberOfLines={2}>{titulo}</Text>
+        {detalhe ? <Text style={visual(estilos.itemDetalhe)} numberOfLines={2}>{detalhe}</Text> : null}
       </View>
       {etiqueta ? <Etiqueta texto={etiqueta} cor={corEtiqueta} /> : null}
-      {onPress ? <Ionicons name="chevron-forward" size={18} color="#A0ACBA" /> : null}
+      {onPress ? <Ionicons name="chevron-forward" size={18} color={corVisual("#A0ACBA")} /> : null}
     </Pressable>
   );
 }
@@ -144,10 +150,11 @@ const CORES_ETIQUETA = {
 
 // Etiqueta de status padrão (Pendente, Aprovada, Negada...).
 export function Etiqueta({ texto, cor = 'info' }) {
+  const { visual } = useVisual();
   const [frente, fundo] = CORES_ETIQUETA[cor] || CORES_ETIQUETA.info;
   return (
-    <View style={[estilos.etiqueta, { backgroundColor: fundo }]}>
-      <Text style={[estilos.etiquetaTexto, { color: frente }]}>{texto}</Text>
+    <View style={visual([estilos.etiqueta, { backgroundColor: fundo }])}>
+      <Text style={visual([estilos.etiquetaTexto, { color: frente }])}>{texto}</Text>
     </View>
   );
 }

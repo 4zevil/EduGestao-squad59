@@ -1,3 +1,4 @@
+import { useVisual } from '../../components/common/Preferencias';
 import useDadosAcademicos from '../../utils/useDadosAcademicos';
 
 import React, { useMemo, useState } from 'react';
@@ -27,6 +28,7 @@ export default function PlaceholderNovoDiario({
   route,
   professor,
 }) {
+  const { visual } = useVisual();
   const { turmas: turmasData, alunos: alunosData, professorTurmas: professorTurmasData } = useDadosAcademicos();
   // Recupera o diário enviado pela tela anterior, se existir.
   const diarioExistente = route.params?.diario || null;
@@ -255,11 +257,11 @@ export default function PlaceholderNovoDiario({
 
   return (
     <ScrollView
-      style={styles.container}
-      contentContainerStyle={styles.conteudo}
+      style={visual(styles.container)}
+      contentContainerStyle={visual(styles.conteudo)}
       keyboardShouldPersistTaps="handled"
     >
-      <Text style={styles.descricao}>
+      <Text style={visual(styles.descricao)}>
         {modoEdicao
           ? 'Preencha as informações que faltam para concluir o diário.'
           : 'Informe os dados da aula para criar um novo diário eletrônico.'}
@@ -268,15 +270,15 @@ export default function PlaceholderNovoDiario({
       {/* Seleção de turma e disciplina apenas na criação. */}
       {!modoEdicao && (
         <>
-          <Text style={styles.label}>Turma</Text>
+          <Text style={visual(styles.label)}>Turma</Text>
 
           {turmasDoProfessor.map((turma) => (
             <TouchableOpacity
               key={turma.id}
-              style={[
+              style={visual([
                 styles.opcao,
                 turmaId === turma.id && styles.opcaoSelecionada,
-              ]}
+              ])}
               onPress={() => {
                 setTurmaId(turma.id);
                 setDisciplinaId('');
@@ -284,10 +286,10 @@ export default function PlaceholderNovoDiario({
               }}
             >
               <Text
-                style={[
+                style={visual([
                   styles.opcaoTexto,
                   turmaId === turma.id && styles.opcaoTextoSelecionado,
-                ]}
+                ])}
               >
                 {turma.turma}
               </Text>
@@ -296,24 +298,24 @@ export default function PlaceholderNovoDiario({
 
           {turmaId !== '' && (
             <>
-              <Text style={styles.label}>Disciplina</Text>
+              <Text style={visual(styles.label)}>Disciplina</Text>
 
               {disciplinasDaTurma.map((disciplina) => (
                 <TouchableOpacity
                   key={disciplina.id}
-                  style={[
+                  style={visual([
                     styles.opcao,
                     disciplinaId === disciplina.id &&
                       styles.opcaoSelecionada,
-                  ]}
+                  ])}
                   onPress={() => setDisciplinaId(disciplina.id)}
                 >
                   <Text
-                    style={[
+                    style={visual([
                       styles.opcaoTexto,
                       disciplinaId === disciplina.id &&
                         styles.opcaoTextoSelecionado,
-                    ]}
+                    ])}
                   >
                     {disciplina.nome}
                   </Text>
@@ -326,11 +328,11 @@ export default function PlaceholderNovoDiario({
 
       {/* Exibe os dados da aula selecionada. */}
       {modoEdicao && (
-        <View style={styles.resumo}>
-          <Text style={styles.resumoTexto}>
+        <View style={visual(styles.resumo)}>
+          <Text style={visual(styles.resumoTexto)}>
             Disciplina: {diarioExistente.aula}
           </Text>
-          <Text style={styles.resumoTexto}>
+          <Text style={visual(styles.resumoTexto)}>
             Turma: {diarioExistente.turma}
           </Text>
         </View>
@@ -358,50 +360,50 @@ export default function PlaceholderNovoDiario({
         multiline
       />
 
-      <Text style={styles.label}>Frequência dos alunos</Text>
+      <Text style={visual(styles.label)}>Frequência dos alunos</Text>
             {/* Exibe a frequência atualizada automaticamente. */}
-      <View style={styles.frequenciaResumo}>
-        <Text style={styles.frequenciaResumoTexto}>
+      <View style={visual(styles.frequenciaResumo)}>
+        <Text style={visual(styles.frequenciaResumoTexto)}>
           Frequência da turma: {porcentagemFrequenciaAtual}%
         </Text>
       </View>
 
       {alunosDaTurma.map((aluno) => (
-        <View key={aluno.id} style={styles.alunoCard}>
-          <Text style={styles.nomeAluno}>{aluno.nome}</Text>
+        <View key={aluno.id} style={visual(styles.alunoCard)}>
+          <Text style={visual(styles.nomeAluno)}>{aluno.nome}</Text>
 
-          <View style={styles.frequenciaBotoes}>
+          <View style={visual(styles.frequenciaBotoes)}>
             <TouchableOpacity
-              style={[
+              style={visual([
                 styles.botaoFrequencia,
                 frequencia[aluno.id] === 'presente' &&
                   styles.botaoPresenteSelecionado,
-              ]}
+              ])}
               onPress={() => marcarFrequencia(aluno.id, 'presente')}
             >
-              <Text style={styles.botaoFrequenciaTexto}>Presente</Text>
+              <Text style={visual(styles.botaoFrequenciaTexto)}>Presente</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
-              style={[
+              style={visual([
                 styles.botaoFrequencia,
                 frequencia[aluno.id] === 'ausente' &&
                   styles.botaoAusenteSelecionado,
-              ]}
+              ])}
               onPress={() => marcarFrequencia(aluno.id, 'ausente')}
             >
-              <Text style={styles.botaoFrequenciaTexto}>Ausente</Text>
+              <Text style={visual(styles.botaoFrequenciaTexto)}>Ausente</Text>
             </TouchableOpacity>
           </View>
         </View>
       ))}
 
       <TouchableOpacity
-        style={styles.botaoSalvar}
+        style={visual(styles.botaoSalvar)}
         onPress={salvar}
         activeOpacity={0.8}
       >
-        <Text style={styles.botaoSalvarTexto}>Salvar diário</Text>
+        <Text style={visual(styles.botaoSalvarTexto)}>Salvar diário</Text>
       </TouchableOpacity>
     </ScrollView>
   );

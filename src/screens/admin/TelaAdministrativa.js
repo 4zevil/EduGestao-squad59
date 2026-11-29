@@ -1,3 +1,4 @@
+import { useVisual } from '../../components/common/Preferencias';
 import React, { useCallback, useState } from 'react';
 import { ScrollView, StyleSheet } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
@@ -15,6 +16,7 @@ import {
 } from '../../components/common/Painel';
 
 export default function TelaAdministrativa({ route, navigation }) {
+  const { visual } = useVisual();
   const nome = route.params?.nome ?? 'Administrador';
   const [contagem, setContagem] = useState({ solicitacoes: 0, respostasDI: 0, portarias: 0 });
 
@@ -80,7 +82,7 @@ export default function TelaAdministrativa({ route, navigation }) {
   ];
 
   return (
-    <ScrollView style={styles.tela} contentContainerStyle={styles.conteudo}>
+    <ScrollView style={visual(styles.tela)} contentContainerStyle={visual(styles.conteudo)}>
       <Saudacao nome={nome} perfil="Gestão de Unidades Escolares" />
 
       <CartaoDestaque

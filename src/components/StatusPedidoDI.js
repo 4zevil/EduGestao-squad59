@@ -1,17 +1,19 @@
+import { useVisual } from './common/Preferencias';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { CATEGORIAS_DI } from '../utils/pedidosEscolasDI';
 
 export default function StatusPedidoDI({ status, pequeno = false }) {
+  const { visual } = useVisual();
   const categoria = CATEGORIAS_DI.find((item) => item.id === status);
 
   if (!categoria) return null;
 
   return (
-    <View style={[styles.etiqueta, { backgroundColor: categoria.fundo }, pequeno && styles.pequena]}>
-      <View style={[styles.ponto, { backgroundColor: categoria.cor }]} />
-      <Text style={[styles.texto, { color: categoria.cor }, pequeno && styles.textoPequeno]}>
+    <View style={visual([styles.etiqueta, { backgroundColor: categoria.fundo }, pequeno && styles.pequena])}>
+      <View style={visual([styles.ponto, { backgroundColor: categoria.cor }])} />
+      <Text style={visual([styles.texto, { color: categoria.cor }, pequeno && styles.textoPequeno])}>
         {categoria.singular}
       </Text>
     </View>

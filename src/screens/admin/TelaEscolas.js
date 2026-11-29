@@ -1,3 +1,4 @@
+import { useVisual } from '../../components/common/Preferencias';
 import React, { useState } from 'react';
 import { Text, Pressable, ScrollView, StyleSheet } from 'react-native';
 import { CampoPesquisa } from '../../components/common/Campos';
@@ -5,6 +6,7 @@ import { CampoPesquisa } from '../../components/common/Campos';
 import escolasData from '../../data/escolas.json';
 
 export default function TelaEscolas({ navigation }) {
+  const { visual } = useVisual();
   const [pesquisa, setPesquisa] = useState('');
 
   const escolasFiltradas = escolasData.filter((escola) =>
@@ -13,47 +15,47 @@ export default function TelaEscolas({ navigation }) {
 
   return (
     <ScrollView
-      style={styles.fundo}
-      contentContainerStyle={styles.container}
+      style={visual(styles.fundo)}
+      contentContainerStyle={visual(styles.container)}
     >
-      <Text style={styles.descricao}>
+      <Text style={visual(styles.descricao)}>
         Pesquise e selecione uma escola para visualizar seus dados.
       </Text>
 
-      <CampoPesquisa value={pesquisa} onChangeText={setPesquisa} placeholder="Pesquisar pelo nome da escola..." style={{ marginBottom: 18 }} />
+      <CampoPesquisa value={pesquisa} onChangeText={setPesquisa} placeholder="Pesquisar pelo nome da escola..." style={visual({ marginBottom: 18 })} />
 
-      <Text style={styles.contagem}>
+      <Text style={visual(styles.contagem)}>
         {escolasFiltradas.length} escolas encontradas
       </Text>
 
       {escolasFiltradas.length === 0 ? (
-        <Text style={styles.semResultado}>
+        <Text style={visual(styles.semResultado)}>
           Nenhuma escola encontrada.
         </Text>
       ) : (
         escolasFiltradas.map((escola) => (
           <Pressable
             key={escola.id}
-            style={styles.card}
+            style={visual(styles.card)}
             onPress={() =>
               navigation.navigate('EscolaEspecifica', {
                 escola: escola,
               })
             }
           >
-            <Text style={styles.nomeEscola}>
+            <Text style={visual(styles.nomeEscola)}>
               {escola.nome.trim()}
             </Text>
 
-            <Text style={styles.info}>
+            <Text style={visual(styles.info)}>
               Código: {escola.codigo}
             </Text>
 
-            <Text style={styles.info}>
+            <Text style={visual(styles.info)}>
               Cidade: {escola.cidade} - {escola.estado}
             </Text>
 
-            <Text style={styles.link}>
+            <Text style={visual(styles.link)}>
               Visualizar escola
             </Text>
           </Pressable>

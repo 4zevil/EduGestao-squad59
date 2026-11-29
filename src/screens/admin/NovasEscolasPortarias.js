@@ -1,3 +1,4 @@
+import { useVisual } from '../../components/common/Preferencias';
 import ModalFormulario from '../../components/common/ModalFormulario';
 import React, { useState, useEffect } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -10,6 +11,7 @@ import escolasData from '../../data/escolas.json';
 import { carregarPedidosDI, salvarPedidosDI } from '../../utils/pedidosEscolasDIStorage';
 
 export default function NovasEscolasPortarias({ navigation }) {
+  const { visual } = useVisual();
   const [pedidos, setPedidos] = useState([]);
   const [busca, setBusca] = useState('');
   const [filtro, setFiltro] = useState('todas');
@@ -275,14 +277,14 @@ export default function NovasEscolasPortarias({ navigation }) {
   });
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.conteudo}>
+    <ScrollView style={visual(styles.container)} contentContainerStyle={visual(styles.conteudo)}>
 
-      <Text style={styles.descricao}>
+      <Text style={visual(styles.descricao)}>
         Portarias do D.I. para criar novas escolas. Elabore o projeto e envie para aprovação.
       </Text>
 
       {/* Chips de filtro */}
-      <View style={styles.linhaFiltros}>
+      <View style={visual(styles.linhaFiltros)}>
         {[
           { id: 'todas', rotulo: 'Todas' },
           { id: 'nova', rotulo: 'Novas Portarias' },
@@ -292,22 +294,22 @@ export default function NovasEscolasPortarias({ navigation }) {
         ].map((f) => (
           <Pressable
             key={f.id}
-            style={[styles.chipFiltro, filtro === f.id && styles.chipFiltroAtivo]}
+            style={visual([styles.chipFiltro, filtro === f.id && styles.chipFiltroAtivo])}
             onPress={() => setFiltro(f.id)}
           >
-            <Text style={[styles.chipTexto, filtro === f.id && styles.chipTextoAtivo]}>
+            <Text style={visual([styles.chipTexto, filtro === f.id && styles.chipTextoAtivo])}>
               {f.rotulo}
             </Text>
           </Pressable>
         ))}
       </View>
 
-      <CampoPesquisa value={busca} onChangeText={setBusca} placeholder="Pesquisar por escola, portaria ou projeto..." style={{ marginBottom: 10 }} />
+      <CampoPesquisa value={busca} onChangeText={setBusca} placeholder="Pesquisar por escola, portaria ou projeto..." style={visual({ marginBottom: 10 })} />
 
-      <Text style={styles.contagem}>{pedidosFiltrados.length} portaria(s) encontrada(s)</Text>
+      <Text style={visual(styles.contagem)}>{pedidosFiltrados.length} portaria(s) encontrada(s)</Text>
 
       {carregando ? (
-        <Text style={styles.vazio}>Carregando portarias...</Text>
+        <Text style={visual(styles.vazio)}>Carregando portarias...</Text>
       ) : (
         pedidosFiltrados.map((item) => {
           const nomeEsc = obterNomeEscola(item);
@@ -317,33 +319,33 @@ export default function NovasEscolasPortarias({ navigation }) {
           const precisaElaborar = item.status === 'nova' || !item.projeto || item.status === 'negado';
 
           return (
-            <View key={item.id} style={styles.card}>
-              <View style={styles.cabecalhoCard}>
-                <Text style={styles.numeroPortaria}>
+            <View key={item.id} style={visual(styles.card)}>
+              <View style={visual(styles.cabecalhoCard)}>
+                <Text style={visual(styles.numeroPortaria)}>
                   {item.portaria?.numero || item.numeroPortaria || item.id}
                 </Text>
                 <View
-                  style={[
+                  style={visual([
                     styles.badge,
                     { borderColor: corStatus(item.status), backgroundColor: '#F8FAFC' },
-                  ]}
+                  ])}
                 >
-                  <Text style={[styles.badgeTexto, { color: corStatus(item.status) }]}>
+                  <Text style={visual([styles.badgeTexto, { color: corStatus(item.status) }])}>
                     {rotuloStatus(item.status)}
                   </Text>
                 </View>
               </View>
 
-              <Text style={styles.nomeEscola}>{nomeEsc}</Text>
-              <Text style={styles.local}>
+              <Text style={visual(styles.nomeEscola)}>{nomeEsc}</Text>
+              <Text style={visual(styles.local)}>
                 {munEsc}/SE {bairroEsc ? `· ${bairroEsc}` : ''}
               </Text>
 
-              <View style={styles.divisor} />
+              <View style={visual(styles.divisor)} />
 
               <DetalhesRecolhiveis titulo="Ler portaria completa">
-              <View style={styles.boxDocumentoPortaria}>
-                <Text style={styles.textoPortaria} selectable>
+              <View style={visual(styles.boxDocumentoPortaria)}>
+                <Text style={visual(styles.textoPortaria)} selectable>
                   {textoPortaria}
                 </Text>
               </View>
@@ -352,25 +354,25 @@ export default function NovasEscolasPortarias({ navigation }) {
               {/* Projeto Escolar Criado pelo GUE com Múltiplas Turmas */}
               {item.projeto ? (
                 <DetalhesRecolhiveis titulo="Ver projeto e turmas">
-                <View style={styles.boxProjeto}>
-                  <Text style={styles.rotuloProjeto}>Projeto Elaborado pelo G.U.E:</Text>
-                  <Text style={styles.tituloProjeto}>{item.projeto.titulo}</Text>
-                  <Text style={styles.resumoProjeto}>{item.projeto.resumo}</Text>
+                <View style={visual(styles.boxProjeto)}>
+                  <Text style={visual(styles.rotuloProjeto)}>Projeto Elaborado pelo G.U.E:</Text>
+                  <Text style={visual(styles.tituloProjeto)}>{item.projeto.titulo}</Text>
+                  <Text style={visual(styles.resumoProjeto)}>{item.projeto.resumo}</Text>
 
                   {item.projeto.detalhes?.turmas ? (
-                    <View style={styles.areaResumoTurmas}>
-                      <Text style={styles.rotuloTurmasResumo}>
+                    <View style={visual(styles.areaResumoTurmas)}>
+                      <Text style={visual(styles.rotuloTurmasResumo)}>
                         Turmas e Salas Propostas ({item.projeto.detalhes.turmas.length}):
                       </Text>
                       {item.projeto.detalhes.turmas.map((t, idx) => (
-                        <Text key={idx} style={styles.itemTurmaResumo}>
+                        <Text key={idx} style={visual(styles.itemTurmaResumo)}>
                           • {t.nome} — {t.sala} ({t.alunos} alunos · {t.turno})
                         </Text>
                       ))}
                     </View>
                   ) : null}
 
-                  <Text style={styles.dataProjeto}>Enviado em: {item.projeto.enviadoEm}</Text>
+                  <Text style={visual(styles.dataProjeto)}>Enviado em: {item.projeto.enviadoEm}</Text>
                 </View>
                 </DetalhesRecolhiveis>
               ) : null}
@@ -378,49 +380,49 @@ export default function NovasEscolasPortarias({ navigation }) {
               {/* Parecer do DI (se houver) */}
               {item.parecer ? (
                 <View
-                  style={[
+                  style={visual([
                     styles.boxParecer,
                     {
                       backgroundColor: item.status === 'aprovado' ? '#F0FDF4' : '#FEF2F2',
                       borderColor: item.status === 'aprovado' ? '#BBF7D0' : '#FECACA',
                     },
-                  ]}
+                  ])}
                 >
                   <Text
-                    style={[
+                    style={visual([
                       styles.rotuloParecer,
                       { color: item.status === 'aprovado' ? '#15803D' : '#DC2626' },
-                    ]}
+                    ])}
                   >
                     Decisão da Diretoria de Inspeção (D.I.):
                   </Text>
-                  <Text style={styles.textoParecer}>{item.parecer.texto}</Text>
-                  <Text style={styles.dataParecer}>Data da análise: {item.parecer.data}</Text>
+                  <Text style={visual(styles.textoParecer)}>{item.parecer.texto}</Text>
+                  <Text style={visual(styles.dataParecer)}>Data da análise: {item.parecer.data}</Text>
                 </View>
               ) : null}
 
               {/* Botão de Elaboração / Criação da Escola e Turmas pelo GUE */}
-              <View style={styles.areaBotoesCard}>
+              <View style={visual(styles.areaBotoesCard)}>
                 {precisaElaborar ? (
                   <Pressable
-                    style={styles.btnCriarEscola}
+                    style={visual(styles.btnCriarEscola)}
                     onPress={() => abrirElaboracaoProjeto(item)}
                   >
-                    <Text style={styles.btnCriarEscolaTexto}>
+                    <Text style={visual(styles.btnCriarEscolaTexto)}>
                       {item.status === 'negado'
                         ? 'Reformular e Reenviar Projeto ao D.I.'
                         : '+ Criar Projeto de Escola & Múltiplas Turmas'}
                     </Text>
                   </Pressable>
                 ) : item.status === 'pendente' ? (
-                  <View style={styles.boxAvisoPendente}>
-                    <Text style={styles.textoAvisoPendente}>
+                  <View style={visual(styles.boxAvisoPendente)}>
+                    <Text style={visual(styles.textoAvisoPendente)}>
                       Projeto enviado! Aguardando o D.I. analisar para aprovar ou negar.
                     </Text>
                   </View>
                 ) : (
-                  <View style={styles.boxAvisoAprovado}>
-                    <Text style={styles.textoAvisoAprovado}>
+                  <View style={visual(styles.boxAvisoAprovado)}>
+                    <Text style={visual(styles.textoAvisoAprovado)}>
                       Escola homologada e aprovada pelo D.I.!
                     </Text>
                   </View>
@@ -433,23 +435,23 @@ export default function NovasEscolasPortarias({ navigation }) {
 
       {/* MODAL DE CRIAÇÃO / ELABORAÇÃO DO PROJETO COM MÚLTIPLAS TURMAS E SALAS */}
       <ModalFormulario visible={modalProjeto} titulo={'Projeto de nova escola'} onFechar={() => setModalProjeto(false)}>
-              <Text style={styles.subModal}>
+              <Text style={visual(styles.subModal)}>
                 Baseado na Portaria {pedidoSelecionado?.portaria?.numero || pedidoSelecionado?.numeroPortaria || ''} do D.I. Adicione múltiplas turmas, salas e turnos.
               </Text>
 
               {/* Caixa com o Texto Oficial da Portaria que originou o pedido */}
-              <View style={styles.boxPortariaModal}>
-                <View style={styles.linhaTopoPortariaModal}>
-                  <Text style={styles.badgePortariaModal}>
+              <View style={visual(styles.boxPortariaModal)}>
+                <View style={visual(styles.linhaTopoPortariaModal)}>
+                  <Text style={visual(styles.badgePortariaModal)}>
                     {pedidoSelecionado?.portaria?.numero || pedidoSelecionado?.numeroPortaria || 'Portaria do D.I.'}
                   </Text>
-                  <Text style={styles.dataPortariaModal}>
+                  <Text style={visual(styles.dataPortariaModal)}>
                     {pedidoSelecionado?.portaria?.dataFormatada || pedidoSelecionado?.portaria?.data || pedidoSelecionado?.dataCriacao || ''}
                   </Text>
                 </View>
-                <Text style={styles.subTituloPortariaModal}>Solicitação Oficial da Diretoria de Inspeção:</Text>
-                <ScrollView style={styles.scrollTextoPortariaModal} nestedScrollEnabled>
-                  <Text style={styles.textoPortariaModal} selectable>
+                <Text style={visual(styles.subTituloPortariaModal)}>Solicitação Oficial da Diretoria de Inspeção:</Text>
+                <ScrollView style={visual(styles.scrollTextoPortariaModal)} nestedScrollEnabled>
+                  <Text style={visual(styles.textoPortariaModal)} selectable>
                     {obterTextoPortaria(pedidoSelecionado)}
                   </Text>
                 </ScrollView>
@@ -469,15 +471,15 @@ export default function NovasEscolasPortarias({ navigation }) {
                 placeholder="Ex: Centro de Excelência Professora Maria Santos"
               />
 
-              <View style={styles.linhaDupla}>
-                <View style={{ flex: 1 }}>
+              <View style={visual(styles.linhaDupla)}>
+                <View style={visual({ flex: 1 })}>
                   <CampoTexto
                     rotulo="Município"
                     value={municipio}
                     onChangeText={setMunicipio}
                   />
                 </View>
-                <View style={{ flex: 1 }}>
+                <View style={visual({ flex: 1 })}>
                   <CampoTexto
                     rotulo="Bairro"
                     value={bairro}
@@ -494,26 +496,26 @@ export default function NovasEscolasPortarias({ navigation }) {
               />
 
               {/* SEÇÃO DINÂMICA DE MÚLTIPLAS TURMAS E SALAS */}
-              <View style={styles.linhaCabecalhoTurmas}>
-                <Text style={styles.secaoModalTitulo}>Turmas e Salas Planejadas ({turmasPlanejadas.length})</Text>
-                <Pressable style={styles.btnMaisTurma} onPress={adicionarTurma}>
-                  <Text style={styles.btnMaisTurmaTexto}>+ Adicionar Turma</Text>
+              <View style={visual(styles.linhaCabecalhoTurmas)}>
+                <Text style={visual(styles.secaoModalTitulo)}>Turmas e Salas Planejadas ({turmasPlanejadas.length})</Text>
+                <Pressable style={visual(styles.btnMaisTurma)} onPress={adicionarTurma}>
+                  <Text style={visual(styles.btnMaisTurmaTexto)}>+ Adicionar Turma</Text>
                 </Pressable>
               </View>
 
               {turmasPlanejadas.map((turma, idx) => (
-                <View key={turma.id || idx} style={styles.cardTurmaItemModal}>
-                  <View style={styles.linhaTopoTurmaItem}>
-                    <Text style={styles.rotuloTurmaItem}>Turma #{idx + 1}</Text>
+                <View key={turma.id || idx} style={visual(styles.cardTurmaItemModal)}>
+                  <View style={visual(styles.linhaTopoTurmaItem)}>
+                    <Text style={visual(styles.rotuloTurmaItem)}>Turma #{idx + 1}</Text>
                     {turmasPlanejadas.length > 1 && (
                       <Pressable onPress={() => removerTurma(idx)} hitSlop={6}>
-                        <Text style={styles.btnExcluirTurma}>Remover</Text>
+                        <Text style={visual(styles.btnExcluirTurma)}>Remover</Text>
                       </Pressable>
                     )}
                   </View>
 
-                  <View style={styles.linhaDupla}>
-                    <View style={{ flex: 1.4 }}>
+                  <View style={visual(styles.linhaDupla)}>
+                    <View style={visual({ flex: 1.4 })}>
                       <CampoTexto
                         rotulo="Nome da Turma"
                         value={turma.nome}
@@ -521,7 +523,7 @@ export default function NovasEscolasPortarias({ navigation }) {
                         placeholder="Ex: 6º Ano A"
                       />
                     </View>
-                    <View style={{ flex: 1 }}>
+                    <View style={visual({ flex: 1 })}>
                       <CampoTexto
                         rotulo="Sala"
                         value={turma.sala}
@@ -531,8 +533,8 @@ export default function NovasEscolasPortarias({ navigation }) {
                     </View>
                   </View>
 
-                  <View style={[styles.linhaDupla, { marginTop: 6 }]}>
-                    <View style={{ flex: 1 }}>
+                  <View style={visual([styles.linhaDupla, { marginTop: 6 }])}>
+                    <View style={visual({ flex: 1 })}>
                       <CampoTexto
                         rotulo="Capacidade (Alunos)"
                         mascara="numero"
@@ -540,7 +542,7 @@ export default function NovasEscolasPortarias({ navigation }) {
                         onChangeText={(val) => atualizarTurma(idx, 'alunos', val)}
                       />
                     </View>
-                    <View style={{ flex: 1 }}>
+                    <View style={visual({ flex: 1 })}>
                       <CampoTexto
                         rotulo="Turno"
                         value={turma.turno}
@@ -568,18 +570,18 @@ export default function NovasEscolasPortarias({ navigation }) {
                 multiline
               />
 
-              <View style={styles.botoesModal}>
+              <View style={visual(styles.botoesModal)}>
                 <Pressable
-                  style={styles.btnCancelarModal}
+                  style={visual(styles.btnCancelarModal)}
                   onPress={() => setModalProjeto(false)}
                 >
-                  <Text style={styles.textoBtnCancelar}>Cancelar</Text>
+                  <Text style={visual(styles.textoBtnCancelar)}>Cancelar</Text>
                 </Pressable>
                 <Pressable
-                  style={styles.btnConfirmarModal}
+                  style={visual(styles.btnConfirmarModal)}
                   disabled={enviando} onPress={enviarProjetoAoDI}
                 >
-                  <Text style={styles.textoBtnConfirmar}>Enviar Projeto ao D.I.</Text>
+                  <Text style={visual(styles.textoBtnConfirmar)}>Enviar Projeto ao D.I.</Text>
                 </Pressable>
               </View>
       </ModalFormulario>

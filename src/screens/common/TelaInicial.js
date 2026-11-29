@@ -1,3 +1,4 @@
+import { useVisual } from '../../components/common/Preferencias';
 import React from 'react';
 import {
   Pressable,
@@ -10,42 +11,43 @@ import { StatusBar } from 'expo-status-bar';
 import { colors, spacing, borderRadius } from '../../styles/theme';
 
 export default function TelaInicial({ navigation }) {
+  const { visual } = useVisual();
   const { width } = useWindowDimensions();
   const cardWidth = Math.min(width - spacing.xl * 2, 420);
 
   return (
-    <View style={styles.container}>
-      <View style={[styles.card, { width: cardWidth }]}>
-        <Text style={styles.title}>EduGestão</Text>
-        <Text style={styles.subtitle}>Como gostaria de entrar?</Text>
+    <View style={visual(styles.container)}>
+      <View style={visual([styles.card, { width: cardWidth }])}>
+        <Text style={visual(styles.title)}>EduGestão</Text>
+        <Text style={visual(styles.subtitle)}>Como gostaria de entrar?</Text>
 
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Entrar como professor"
-          style={({ pressed }) => [
+          style={visual(({ pressed }) => [
             styles.button,
             pressed && styles.buttonPressed,
-          ]}
+          ])}
           onPress={() => navigation.navigate('LoginProfessor')}
         >
-          <Text style={styles.buttonText}>Entrar como professor</Text>
+          <Text style={visual(styles.buttonText)}>Entrar como professor</Text>
         </Pressable>
 
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Entrar como administrador"
-          style={({ pressed }) => [
+          style={visual(({ pressed }) => [
             styles.button,
             styles.buttonSecondary,
             pressed && styles.buttonPressed,
-          ]}
+          ])}
           onPress={() => navigation.navigate('LoginAdm')}
         >
-          <Text style={[styles.buttonText, styles.buttonTextSecondary]}>Entrar como administrador</Text>
+          <Text style={visual([styles.buttonText, styles.buttonTextSecondary])}>Entrar como administrador</Text>
         </Pressable>
       </View>
 
-      <StatusBar style="auto" />
+      <StatusBar style={visual("auto")} />
     </View>
   );
 }

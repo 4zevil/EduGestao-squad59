@@ -1,3 +1,4 @@
+import { useVisual } from '../../components/common/Preferencias';
 import { useEffect, useState } from 'react';
 import {
   Pressable,
@@ -26,6 +27,7 @@ import {
 } from '../../styles/theme';
 
 export default function NovaSolicitacao({ navigation, professor }) {
+  const { visual } = useVisual();
   const { width } = useWindowDimensions();
   const isTabletOrDesktop = width >= breakpoints.tablet;
 
@@ -94,51 +96,51 @@ export default function NovaSolicitacao({ navigation, professor }) {
 
 
   return (
-    <ScrollView style={styles.container}>
-      <View style={[styles.conteudo, isTabletOrDesktop && styles.conteudoWide]}>
-        <Text style={styles.label}>Tipo de solicitação</Text>
+    <ScrollView style={visual(styles.container)}>
+      <View style={visual([styles.conteudo, isTabletOrDesktop && styles.conteudoWide])}>
+        <Text style={visual(styles.label)}>Tipo de solicitação</Text>
 
-<View style={styles.opcoesTipo}>
+<View style={visual(styles.opcoesTipo)}>
   <Pressable
-    style={[
+    style={visual([
       styles.opcaoTipo,
       tipo === 'reposicao' && styles.opcaoSelecionada,
-    ]}
+    ])}
     onPress={() => setTipo('reposicao')}
   >
     <Text
-      style={[
+      style={visual([
         styles.textoOpcao,
         tipo === 'reposicao' && styles.textoOpcaoSelecionada,
-      ]}
+      ])}
     >
       Reposição de aula
     </Text>
   </Pressable>
 
   <Pressable
-    style={[
+    style={visual([
       styles.opcaoTipo,
       tipo === 'antecipacao' && styles.opcaoSelecionada,
-    ]}
+    ])}
     onPress={() => setTipo('antecipacao')}
   >
     <Text
-      style={[
+      style={visual([
         styles.textoOpcao,
         tipo === 'antecipacao' && styles.textoOpcaoSelecionada,
-      ]}
+      ])}
     >
       Antecipação de aula
     </Text>
   </Pressable>
 
 </View>
-      <Text style={styles.label}>Aula que deseja alterar</Text>
+      <Text style={visual(styles.label)}>Aula que deseja alterar</Text>
 
 
 {aulasDisponiveis.length === 0 ? (
-  <Text style={styles.textoVazio}>
+  <Text style={visual(styles.textoVazio)}>
     Não existem aulas agendadas disponíveis.
   </Text>
 ) : (
@@ -155,21 +157,21 @@ export default function NovaSolicitacao({ navigation, professor }) {
     return (
       <Pressable
         key={aula.id}
-        style={[
+        style={visual([
           styles.cardAula,
           selecionada && styles.cardAulaSelecionada,
-        ]}
+        ])}
         onPress={() => setAulaSelecionada(aula.id)}
       >
-        <Text style={styles.nomeDisciplina}>
+        <Text style={visual(styles.nomeDisciplina)}>
           {disciplina?.nome || 'Disciplina não encontrada'}
         </Text>
 
-        <Text style={styles.detalheAula}>
+        <Text style={visual(styles.detalheAula)}>
           Turma: {turma?.turma || 'Não encontrada'}
         </Text>
 
-        <Text style={styles.detalheAula}>
+        <Text style={visual(styles.detalheAula)}>
           Data: {formatarData(aula.data)} · Horário: {aula.horario}
         </Text>
       </Pressable>
@@ -199,10 +201,10 @@ export default function NovaSolicitacao({ navigation, professor }) {
   multiline
 />
 <Pressable
-  style={styles.botaoEnviar}
+  style={visual(styles.botaoEnviar)}
   onPress={enviarSolicitacao}
 >
-  <Text style={styles.textoBotaoEnviar}>
+  <Text style={visual(styles.textoBotaoEnviar)}>
     Enviar solicitação
   </Text>
 </Pressable>

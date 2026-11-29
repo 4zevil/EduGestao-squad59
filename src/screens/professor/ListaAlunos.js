@@ -1,3 +1,4 @@
+import { useVisual } from '../../components/common/Preferencias';
 
 // Importa o React e o hook useState para controlar a pesquisa.
 import React, { useState } from 'react';
@@ -18,6 +19,7 @@ import useDadosAcademicos from '../../utils/useDadosAcademicos';
 
 // Define a tela que apresenta os alunos de uma turma específica.
 export default function ListaAlunos({ route, navigation }) {
+  const { visual } = useVisual();
   const { alunos: alunosData, turmas: turmasData } = useDadosAcademicos();
   // Recebe o ID da turma enviado pela tela TurmaEspecifica.
   const { turmaId } = route.params;
@@ -45,14 +47,14 @@ export default function ListaAlunos({ route, navigation }) {
 
   // Exibe a interface da lista de alunos.
   return (
-    <View style={styles.container}>
+    <View style={visual(styles.container)}>
       {/* Exibe o nome da turma selecionada. */}
-      <Text style={styles.titulo}>
+      <Text style={visual(styles.titulo)}>
         Alunos {turma ? `- ${turma.turma}` : ''}
       </Text>
 
       {/* Campo para pesquisar alunos pelo nome ou código. */}
-      <CampoPesquisa value={busca} onChangeText={setBusca} placeholder="Pesquisar aluno por nome ou código" style={{ marginBottom: 16 }} />
+      <CampoPesquisa value={busca} onChangeText={setBusca} placeholder="Pesquisar aluno por nome ou código" style={visual({ marginBottom: 16 })} />
 
       {/* Lista os alunos encontrados na turma selecionada. */}
       <FlatList
@@ -60,7 +62,7 @@ export default function ListaAlunos({ route, navigation }) {
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
           <TouchableOpacity
-            style={styles.card}
+            style={visual(styles.card)}
             onPress={() =>
               navigation.navigate('TelaAluno', {
                 alunoId: item.id,
@@ -68,12 +70,12 @@ export default function ListaAlunos({ route, navigation }) {
               })
             }
           >
-            <Text style={styles.nome}>{item.nome}</Text>
-            <Text style={styles.codigo}>Código: {item.codigo}</Text>
+            <Text style={visual(styles.nome)}>{item.nome}</Text>
+            <Text style={visual(styles.codigo)}>Código: {item.codigo}</Text>
           </TouchableOpacity>
         )}
         ListEmptyComponent={
-          <Text style={styles.mensagem}>
+          <Text style={visual(styles.mensagem)}>
             Nenhum aluno encontrado nesta turma.
           </Text>
         }

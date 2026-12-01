@@ -4,7 +4,9 @@ export function montarNotificacoes(perfil, dados, codigo) {
     (lista || []).filter(filtrar).forEach(p => itens.push({
       id: rota + ':' + p.id + ':' + p.status + ':' + (p.dataResposta || p.atualizadoEm || ''),
       titulo: titulo(p),
-      detalhe: [p.escolaNome || p.nomeEscolaProposta, p.parecer || p.motivoNegativa].filter(Boolean).join(' · ') || 'Toque para consultar os detalhes.',
+      detalhe: [p.escolaNome || p.nomeEscolaProposta,
+        typeof p.parecer === 'string' ? p.parecer : p.parecer?.texto || p.motivoNegativa]
+        .filter(Boolean).join(' · ') || 'Toque para consultar os detalhes.',
       rota,
     }));
   }

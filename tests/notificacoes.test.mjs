@@ -2,6 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { montarNotificacoes } from '../src/utils/notificacoes.js';
 
+test('parecer estruturado do DI aparece como texto legível', () => {
+  const itens = montarNotificacoes('GUE', { pedidosEscolasDI: [{
+    id: 'E1', status: 'negado', escolaNome: 'Escola de teste',
+    parecer: { texto: 'Ajustar a capacidade.', data: '2026-12-01' },
+  }] });
+  assert.equal(itens[0].detalhe, 'Escola de teste · Ajustar a capacidade.');
+});
+
 test('notificações do professor preservam o escopo e direcionam para solicitações e diários', () => {
   const itens = montarNotificacoes('professor', {
     solicitacoes: [{id:'1', professorId:'P1', status:'aprovada'}, {id:'2', professorId:'P2', status:'negada'}, {id:'3', professorId:'P1', status:'pendente'}],
